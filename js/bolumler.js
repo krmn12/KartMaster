@@ -192,7 +192,7 @@ Kızgın Raf|h|ates|xx.xx/-TTTTT/l.t.l/-TTTTT/l.t.l
 Çift Ocak|y80|ates|@-.5 !kat t 3 .22;@.5 !kat t 3 .22;p
 Ateş Tapınağı|y80|ates patlama|h.h/-TTT/t.t/-TTTTT/tt.tt/-TTTTT/l.l.l`],
 ['Manyetik Odalar','kutup','Akımı kes, tavan insin',`
-Tek Kutup|h|simsek|!miknatis 1.2 hedef .13;@-.7 u/t;@.7 u/t
+Tek Kutup|h|simsek darbe|!miknatis 1.2 hedef .13;@-.7 u/t;@.7 u/t
 Dörtlü Kutup|h|simsek darbe|!miknatis 1.2 hedef .11 4 .42;u.u.u
 Düşen Ağırlık|y70|simsek|!miknatis 1.75 gulle .17;t/tt/ttt
 Çift Kat Kutup|h|simsek|!miknatis 1.7 hedef .11 2 .9;!miknatis 1.1 hedef .11 1
@@ -309,7 +309,7 @@ Barut Efsanesi|y75|ates simsek|tpt/-TTT/oto/-TTTT/tppt/-TTTT/toot/-SSSSS/s.s.s
 Zincirli Dev|h|kesici darbe|!asili gulle 1.95 .3 .16 2 .7;y.y/-SSSS/s..s/-SSSS/s..s
 Donmuş Kale|h|ates darbe|w.y.w/-BBBBB/b.s.b/-BBBBB/b.j.b/-BBBBB/b.b.b
 Dönen Hisar|y65|patlama darbe|!halka s 9 4 .46;x/tt/tt|0,0,0,0,0 r,.72,.5
-Aslanların Tapınağı|h|darbe golge|a.y.a/-SSSSS/shyhs/-SSSSS/s.y.s
+Aslanların Tapınağı|h|darbe golge|y/-SSSSS/shyhs/-SSSSS/s.y.s;@-.86 a;@.86 a
 Çark Tapınağı|h|zaman golge|@-.4 !cark .85 .3 1.2 4;@.4 !cark .85 .3 -1.2 4;@0,-.35 x.y.x/-TTTTT/t.t.t/t.t.t|1.8,1.1
 Üç Kule Birliği|h|patlama darbe|@-.68 x/t/t/t;@0,-.2 y/s/s/s;@.68 u/m/m/m
 Gölge Köprüsü|h|golge kesici|!kopru 8 1.4 1.0;^1.05 xx;@0,.2 sss/sss;@0,-.25 h.h/t.t|1.8,1.1
