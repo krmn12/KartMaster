@@ -1,144 +1,124 @@
-# KartMaster v731 test raporu
+# KartMaster v731 test raporu: hata düzeltme aşaması
 
 - Tarih: 29 Aralık 2026
-- Test edilen sürüm: `kartmaster-v731` dalı, commit `d692e94` (GitHub'dan yeni indirilen temiz kopya)
-- Ortam: Linux, Chrome for Testing 159, 2 çekirdek, **ekran kartı yok** (görüntü yazılımla çiziliyor)
-- Oyun dosyaları bu denetimde değiştirilmedi. `main` dalına birleştirme yapılmadı.
+- Dal: `kartmaster-v731`. Önceki sürüm: `3a57238`. `kartmaster-v730` ve `main` dallarına dokunulmadı.
+- Ortam: Linux, Chrome 159, ekran kartı yok (görüntü yazılımla çiziliyor)
 
-> **Gerçek iPhone testi YAPILMADI.** iPhone, Safari ve WebKit bu ortamda yok. Aşağıdaki süre ve FPS değerleri iPhone sonucu değildir.
+> **Gerçek iPhone testi YAPILMADI.** iPhone ve Safari bu ortamda yok. Buradaki süreler iPhone sonucu değildir.
 
-## Özet
+## Sonuç
 
-| Test | Sonuç | Durum |
+| Konu | Önce | Sonra |
 | --- | --- | --- |
-| `dogru.py` çizgi takibi | 160/160 atış isabetli, sayfa hatası yok | Geçti |
-| `olay.py` dokunma olayları | 14/14 | Geçti |
-| `gec.py` çizim süresi | Çalıştı, ölçüm aşağıda | Ölçüm (geçme sınırı yok) |
-| `g300.py` depodaki hâliyle | Açılmadı: `akis.py` depoda yok | **Başarısız** |
-| `g300.py`, eksik dosya geçici eklenerek | 299/300 kazanıldı, 292'si ilk denemede | **1 bölüm başarısız (198)** |
-| `gecme.js` engelden geçme | 2.990 atışta 0 geçiş, 0 NaN | Geçti |
-| `ip.py` dört ekran boyutu | 3/4 isabet, 95. bölüm ıska | **1 başarısız** |
-| `duzen.js` | 300 düzenekten 50'si "sorunlu" | **Başarısız satırlar var** |
-| `kartlar.js` | 60 yetenekli karttan 6'sı "etkisiz" | **Başarısız satırlar var** |
-| Ek test: gerçek dokunma olayı, engeller yerinde | Yoldan sapma en çok 1,0 cm | Takip geçti, 95'te sorun var |
+| Bölüm 198, doğru kart seçen otomatik oyuncu | 15/24 | 42/48 (%88) |
+| Bölüm 95, S / ters S / zikzakta çizgi-önizleme farkı, ortalama | 22,9 / 11,1 / 15,8 px | 7,3 / 3,4 / 7,2 px |
+| `akis.py` | Depoda yok | Eklendi, 21/21 geçti |
+| Etkisiz görünen kart | 6 | 0 (6'sı da çalışıyordu, test yetersizdi) |
+| Kendiliğinden bozulan ya da kazandıran düzenek | 3 (149, 214, 252) | 0 |
+| 300 bölüm (`g300.py`, en çok 5 deneme) | 299 kazanıldı | 300 kazanıldı, 295'i ilk denemede |
 
-## 1. Çizilen yolun takibi
+## 1. Bölüm 198: Kutup ve Zincir
 
-### `dogru.py`: 20 bölüm, engeller kaldırılmış
-390x844 ekranda piksel. "İlk kırılma", yolun ilk bölümündeki en büyük yön değişimidir. Zikzakta köşe çizgide zaten vardır.
+**Sebep:** 15 metreden, rüzgârda ve açılıp kapanan kapının arkasında iki mıknatıs, üç zincir ve ayrıca ek bir hedef vardı.
 
-| Çizgi | Çizgi-önizleme ort. / en çok | İlk kırılma | Önizleme-uçuş en çok | İsabet |
-| --- | --- | --- | --- | --- |
-| Düz | 0,4 / 22,6 px | 0° | 0,2 cm | 20/20 |
-| Sağ yay | 2,2 / 20,2 px | 4° | 0,2 cm | 20/20 |
-| Sol yay | 2,3 / 18,6 px | 5° | 1,5 cm | 20/20 |
-| S | 4,2 / 18,7 px | 18° | 1,1 cm | 20/20 |
-| Ters S | 4,2 / 20,5 px | 18° | 0,8 cm | 20/20 |
-| Altta sıkışık S | 3,4 / 27,2 px | 40° | 1,3 cm | 20/20 |
-| Viraj | 2,7 / 21,1 px | 1° | 1,2 cm | 20/20 |
-| Zikzak | 3,9 / 33,4 px | 84° | 1,8 cm | 20/20 |
+**Düzeltme:** `js/zorluk.js` içindeki mevcut kolaylaştırma kuralı uygulandı. Mesafe yaklaşık %8 kısaldı, rüzgâr ve ek hedef kalktı, hedefler biraz büyüdü. Kapı ve zincirler duruyor. Kart hakkı 17 olarak kaldı.
 
-Sınırı: Bu test engelleri kaldırır ve çizgiyi oyuna doğrudan verir, dokunma olayı kullanmaz.
+**Ölçüm:**
+- Eski otomatik oyuncu zincire çoğu zaman yanlış kart atıyordu. O hâliyle önceki ayar 4/24, yeni ayar 64/96 kazandı.
+- Oyuncu doğru kartı seçince eski ayar 15/24, yeni ayar 42/48.
+- Kesici kartla zincire atılan 36 atışın 36'sı zinciri kesti.
+- 3 ek kart hakkı denendi, fark yaratmadı (46/72) ve geri alındı.
 
-### Ek test: dokunma olayı ile, engeller yerinde
-Bölümler: 1, 16, 41, 77, 95, 118, 134, 153, 200, 211, 240, 275. Çizgi doğrudan ortadaki hedefe çekilir, engelden kaçınmaya çalışmaz. Bu geçici betik depoda değildir.
+## 2. Bölüm 95: çizimde sapma
 
-| Çizgi | Çizgi-önizleme ort. / en çok | Bırakınca yol değişimi | Uçuşta yoldan sapma, son 35 cm hariç | Hedefe isabet |
-| --- | --- | --- | --- | --- |
-| Düz | 0,9 / 31,8 px | 0 | 0,2 cm | 6/12 |
-| S | 4,2 / 74,6 px | 0 | 0,9 cm | 7/12 |
-| Ters S | 3,5 / 43,8 px | 0 | 0,7 cm | 9/12 |
-| Zikzak | 6,0 / 59,7 px | 0 | 1,0 cm | 8/12 |
+Gerçek uçuş önizlemeyi zaten 1 cm içinde izliyordu. Sapma, **çizilen çizgi ile önizleme** arasındaydı.
 
-- 18 ıskanın 16'sında önizleme önceden bir engel gösteriyordu.
-- **95. bölümde S ve zikzak hedefi engel uyarısı olmadan ıskaladı.** Bu iki çizgide önizleme, çizilen çizgiden ortalama 23 ve 16 piksel uzaktaydı. Muhtemel yer `js/tower.js` içindeki engel yan yardımı; kesin sebep doğrulanmadı.
-- Bu testin ilk sürümünde 5 metreye varan farklar çıktı. Sebep test hatasıydı: son dokunma noktası, parmak kalkana kadar tarayıcıda bekliyordu. Düzeltince fark kayboldu.
+**Sebep:** `js/tower.js` içindeki engel yan yardımı, yolun tamamını yana 48-72 cm kaydırıyordu.
 
-## 2. Dokunma durumları (`olay.py`, 14/14)
+**Düzeltme:** Yardım artık yalnız engelin yanında çalışıyor ve sınırlı (en çok 0,75 m ve ekran boyunun %5,5'i).
 
-| Durum | Sonuç |
-| --- | --- |
-| Normal çizim atar | Geçti |
-| Karta geri dönüp bırakınca iptal | Geçti |
-| İkinci parmak iptal eder | Geçti |
-| İptalden sonra yeniden çizilir | Geçti |
-| `pointercancel` atış yapmaz | Geçti |
-| Ekran dışına taşıp dönen çizgi geçerli kalır | Geçti |
-| Ekran dışında bırakma hata vermez | Geçti (kart atılıyor) |
-| Arka plana geçince iptal | Geçti |
-| Arka planda oyun kendini duraklatır | Geçti |
-| Başka parmağın olayı çizimi bozmaz | Geçti |
-| Duraklatma sırasında bırakma | Geçti (atış yok) |
-| Çizerken bölümden çıkış | Geçti |
-| 1.500 bozuk çizgi | Geçti: 0 NaN, 0 hata |
-| Sayfa hatası | Yok |
+**Yan etki kontrolü:** İlk, daha sıkı sınır 95, 118 ve 153'te denenen S çizgilerini tamamen engelledi, bu yüzden kullanılmadı. Seçilen ayarda 7 engelli bölümde denenen 546 çizgiden hedefi vuranlar 305'ten 458'e çıktı.
 
-Arka plana geçiş, tarayıcı olayları taklit edilerek denendi. Gerçek telefonda ana ekrana çıkma denenmedi.
+**Kalan fark:** 95'te düz çizgide de 6 px fark var. Hedef hareketli olduğu için oyun, çizginin ucunu hedefin varacağı yere taşıyor.
 
-## 3. 300 bölüm (`g300.py`)
+**Bu sırada bulunan ikinci hata:** Dönen platformda nişan, kutunun yan kenarına kayıyordu ve kart uyarısız ıskalıyordu (211). Artık hedefin varış anındaki merkezi alınıyor. 23 bölümde 477 atışta isabet 466'dan 468'e çıktı.
 
-- Her bölüm oyunun kendi motorunda, en çok 5 denemeyle oynandı. Süre 150 saniye.
-- **Kazanılan 299, ilk denemede kazanılan 292, kaybedilen 1 (bölüm 198).** Sayfa hatası yok.
-- Birden çok deneme isteyenler: 109 (2), 110 (2), 111 (4), 139 (2), 221 (2), 269 (2), 277 (2).
+### Gerçek dokunma olayıyla son ölçüm (12 bölüm, engeller yerinde)
 
-Zayıf iki bölüm ayrıca tekrarlandı:
-
-| Bölüm | Kazanma |
-| --- | --- |
-| 198 Kutup ve Zincir | **4/24 (%17)** |
-| 111 Asılı Cephane | 8/16 (%50) |
-
-Önceki raporlardaki 300/300 doğruydu ama şansa da bağlıydı: 198 gibi bir bölüm 5 denemede bazen kazanılıyor.
-
-Sınırı: Otomatik oyuncu engelleri bilir ve yolu hesaplar. Her bölüm için önerilen kartlar açılmıştır. Çizgiyi doğrudan oyuna verir. Sonuç, bir insanın aynı oranda kazanacağını göstermez.
-
-## 4. Performans
-
-`gec.py`, çizim işlemi, kare başına milisaniye (orta / %95). Görüntü çizme süresi dahil değildir.
-
-| İşlemci | Bölüm 16 | Bölüm 150 | Bölüm 240 |
+| Çizgi | Çizgi-önizleme ort. | Uçuşta yoldan en çok sapma | İsabet |
 | --- | --- | --- | --- |
-| Normal | 0,6 / 3,1 | 0,8 / 4,8 | 1,0 / 5,3 |
-| 4 kat yavaş | 1,2 / 4,3 | 1,7 / 5,6 | 3,8 / 6,1 |
-| 6 kat yavaş | 1,9 / 5,2 | 2,3 / 6,8 | 4,3 / 10,6 |
+| Düz | 0,9 px | 0,2 cm | 6/12 |
+| S | 2,6 px | 0,7 cm | 10/12 |
+| Ters S | 2,3 px | 0,7 cm | 10/12 |
+| Zikzak | 4,9 px | 1,0 cm | 9/12 |
 
-Oyunun kendi ölçüm göstergesi, en düşük kalite, **ekran kartı olmadan**:
+13 ıskanın hepsinde önizleme çarpılacak engeli önceden gösterdi. Önceki sürümde uyarısız ıskalar vardı.
 
-| Bölüm | Kare/sn | En uzun kare | Çizim gecikmesi / en çok | Bellek |
-| --- | --- | --- | --- | --- |
-| 41 | 6 | 183 ms | 653 / 699 ms | 46 MB |
-| 150 | 5 | 200 ms | 679 / 761 ms | 39 MB |
-| 240 | 6 | 167 ms | 653 / 731 ms | 39 MB |
+## 3. Eksik `akis.py`
 
-Bu düşük FPS yazılımla çizimden etkilenir; telefondaki hız hakkında sonuç çıkarılamaz.
+**Sebep:** Dosya yalnızca çalışma klasöründeydi, GitHub'a eklenmesi unutulmuştu. Ayrıca eski ana menünün düğmesini arıyordu ve klasör yolları tek bilgisayara bağlıydı.
 
-## 5. Başarısız testler ve sebepleri
+**Düzeltme:** Eklendi, yeni menüye uyarlandı. `g300.py` artık temiz bir kopyada da açılıyor.
 
-| Test dosyası | Başarısızlık | Sebep | İlgili dosya |
-| --- | --- | --- | --- |
-| `test/tarayici/g300.py` | `FileNotFoundError: akis.py` | Test, depoya yüklenmemiş bir dosyayı okuyor | Eksik: `test/tarayici/akis.py` |
-| `test/tarayici/g300.py` | Bölüm 198 kaybedildi | Kaybedilen 20 tekrarın hepsinde 17 kart bitti, 6 hedefin 2-5'i düştü. Kart sayısı ve kepenk engeli bu oyuncuya dar geliyor | `js/bolumler.js`, `js/zorluk.js` |
-| `test/tarayici/ip.py` | 390x844, bölüm 95: isabet yok, tekrarlarda da aynı | Testin çizdiği yol engele gidiyor, önizleme de çarpma gösteriyor. Oyun hatası kanıtı değil, ama test başarısız | `test/tarayici/ip.py` |
-| `test/duzen.js` | 50 düzenek "sorunlu" | Önceki incelemeye göre çoğunda test, oyunda sabit duran yapıları uyandırıyor. 50'si bu turda tek tek incelenmedi | `js/bolumler.js` |
-| `test/kartlar.js` | 42 Rüzgâr, 48 Toprak, 51 Keskin Rüzgâr, 57 Buz Parçası, 58 Kıvılcım, 74 Gölge Bıçağı "FARK YOK" | Test düzeneğinde ölçülen hareket farkı 0,12 eşiğini geçmiyor. Yeteneğin mi testin mi yetersiz olduğu belirlenmedi | `js/kartlar.js`, `js/kule.js` |
+## 4. Altı kart yeteneği
 
-## 6. Hata kayıtları
+Altısı da çalışıyor, oyun kodu değişmedi. Eski test hepsini aynı tahta duvara atıyordu; bu yeteneklerin etkisi orada görünmüyor. `test/kartlar.js` artık her birini uygun düzenekte deniyor.
 
-- `dogru`, `olay`, `g300`, `ip`, `per` ve ek testlerde oyundan gelen JavaScript hatası: **0**.
-- `gec.py` sayfa hatalarını yazdırmaz; bu test için hata kaydı yok.
-- `per.py`: sayfa yenilenince para ve 299 bölümlük ilerleme korundu.
+| Kart | Ölçülen etki, sıradan kart > bu kart |
+| --- | --- |
+| 42 Rüzgâr | Taş duvarda itme 0,09 > 1,04 |
+| 48 Toprak | Platform hızı 1,05 > 0,37; çark 1,2 > 0,42 |
+| 51 Keskin Rüzgâr | İnce tahta kesme 0 > 1; ip kesme 0 > 1 |
+| 57 Buz Parçası | Sürtünme 0,55 > 0,05 |
+| 58 Kıvılcım | Açık mıknatıs 3 > 0; çark 1,2 > 0; patlayan varil 0 > 1 |
+| 74 Gölge Bıçağı | Arka arkaya vurulan parça 1 > 4 |
 
-## 7. Çalıştırılmayan veya yapılamayan testler
+## 5. 50 düzenek
 
-- Gerçek iPhone, Safari, gerçek FPS, ısınma ve pil
-- Seslerin dinlenmesi
-- `ciz.py`, `dok.py`, `iz.py`, `sapma.py`: istenen listede yoktu, bu turda çalıştırılmadı
-- Hikâye, mağaza, sandık ve menüler bu turda denetlenmedi
-- `eng.js`, `ucus.js`, `ilersim.js`, `uzun.js`, `kartlar-ozel.js` hatasız çalıştı; yalnızca sayı yazdıkları için "geçti" sayılmadı
+Eski test yapıları zorla uyandırıyordu. Oyunda düzenek ilk vuruşa kadar uyur. Her düzenek üç durumda denendi: dokunulmadan bekleme, uyanma, tek sıradan kart.
 
-## 8. Onay bekleyen öneriler
+**Gerçek hata, düzeltildi (4):**
 
-1. 198'i dengelemek, ardından 111'e bakmak
-2. 95. bölümde S ve zikzak çizgisinin kaymasını incelemek
-3. Eksik `akis.py` dosyasını depoya eklemek
-4. Gerçek iPhone ölçümü: Ayarlar > Ölçüm göstergesi; bölüm 41, 150 ve 240
+| Bölüm | Hata | Düzeltme |
+| --- | --- | --- |
+| 252 Cam Şelale | Şişeler üstteki tahtanın içine giriyordu; bir dokunuşta hepsi kırılıyordu. Tek sıradan kart 12/24 kazandırıyordu | Parçalar tabanından oturtuldu (`kule.js`), alt sıraya destek eklendi. Şimdi 0/24 |
+| 149 Çelik Köprü | Bir kez dokunulunca titreyip 28 saniyede kendi kendine kazandırıyordu | İnce ayaklar kalın ayakla değişti |
+| 256 Kristal Tapınak | 15 parçanın 10'u uyanınca kırılıyordu | Buz kiriş tek parça oldu. Şimdi 13'te 1 |
+| 116 Karma Yapı | 5 vazo uyanınca kırılıyordu | Aynı oturtma düzeltmesi. Şimdi 1 |
+
+**Hata değil, dengesiz şekil (25):** Yalnız dokunulduktan sonra bir kısmı yer çekimiyle dökülüyor. Hiçbiri tek sıradan kartla kazandırmadı.
+25, 28, 32, 45, 48, 56, 65, 68, 125, 152, 156, 165, 172, 176, 196, 205, 208, 212, 225, 228, 232, 236, 248, 268, 285
+
+**Hata değil, hedef kaybı yok (21):** Parçalar uyanınca birkaç santim yerleşiyor ya da kayıyor.
+8, 12, 16, 36, 52, 76, 85, 96, 128, 132, 136, 145, 168, 185, 188, 216, 245, 265, 272, 276, 292
+
+**Listede olmayan iki hata da bulundu ve düzeltildi:**
+- **214 Dönen Masa:** Hiç dokunulmadan 8 saniyede kendi kendine kazandırıyordu. Yuvarlak sütunlar taş blokla değişti.
+- **87 Dönme Dolap:** Üç platform birbirine çarpıp 31 saniyede iki hedefi düşürüyordu. Daireler aynı merkeze alındı.
+
+`test/duzen.js` bu üç soruyu soracak şekilde yeniden yazıldı. Sonuç: 300 düzenekte 0 hata.
+
+## 6. Son kodla tekrar
+
+| Test | Sonuç |
+| --- | --- |
+| `g300.py` | 300/300, 295'i ilk denemede. Tekrar isteyenler: 101, 147, 175, 243, 247 |
+| `dogru.py` | 160/160 isabet, önizleme-uçuş en çok 1,8 cm |
+| `olay.py` | 14/14 |
+| `akis.py` | 21/21, eski ve bozuk kayıt dahil |
+| `ip.py` | 4/4 ekran boyutu (önce 3/4) |
+| `gecme.js` | 2.990 atışta engelden geçen 0 |
+| `per.py` | Yenileyince kayıt korundu |
+| `gec.py`, normal işlemci | Kare başına 0,7-1,1 ms |
+| `gec.py`, 6 kat yavaş | Kare başına 1,9-5,6 ms |
+| Sayfa hatası | 0 (`gec.py` hata yazdırmaz) |
+
+`g300.py` oyuncusu bu aşamada iki yerde düzeltildi: yere düşen patlamamış varili artık hedef sayıyor ve zincire kesici ya da ateş kartı atıyor. Bu yüzden önceki koşularla birebir karşılaştırılamaz. Yalnız ilk düzeltmeyle yapılan koşularda da 300/300 kazanıldı.
+
+## 7. Kalan sorunlar
+
+- **111 Asılı Cephane** hâlâ zor: 11/16. Bu aşamada değiştirilmedi.
+- **147, 200, 268** dokunulduktan 30 saniye sonra bile hafifçe titriyor. Hedef düşürüp kazandırmıyor, ama telefonda gereksiz işlem demek.
+- **149 ve 252** önerilen kartla tek atışta bitebiliyor. Önceden de öyleydi.
+- Otomatik oyuncu engelleri bilir. Sonuçlar bir insanın aynı oranda kazanacağını göstermez.
+- Gerçek iPhone, Safari, ses, ısınma ve pil denenmedi.

@@ -85,14 +85,15 @@ const KULE=(()=>{
   /* ŞEKİL: SEKIL tablosundaki yapı. Her hücre bir nesne; bloklar tuğla gibi ikişer birleşir. Dokunulana kadar uyur */
   const RNK={r:[1.05,.10,.07],u:[.10,.26,.85],g:[1.25,.74,.12],w:[1.0,.96,.88],k:[.10,.10,.13],y:[.16,.62,.16],o:[1.2,.42,.06],q:[1.15,.36,.62],p:[.46,.14,.95],l:[1,.72,.25],a:[1,.36,.10]};
   KUR.sekil=(f,P,no,s=.19*(L.kuc||1))=>{const rows=SEKIL[no].p.split('/'),n=rows.length,qq=qy(f.r),ilk=parca.length;
-   rows.slice().reverse().forEach((r,ri)=>{const y=ri*s+s/2,off=(r.length-1)/2,X=i=>(i-off)*s*1.002;for(let i=0;i<r.length;i++){const c=r[i];if(c=='.')continue;const at=(dx=0)=>yer(P,X(i)+dx,y,0,f),o={pad:P,sek:1},h=s/2-.0004,R=s/2-.001;
+   rows.slice().reverse().forEach((r,ri)=>{const y=ri*s+s/2,off=(r.length-1)/2,X=i=>(i-off)*s*1.002;for(let i=0;i<r.length;i++){const c=r[i];if(c=='.')continue;const at=(dx=0)=>yer(P,X(i)+dx,y,0,f),o={pad:P,sek:1},h=s/2-.0004,R=s/2-.001;/* vazo, tabak ve kristalin ağırlık merkezi ortada değildir: tabanı hücreye oturtulur, yoksa üstteki parçanın içine girer */const otur=(sh,...a)=>{a[1]=V.add(a[1],[0,sh.com[1],0]);return koy(sh,...a)};
      if('RUGW'.includes(c))koy(RB.prism(12,R*1.02,h),'m',at(),qq,{...o,k:'teneke',dim:[R,h],den:150,ren:c});
      else if('AEDK'.includes(c))koy(RB.lathe(10,[[R*.42,-h],[R*.86,-h*.62],[R*1.0,0],[R*.86,h*.62],[R*.42,h]]),'t',at(),qq,{...o,k:'meyve',dim:[R,h],den:190,ren:c});
      else if(c=='P'||c=='F')koy(RB.lathe(12,[[R*.85,-h],[R,0],[R*.85,h]]),c=='P'?'p':'t',at(),qq,{...o,k:'varil',dim:[R,h]});
      else if(c=='H')koy(RB.box(R,h,R),'t',at(),qq,{...o,k:'hediye',dim:[R,h,R],den:90,ren:'H'});
-     else if(c=='V')koy(RB.lathe(12,[[R*.45,-h],[R*.96,h*.5],[R*.98,h]]),'c',at(),qq,{...o,k:'cini',dim:[R,h],kir:2.1,den:150,ren:'V'});
-     else if(c=='C')koy(RB.lathe(10,[[R*.62,-h],[R*.66,h*.15],[R*.26,h]]),'c',at(),qq,{...o,k:'vazo',dim:[R*.66,h],kir:1.7,den:150});
-     else if(c=='N')koy(RB.lathe(6,[[R*.72,-h],[R*.86,h*.2],[R*.2,h]]),'k',at(),qq,{...o,k:'kristal',dim:[R*.86,h*.74]});
+     else if(c=='V')otur(RB.lathe(12,[[R*.45,-h],[R*.96,h*.5],[R*.98,h]]),'c',at(),qq,{...o,k:'cini',dim:[R,h],kir:2.1,den:150,ren:'V'});
+     else if(c=='C')otur(RB.lathe(10,[[R*.62,-h],[R*.66,h*.15],[R*.26,h]]),'c',at(),qq,{...o,k:'vazo',dim:[R*.66,h],kir:1.7,den:150});
+     else if(c=='N')otur(RB.lathe(6,[[R*.72,-h],[R*.86,h*.2],[R*.2,h]]),'k',at(),qq,{...o,k:'kristal',dim:[R*.86,h*.74]});
+     else if(c=='B'){/* yan yana B: tek parça buz kiriş, boşluğun üstünden destekler arasına oturur */let e=i;while(r[e+1]==c)e++;const w=(e-i+1)*s/2-.001;koy(RB.box(w,h,R),'b',at((e-i)*s*.501),qq,{...o,k:'blok',dim:[w,h,R]});i=e}
      else{const m='tsbm'.includes(c)?c:'t',cift=c!='t'&&c!='l'&&c!='a'&&r[i+1]==c&&(i+ri)%2==0;const w=cift?s*1.002-.001:R;koy(RB.box(w,h,R),m,at(cift?s*.501:0),qq,{...o,k:RNK[c]?'renk':'blok',dim:[w,h,R],ren:RNK[c]?c:0,den:m=='m'?300:0});if(cift)i++}}});
    for(let i=ilk;i<parca.length;i++)parca[i].sl=true;G.sek={P:parca.slice(ilk),t:0}};
   Object.assign(KUR,DIZ);

@@ -95,7 +95,7 @@ function makeTower(E){
  const cizIptal=()=>{if(ciz)cizBit()};
  function cizBirak(){if(!ciz)return false;if(!ciz.Y||ciz.Y.length<2){cizBit();return false}cizCoz();const c=ciz;cizBit();if(!c.W)return false;E.anim.guc=.6;sfx('kilic',null,.14,.95);return firlat({...c.t,l:null,rota:c.yol,el:c.el,hz:1},1)}
  /* hareketli hedefin varış anındaki yeri */
- function ileri(b,P,s){const f=b.pad&&b.pad.fn;if(f&&!G.dustu(b)&&b.im){if(f.w){const c=b.pad.p,a=f.w*s,r=V.sub(P,c);return V.add(c,[r[0]*Math.cos(a)+r[2]*Math.sin(a),r[1],-r[0]*Math.sin(a)+r[2]*Math.cos(a)])}if(!f.orb&&!f.az){const A=ENGEL.konum({p0:b.pad.p0,fn:f},G.pt||0).p,B=ENGEL.konum({p0:b.pad.p0,fn:f},(G.pt||0)+s).p;return V.add(P,V.sub(B,A))}}return V.mad(P,b.v,b.im&&!G.dustu(b)?s:0)}
+ function ileri(b,P,s){const f=b.pad&&b.pad.fn;if(f&&!G.dustu(b)&&b.im){if(f.w){/* dönen platform: hedefin varış anındaki merkezine nişan alınır. Vurulan nokta döndürülürse nişan kutunun yan kenarına kayar */const c=b.pad.p,a=f.w*s,r=V.sub(b.p,c);return[c[0]+r[0]*Math.cos(a)+r[2]*Math.sin(a),P[1],c[2]-r[0]*Math.sin(a)+r[2]*Math.cos(a)]}if(!f.orb&&!f.az){const A=ENGEL.konum({p0:b.pad.p0,fn:f},G.pt||0).p,B=ENGEL.konum({p0:b.pad.p0,fn:f},(G.pt||0)+s).p;return V.add(P,V.sub(B,A))}}return V.mad(P,b.v,b.im&&!G.dustu(b)?s:0)}
  const BIRAK=REL/1.25;/* parmak kalkınca kartın elden çıkmasına kadar geçen süre */
  /* çizgiyi atışa çevirir: varış noktası, yakındaki hedefe tutunma, rüzgâr ve dünya yolu */
  let PR=null;/* bu karenin izdüşümü */
@@ -110,9 +110,13 @@ function makeTower(E){
   let g=t.p,D=V.len(V.sub(g,p));/* menzil sınırı: düzeneğin biraz ötesi */const enU=L.mes+3;if(D>enU){g=V.mad(p,V.sub(g,p),enU/D);D=enU;t={p:g,bos:1}}
   const g0=g,yolla=sn=>{g=t.b&&!t.b.gone?ileri(t.b,g0,sn+BIRAK):g0;return CIZIM.dunya({Y:B[1],p,q:g,cam,fov:S.fov,H,pr:PR})};c.W=yolla(ucusSn(D,hiz)*1.05);if(!c.W)return;c.el=B[0];
   /* hareketli hedef: varış anı, yolun gerçek süresiyle yeniden hesaplanır */if(t.b&&(t.b.pad&&t.b.pad.fn||V.len(t.b.v)>.05)){const k=YOL.kur(c.W,hiz);if(k)c.W=yolla(k.sure)||c.W}c.p=p;c.t=t;c.q=g;
-  /* yan yardımı: oyuncu bir yandan geçmek istemiş ama engele az farkla değiyorsa yol o yana biraz daha açılır. Düz çizgiye yardım yok, ileride azalır */
-  const yn=CIZIM.yan(Y);if(G.eng.length&&Math.abs(yn)>H*.018){const X=V.norm([cam[0],0,cam[2]]),n=c.W.length-1,L0=[0];for(let i=1;i<=n;i++)L0.push(L0[i-1]+V.len(V.sub(c.W[i],c.W[i-1])));const ts=(G.pt||0)+BIRAK,vur=W=>{for(let i=1;i<=n;i++)for(let j=0;j<3;j++){const b=ENGEL.deger(G.eng,V.mix(W[i-1],W[i],j/3),ts+(L0[i-1]+(L0[i]-L0[i-1])*j/3)/15.5,.07);if(b&&b.mat!='c')return true}return false},enY=mix(1.0,.45,L.kad/29);
-   for(let d=0;d<=enY;d+=.12){const W=d?c.W.map((w,i)=>{const f=L0[i]/L0[n];return V.mad(w,X,Math.sign(yn)*d*sstep(0,.22,f)*(1-sstep(.45,.99,f)))}):c.W;if(!vur(W)){let Q=W;if(d)for(let it=0;it<10;it++)Q=Q.map((p,i)=>i&&i<n?V.add(V.mul(p,.5),V.mul(V.add(Q[i-1],Q[i+1]),.25)):p);c.W=vur(Q)?W:Q;break}}}
+  /* yan yardımı: çizgi engele az farkla değiyorsa yol yalnız o engelin yanında biraz açılır (en çok 0,75 m ve ekran boyunun %5,5'i); kalan kısım çizildiği gibi durur.
+     Daha büyük fark düzeltilmez: önizleme çarpacağını gösterir. Düz çizgiye yardım yok */
+  const yn=CIZIM.yan(Y);if(G.eng.length&&Math.abs(yn)>H*.018){const X=V.norm([cam[0],0,cam[2]]),n=c.W.length-1,L0=[0];for(let i=1;i<=n;i++)L0.push(L0[i-1]+V.len(V.sub(c.W[i],c.W[i-1])));const ts=(G.pt||0)+BIRAK,vur=W=>{for(let i=1;i<=n;i++)for(let j=0;j<3;j++){const b=ENGEL.deger(G.eng,V.mix(W[i-1],W[i],j/3),ts+(L0[i-1]+(L0[i]-L0[i-1])*j/3)/15.5,.07);if(b&&b.mat!='c')return i}return 0};
+   let W=c.W,k=vur(W);for(let tur2=0;k&&tur2<2;tur2++){const f0=L0[k]/L0[n],A=PR(W[k]),B=PR(V.add(W[k],X)),en=Math.min(.75,H*.055/Math.max(1,Math.abs(B[0]-A[0]))),g=Math.max(.10,.9/L0[n]);let iyi=null,ik=k;
+     for(let d=.05;d<=en+.001&&!iyi;d+=.05)for(const y of[Math.sign(yn),-Math.sign(yn)]){const Q=W.map((w,i)=>{const f=L0[i]/L0[n],z=(f-f0)/g;return V.mad(w,X,y*d*Math.exp(-z*z)*sstep(0,.10,f)*(1-sstep(.86,.99,f)))}),r=vur(Q);if(!r||r>k+n*.12){iyi=Q;ik=r;break}}
+     if(!iyi)break;W=iyi;k=ik}
+   if(!k)c.W=W}
   c.yol=YOL.kur(c.W,hiz);if(!c.yol){c.W=null;return}c.kisa=0;c.hiz=hiz}
  /* kartın elden çıkacağı yer: bırakma anındaki el duruşu ve o ana kadar gevşeyecek kamera ile */
  function cikis(){const q=[nA,shake,vur,kvG,S.fov,kvA];nA*=.12;shake=vur=0;const c=view(),p=M.pt(c,E.cikis(S.fov));[nA,shake,vur,kvG,S.fov,kvA]=q;return p}

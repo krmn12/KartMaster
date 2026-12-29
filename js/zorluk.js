@@ -11,7 +11,7 @@ const bant=n=>BANT.find(b=>n>=b.a&&n<=b.b);
 const ucusSn=(D,v)=>(Math.exp(.012*D)-1)/(.012*v*.94);
 (()=>{
  /* otomatik oyuncunun az kazandığı bölümler: 1 ek hedef sabit ve daha büyük, 2 ek ve rüzgâr yok, bandın en yakın mesafesi */
- const YUM={69:3,75:2,98:2,114:4,126:4,134:4,135:2,138:2,140:1,181:3,182:3,200:2,204:2,213:2,215:2,221:1,226:3,229:1,236:2,247:3,249:3,253:1,269:2,275:4,284:2,291:1,293:4,298:3};
+ const YUM={69:3,75:2,98:2,114:4,126:4,134:4,135:2,138:2,140:1,181:3,182:3,198:3,200:2,204:2,213:2,215:2,221:1,226:3,229:1,236:2,247:3,249:3,253:1,269:2,275:4,284:2,291:1,293:4,298:3};
  const HAREKETLI=/ [xyzord],/,TEK={h:'x',k:'c',p:'p'};
  for(const L of BOLUM){
   const n=L.n,B=bant(n),t=(n-B.a)/(B.b-B.a),R=rng(n*97+13),yon=R()<.5?-1:1;L.bant=BANT.indexOf(B);

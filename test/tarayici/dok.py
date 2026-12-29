@@ -1,3 +1,4 @@
+import os;os.makedirs('/tmp/inc',exist_ok=True)
 from ort import Oyun
 from PIL import Image
 o=Oyun(8361,390,844,dsf=2);o.ac();cd=o.cx.new_cdp_session(o.pg)

@@ -93,7 +93,7 @@ Asansör|h|zaman darbe|x/t|0,.2,0,.8,.7 y,.28,5
 Dönen Tabla|y80|zaman darbe|tt/tt|0,0,0,0,0 r,.6,.7
 İleri Geri|y80|zaman darbe|-TTT/t.t/-TTT/t.t|0,0,0,1,.8 z,.25,6
 Karşılıklı|h|zaman darbe|@-.0 xx/tt;&1 x.x/-TTT|0,0,.1,.8,.6 x,.45,5;0,.8,-.6,.9,.5 x,.45,5,.5
-Dönme Dolap|h|zaman|x;&1 x;&2 x|.6,.6,0,.44,.44 d,.6,.55,9;-.3,.6,0,.44,.44 d,.6,.55,9,.333;-.3,.6,0,.44,.44 d,.6,.55,9,.667
+Dönme Dolap|h|zaman|x;&1 x;&2 x|.6,.6,0,.44,.44 d,.6,.55,9;-.3,1.076,0,.44,.44 d,.6,.55,9,.333;-.3,.124,0,.44,.44 d,.6,.55,9,.667
 Taşıyıcı Raf|h|zaman darbe|x;&1 x;&2 x|0,0,0,.6,.5 x,.7,6;0,.55,-.2,.6,.5 x,.7,6,.33;0,1.1,-.4,.6,.5 x,.7,6,.66
 Gezen Kalkan|h|zaman darbe|x/oo|1.4,.8
 Üç Asansör|h|zaman darbe|x;&1 x;&2 x|-.7,.4,0,.45,.5 y,.35,4;0,.4,0,.45,.5 y,.35,4,.33;.7,.4,0,.45,.5 y,.35,4,.66
@@ -158,7 +158,7 @@ Tahtadaki Metal|h|manyetik|utu/-TTT/t.t;@-.8 u/t;@.8 u/t
 Tavan Mıknatısı|h|simsek manyetik|!miknatis 1.1 hedef .12 3 .5;@0,-.35 u.u.u
 Metal Raylar|y80|manyetik|!capraz m 9 .3
 Mıknatıslı Gülle|y75|simsek|!miknatis 1.6 gulle .15;-TTT/l.l/-TTT/l.l
-Çelik Köprü|h|manyetik|u.u.u/-MMMMM/m...m/i...i
+Çelik Köprü|h|manyetik|u.u.u/-MMMMM/m...m/m...m
 Dişli Kulesi|y75|manyetik patlama|!halka m 6 5 .28;@-.75 q/q;@.75 q/q
 Elektrik Hattı|h|manyetik simsek|u...u/i...i/-MMMMM/i.i.i/-MMMMM/m.m.m
 Çift Çark|y75|darbe zaman|@-.45 !cark .8 .3 1.4 4;@.45 !cark .8 .3 -1.4 4;@0,-.35 tttt/tttt|1.8,1.1
@@ -226,7 +226,7 @@ Dönen Burç|y70|darbe patlama|!halka s 7 4 .34|0,0,0,0,0 r,.56,.6
 Üst Üste Tabla|h|zaman darbe|x..x/t..t;&1 x/t|0,0,0,0,0 r,.62,.6;0,.95,0,0,0 r,.36,-.9
 Dönen Barut|y80|ates zaman|@.34 p/t;@-.34 p/t;t/t|0,0,0,0,0 r,.56,.7
 Kristal Atlıkarınca|k|zaman golge|@.38 z;@-.38 z;@0,.38 z;@0,-.38 z;c/c|0,0,0,0,0 r,.62,.9
-Dönen Masa|h|zaman darbe|x.x/-SSS/L/L|0,0,0,0,0 r,.5,.7
+Dönen Masa|h|zaman darbe|x.x/-SSS/s/s|0,0,0,0,0 r,.5,.7
 Çark ve Tabla|y75|zaman golge|@0,.3 !cark 1.0 .36 1.2 4;-TTT/tt/ttt|0,0,0,0,0 r,.5,.6
 Dönen Kafes|h|kesici zaman|!kafes .22 .6|0,0,0,0,0 r,.52,.6
 Üç Küçük Girdap|h|zaman darbe|x/t;&1 x/t;&2 x/t|-.7,0,0,0,0 r,.28,1;0,.6,-.3,0,0 r,.28,-1;.7,0,0,0,0 r,.28,1

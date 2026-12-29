@@ -1,3 +1,4 @@
+import os;os.makedirs('/tmp/inc',exist_ok=True)
 from ort import Oyun
 from PIL import Image
 import math

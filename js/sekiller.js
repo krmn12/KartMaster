@@ -52,8 +52,8 @@ Anahtar|y80|.gg./g..g/g..g/.gg./.g../.g../.gg./.g../.gg.
 Dondurma|y80|..qq../.qqqq./.wwww./wwwwww/tttttt/.tttt./.tttt./..tt..
 Saksı|y80|.E.E.E./EqEqEqE/.y.y.y./.ttttt./.ttttt./..ttt..
 Satranç Kalesi|y80|k.k.k/kkkkk/.kkk./.kkk./.kkk./kkkkk/kkkkk
-Cam Şelale|k|C.C.C/ttttt/CC.CC/ttttt/CCCCC
-Kristal Tapınak|k|...N.../..NNN../.bb.bb./.N...N./.b...b./bbbbbbb
+Cam Şelale|k|C.C.C/ttttt/CCCCC/ttttt/CCCCC
+Kristal Tapınak|k|...N.../..NNN../.BBBBB./.N...N./.b...b./bbbbbbb
 Meyve Sepeti|y85|.AEDA./DAEDAE/tttttt/tKttKt/.tttt.
 Fil|y75|..mmmmm.../mmmmmmmmmm/mmmmmmkmmm/mmmmmmm..m/mm..mm...m/mm..mm..mm
 Dev Bardak|y80|wwwwww../wuuuuwww/wuuuuw.w/wuuuuw.w/wuuuuwww/wwwwww..
