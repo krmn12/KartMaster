@@ -1,6 +1,6 @@
 # KartMaster
 
-Sürüm 730 (29 Aralık 2026). Önceki sürüm `kartmaster-kaynak` dalındadır.
+Sürüm 731, geliştirme sürüyor (plan: GELISTIRME.md). Önceki sürüm `kartmaster-v730` dalındadır.
 
 Dikey ekranlı, birinci şahıs 3D kart fırlatma oyunu. Kütüphane ve derleme adımı yoktur: düz HTML, CSS, JavaScript ve WebGL2.
 

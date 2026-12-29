@@ -142,7 +142,7 @@ const KULE=(()=>{
   const yukTas=(at,m,n)=>{let y=PY;for(const b of W.bodies)if(b.im&&!b.deb&&Math.hypot(b.p[0]-at[0],b.p[2]-at[2])<.5)y=Math.max(y,b.hi[1]);for(let i=0;i<n;i++){const s=.115,b=W.add(RB.box(s,s*1.3,s),{p:[at[0]+(i-(n-1)/2)*.26,y+.75+i*.16,at[2]-.04],q:qy(R()*.5),den:m=='s'?640:420,fr:.5,sl:false,u:{mat:m,k:'blok',dim:[s,s*1.3,s],sup:-9,ek:1,kir:m=='b'?6:0,hp:9}});b.v=[0,-3.2,0]}ev('duvar',{at:[at[0],y+.7,at[2]],m})};
   function carp(c,b,at,n){
    if(b.eng){/* engel: kart sekerek döner, ahşaba dik ve hızlı gelirse saplanır, camı kırar */c.hit=(c.hit||0)+1;c.engel=1;const d=V.norm(c.v),hz=V.len(c.v),dik=-V.dot(d,n);b.vur=1;ev('engel',{b,at,n,c,mat:b.mat});if(b.im)W.impulse(b,at,V.mul(d,.9*Math.min(1,hz/14)));if(c.yt.includes('patlama')||c.yt.includes('alevp')){patla(V.mad(at,n,.05),.85,6*c.pow);if(b.mat=='c')kirildi(b,at);return'yok'}if(b.mat=='c'){kirildi(b,at);c.v=V.mul(c.v,.35);return'sek'}
-    if(b.mat=='t'&&dik>.72&&hz>8){c.sap={b,p:qrot([-b.q[0],-b.q[1],-b.q[2],b.q[3]],V.sub(V.mad(at,d,.012),b.p)),q0:b.q.slice()};return'sap'}
+    if(b.mat=='t'&&dik>.72&&hz>8){c.sap={hz,d,b,p:qrot([-b.q[0],-b.q[1],-b.q[2],b.q[3]],V.sub(V.mad(at,d,.012),b.p)),q0:b.q.slice()};return'sap'}
     const vn=V.dot(c.v,n),t=V.mad(c.v,n,-vn),e=b.mat=='m'?.42:.30;c.v=V.add(V.add(V.mul(t,.62),V.mul(n,-vn*e)),V.mul(V.cross(c.n,n),Math.min(1.4,Math.abs(c.spin)*.026)));if(b.fn)c.v=V.mad(c.v,b.v,.6);return'sek'}
    const d=V.norm(c.v),pw=c.pow,yt=c.yt,v=k=>yt.includes(k);const hz=V.len(c.v),dik=-V.dot(d,n),kenar=Math.abs(V.dot(c.n,n));/* kesik: yeterli hız, yüzeye dik geliş ve kartın keskin kenarı önde olmalı */const keser=hz>6.5&&dik>.42&&kenar<.62;let J=5.6*pw*(v('hiz')?1.45:1)*clamp(hz/13,.25,1.25);c.hit=(c.hit||0)+1;b.vur=1;if(c.hit==1)G.isabet=(G.isabet||0)+1;const m=MAT[b.mat]||{},ilk=c.hit==1;
    const it=(x,j,p)=>x.im&&W.impulse(x,p||at,V.add(V.mul(d,j),[0,j*.10,0]));const sekme=()=>{c.v=V.mul(V.mad(c.v,n,-1.35*V.dot(c.v,n)),.45);return'sek'};
@@ -187,7 +187,7 @@ const KULE=(()=>{
    it(b,J);ev('carp',{b,at,n,c,mat:b.mat,guc:v('darbe')||v('deprem')?2:1});
    if(!b.gone&&b.kir&&!v('savur')&&!v('cek')){if(b.mat=='b'&&!b.frz&&!v('darbe')&&!v('yak')&&--b.hp>0)ev('catla',{b,at});else if(!(b.mat=='b'&&v('yak')))kirildi(b,at)}
    if(v('sek')||v('sekY'))return sekSec(c,at,n);
-   if(!b.gone&&b.mat=='t'&&!b.burn&&!v('savur')||v('yapis')&&!b.gone){c.sap={b,p:qrot([-b.q[0],-b.q[1],-b.q[2],b.q[3]],V.sub(V.mad(at,d,.012),b.p)),q0:b.q.slice()};return'sap'}
+   if(!b.gone&&b.mat=='t'&&!b.burn&&!v('savur')||v('yapis')&&!b.gone){c.sap={hz,d,b,p:qrot([-b.q[0],-b.q[1],-b.q[2],b.q[3]],V.sub(V.mad(at,d,.012),b.p)),q0:b.q.slice()};return'sap'}
    return sekme()}
   /* seken kart: sıradaki açık hedefe yönelir */
   function sekSec(c,at,n){c.sekN=(c.sekN||0)+1;if(c.sekN>(c.yt.includes('sekY')?2:4)){c.v=V.mul(c.v,-.2);return'sek'}const L=G.hedefler.filter(x=>x!=c.gb&&!x.gone&&!dustu(x)&&V.len(V.sub(x.p,at))>.12).sort((a,b)=>V.len(V.sub(a.p,at))-V.len(V.sub(b.p,at)));const x=L[0];if(!x){c.v=V.mul(c.v,-.2);return'sek'}const p=V.mad(at,n,.05);c.v=V.mul(V.norm(V.add(V.sub(x.p,p),[0,.06*V.len(V.sub(x.p,p)),0])),12.5);c.p=p;c.n0=V.norm([c.n0[0],1,.1]);ev('sek',{at});return'devam'}
@@ -215,18 +215,20 @@ const KULE=(()=>{
   function gevsek(c,o){if(c.rest)return;const s=V.sub(c.p,o),l=V.len(s);if(l<1e-6)return;const u=V.mul(s,1/l),h=W.ray(o,u,l+.014,b=>b.k!='gizli');if(!h)return;const n=h.n,b=h.b,vb=b.im||b.mv?b.v:[0,0,0],r=V.sub(c.v,vb),vn=V.dot(r,n);c.p=V.mad(h.p,n,.015);if(vn>=0)return;const e=b.mat=='m'?.38:b.mat=='c'?.30:.22,t=V.mad(r,n,-vn),fr=n[1]>.7?.80:.86;c.v=V.add(vb,V.mad(V.mul(t,fr),n,-vn*e));c.spin*=.7;if(-vn>.9){ev('tik',{at:h.p,v:-vn,mat:b.mat});loosen(c,Math.min(9,2+-vn*1.6),n)}
    if(n[1]>.7){const up=c.n[1]>=0?[0,1,0]:[0,-1,0];c.n=V.norm(V.mix(c.n,up,.16));c.rate*=.7;if(V.len(r)<.35&&!b.mv&&!b.im){c.rest=true;c.n=up}}}
   /* kartın eni: engelin kenarından geçerken yarım kart genişliği de sayılır */
-  function enli(o,u,l){let h=null;const x=V.norm(V.cross(u,[0,1,0]));for(const k of[-.036,.036]){const q=W.ray(V.mad(o,x,k),u,l+.02,b=>b.eng);if(q&&(!h||q.t<h.t))h={...q,p:V.mad(q.p,x,-k*.5)}}return h}
+  function enli(o,u,l){let h=null;const x=V.norm(V.cross(u,[0,1,0]));for(const k of[-.036,.036]){const q=W.ray(V.mad(o,x,k),u,l+.02,b=>b.eng);if(q&&(!h||q.t<h.t)){/* yalnızca kartın ucu değiyorsa sıyırmadır: tam çarpma sayılmaz */const ic=W.ray(V.mad(o,x,k*.55),u,l+.05,b=>b==q.b);h={...q,p:V.mad(q.p,x,-k*.5),siy:!ic&&q.b.mat!='c'?V.mul(x,k>0?-1:1):null}}}return h}
+  /* kenarı sıyıran kart hafifçe dışa itilir, biraz hız ve dönüş kaybeder, yoluna devam eder */
+  function siyir(c,h){const x=h.siy;c.p=V.mad(c.p,x,.020);const vn=V.dot(c.v,x);c.v=V.mul(V.mad(c.v,x,Math.max(0,-vn)*.9+.55),.94);c.spin*=.86;c.siy=(c.siy||0)+1;ev('siyir',{at:V.mad(h.p,x,-.02),b:h.b,c,mat:h.b.mat})}
   G.step=dt=>{
    G.real+=dt;G.son+=dt;if(G.yavas>0)G.yavas=Math.max(0,G.yavas-dt);const ts=G.yavas>0?.28:1;if(G.dur>0){G.dur-=dt}for(const k of['sisT','isikT','isaretT','koruT','mekY','mekT'])if(G[k]>0)G[k]-=dt;if(G.yerT>0&&(G.yerT-=dt)<=0){W.g=-9.81}G.ts=ts;if(!G.bitti)G.t+=dt*(G.yavas>0?.5:1);
    ca+=dt;while(ca>=HH){ca-=HH;for(const c of G.cards){if(c.rest||c.sap)continue;c.age+=HH;
      if(c.loose){const o=c.p.slice();stepCard(c,[],HH);gevsek(c,o);if(G.eng.length)disari(c);if(c.age>4.2)c.rest=true;continue}
-     const o=c.p.slice();if(c.yt.includes('hassas')&&!c.gb){let x=null,l0=9;for(const b of G.hedefler)if(!b.gone&&!dustu(b)){const e=V.sub(b.p,c.p),l=V.len(e);if(V.dot(e,c.v)>0&&l<l0){l0=l;x=e}}if(x&&l0<3.2){const s=V.len(c.v);c.v=V.mul(V.norm(V.mad(c.v,V.norm(x),s*9*HH)),s)}}flightStep(c,HH);c.t+=HH;c.a+=c.spin*HH;const w=.11*Math.exp(-c.t*2.2),an=c.t*c.spin*.82;c.n=V.norm([c.n0[0]+w*Math.sin(an),c.n0[1],c.n0[2]+w*Math.cos(an)]);
+     const o=c.p.slice();if(c.yt.includes('hassas')&&!c.gb){let x=null,l0=9;for(const b of G.hedefler)if(!b.gone&&!dustu(b)){const e=V.sub(b.p,c.p),l=V.len(e);if(V.dot(e,c.v)>0&&l<l0){l0=l;x=e}}if(x&&l0<3.2){const s=V.len(c.v);c.v=V.mul(V.norm(V.mad(c.v,V.norm(x),s*9*HH)),s)}}flightStep(c,HH);c.t+=HH;c.a+=c.spin*HH;ucusDurus(c,HH);
      const s=V.sub(c.p,o),l=V.len(s),u=V.mul(s,1/l);
      for(const j of G.rope.slice()){const P=W.wp(j.a,j.la),Q=W.wp(j.b,j.lb),k=segd(o,c.p,P,Q);if(k<.05){if(c.yt.some(k=>k=='kes'||k=='kesH'||k=='yak'||k=='yakA'||k=='alevp'||k=='erit'||k=='parcala'||k=='lav')||j.tip=='halat'){kopar(j,c.p.slice())}else if(!c.cz){c.cz=1;for(const b of[j.a,j.b])if(b&&b.im)W.impulse(b,b.p,V.mul(u,2.2));ev('zincirv',{at:c.p.slice()})}}}
-     let h=W.ray(o,u,l+.02,b=>b!=c.gb&&b.k!='gizli');if(G.eng.length){const q=enli(o,u,l);if(q&&q.b!=c.gb&&(!h||q.t<h.t))h=q}if(h){const r=carp(c,h.b,h.p,h.n);if(r=='devam'){c.gb=h.b}else if(r=='gec'){c.gb=h.b;c.p=V.mad(h.p,u,.03)}else if(r=='sap'){c.p=h.p;c.v=[0,0,0]}else if(r=='yok')c.rest=true,c.yit=1;else{c.p=V.mad(h.p,h.n,.03);c.near=[];loosen(c,7,h.n);c.age=1.4}}
+     let h=W.ray(o,u,l+.02,b=>b!=c.gb&&b.k!='gizli');if(G.eng.length){const q=enli(o,u,l);if(q&&q.b!=c.gb&&(!h||q.t<h.t)){if(q.siy&&(c.siy||0)<3&&!h){siyir(c,q);continue}h=q}}if(h){const r=carp(c,h.b,h.p,h.n);if(r=='devam'){c.gb=h.b}else if(r=='gec'){c.gb=h.b;c.p=V.mad(h.p,u,.03)}else if(r=='sap'){c.p=h.p;c.v=[0,0,0]}else if(r=='yok')c.rest=true,c.yit=1;else{c.p=V.mad(h.p,h.n,.03);c.near=[];loosen(c,7,h.n);c.age=1.4}}
      else if(c.p[2]<-16||c.p[1]<-.5||c.age>4)c.rest=true;
      if(c.p[1]<.004&&!c.loose&&c.yt.some(k=>k=='sek'||k=='sekY')){c.p[1]=.02;sekSec(c,c.p.slice(),[0,1,0])}else if(c.p[1]<.004&&!c.loose){c.p[1]=.01;c.near=[];loosen(c,5,[0,1,0]);c.v=[c.v[0]*.4,1,c.v[2]*.4];if(c.yt.includes('patlama'))patla(c.p,.85,6),c.rest=true}}}
-   acc+=dt*ts;let n=0;const H=1/120;while(acc>=H&&n++<4){acc-=H;W.step(H);
+   G.kal=ca;acc+=dt*ts;let n=0;const H=1/120;while(acc>=H&&n++<4){acc-=H;W.step(H);
     while(G.ev.length)G.ev.shift()();
     for(const b of W.bodies.slice()){if(b.fit!=null&&!b.yok&&(b.fit-=H)<=0)varilPat(b);
      if(b.burn){b.burn-=H;if(!b.er&&!b.sac&&b.burn<1.05){b.sac=1;if((b.ne||0)<2)for(const x of W.bodies)if(x!=b&&x.im&&!x.burn&&!x.deb&&(MAT[x.mat].yan||MAT[x.mat].eri||MAT[x.mat].pat)&&x.lo[0]<b.hi[0]+.02&&x.hi[0]>b.lo[0]-.02&&x.lo[1]<b.hi[1]+.03&&x.hi[1]>b.lo[1]-.03&&x.lo[2]<b.hi[2]+.02&&x.hi[2]>b.lo[2]-.02)yak(x,2.1,(b.ne||0)+1)}if(b.burn<=0&&!b.yok){b.yok=1;b.kr=1;ev('kul',{b,er:b.er});W.remove(b)}}

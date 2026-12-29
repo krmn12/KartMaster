@@ -28,15 +28,20 @@ function flightStep(s,dt){
 /* hedef noktasına ulaşan ilk hızı deneme atışlarıyla bul */
 /* fal, fy: falso (yanal ivme) ve yönü; çözüm falsoyu hesaba katar, kart kavis çizip yine hedefe varır */
 function solveThrow(p0,q,n,spin,spd=CARD.speed,fal=0,fy=null){
- const w0=WIND;WIND=0;let aim=q.slice();const d=V.norm(V.sub(q,p0)),D=V.len(V.sub(q,p0));let v0;
- for(let it=0;it<10;it++){
+ const w0=WIND;WIND=0;const d=V.norm(V.sub(q,p0)),D=V.len(V.sub(q,p0));let v0;
+ /* ilk tahmin falsonun kaydıracağı kadar ters yana: hesap birkaç turda oturur, güçlü kaviste dağılmaz */
+ const T0=D/(spd*.92),k0=-fal*T0*T0/2;let aim=fal?V.add(q,[k0*(fy?fy[0]:1),0,k0*(fy?fy[2]:0)]):q.slice();
+ for(let it=0;it<12;it++){
   v0=V.mul(V.norm(V.sub(aim,p0)),spd);const s={p:p0,v:v0,n0:n,spin,fal,fy};let prev=p0;
   for(let i=0;i<1600;i++){prev=s.p;flightStep(s,1/480);if(V.dot(V.sub(s.p,p0),d)>=D)break}
   const a=V.dot(V.sub(prev,p0),d),b=V.dot(V.sub(s.p,p0),d),h=V.mix(prev,s.p,b>a?clamp((D-a)/(b-a),0,1):1);
-  aim=V.add(aim,V.mul(V.sub(q,h),.9));
+  const e=V.sub(q,h);if(V.len(e)<.0015)break;aim=V.add(aim,V.mul(e,.9));
  }
  WIND=w0;return v0;
 }
+/* uçuş duruşu: kart kavise doğru yatar (uçak kanadı gibi), zayıf atış daha çok yalpalar, güçlü atış hemen kilitlenir */
+function ucusDurus(c,dt){const F=c.fal||0,fy=c.fy||[1,0,0],g=c.guc??1;c.yat=(c.yat||0)+(clamp(F*.013,-.48,.48)-(c.yat||0))*(1-Math.exp(-dt*16));
+ const w=mix(.17,.055,g)*Math.exp(-c.t*mix(1.8,3.6,g)),a=c.t*c.spin*.82,n=c.n0;c.n=V.norm([n[0]+w*Math.sin(a)+fy[0]*c.yat,n[1],n[2]+w*Math.cos(a)+fy[2]*c.yat])}
 function cardAxes(c){const r=V.norm(V.cross([0,0,-1],c.n)),f=V.cross(c.n,r),k=Math.cos(c.a),s=Math.sin(c.a);
  return[V.add(V.mul(r,k),V.mul(f,s)),V.add(V.mul(r,-s),V.mul(f,k)),c.n]}
 const SAMPLES=[[0,0],[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
@@ -51,7 +56,7 @@ function stepCard(c,bottles,dt){
   const vn=V.dot(c.v,c.n),sp=V.len(c.v),k=Math.min(4.2*sp,150);
   c.v=[c.v[0]-c.n[0]*vn*k*dt-c.v[0]*.25*dt,c.v[1]+(-9.81-c.n[1]*vn*k-c.v[1]*.25)*dt,c.v[2]-c.n[2]*vn*k*dt-c.v[2]*.25*dt];
   c.p=V.mad(c.p,c.v,dt);c.rate*=1-.9*dt;c.n=V.norm(M.dir(M.axis(c.tumble,c.rate*dt),c.n));c.spin*=1-.6*dt}
- else{flightStep(c,dt);const w=.11*Math.exp(-c.t*2.2),a=c.t*c.spin*.82;c.n=V.norm([c.n0[0]+w*Math.sin(a),c.n0[1],c.n0[2]+w*Math.cos(a)])}
+ else{flightStep(c,dt);ucusDurus(c,dt)}
  c.a+=c.spin*dt;
  const pts=cardPoints(c);
  for(const b of bottles){if(b.broken||V.len(V.sub(b.com,c.p))>.24)continue;

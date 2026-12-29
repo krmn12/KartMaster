@@ -2,8 +2,11 @@
    Doğrudan atış engele çarpar; kart kavis verilerek yandan dolaştırılır ya da engelin hareketi beklenir. */
 /* kavis: k -1..1 → yolun ortasındaki yana açılma (m). D uzaklık. İvme sabittir, çözücü hedefi yine tutturur */
 const KAVIS={en:D=>clamp(.17*D,.78,1.5),
+ /* istenen açılmayı tam veren yanal ivme. Yana giden hız ileri hızdan çalar, uçuş uzar: ivme gerçek süreye göre hesaplanır.
+    Bu düzeltme olmadan güçlü kaviste kart hedefe varamadan yana savruluyordu */
+ fal(D,v,k){const B=k*KAVIS.en(D),q=4*B/D,T=ucusSn(D,v)*Math.sqrt(1+q*q);return 8*B/(T*T)},
  /* kartın u (0..1) anındaki yaklaşık yeri: önizleme, bölüm doğrulaması ve otomatik oyuncu kullanır */
- yer(a,b,B,T,u){const k=4*u*(1-u),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;return[a[0]+dx*u+B*k*(-dz/l),a[1]+(b[1]-a[1])*u+Math.min(.55,.62*T*T)*k,a[2]+dz*u+B*k*(dx/l)]}};
+ yer(a,b,B,T,u){const k=4*u*(1-u),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,e=B/KAVIS.en(l);/* kartın kendi dönüşünden gelen doğal sağa açılma da eklenir (gerçek uçuştan ölçüldü) */B+=.0033*l*l*(1+.4*e*e);return[a[0]+dx*u+B*k*(-dz/l),a[1]+(b[1]-a[1])*u+Math.min(.55,.62*T*T)*k,a[2]+dz*u+B*k*(dx/l)]}};
 const ENGEL=(()=>{
  const EL=L=>[.12,1.32,KULE.PZ+L.mes-.62];
  /* engelin t anındaki merkezi ve dönüşü */

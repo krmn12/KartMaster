@@ -131,6 +131,8 @@ const CM=(()=>{
   S.ekstra=[];S.halo=[];if(AN)anKart(B);
  }
  /* deste: çekiş sırasında alttan çıkan kutu. En üstteki kart, elin kavradığı andaki tutuşla aynı yerdedir; temas bu yüzden kusursuzdur */
+ /* kartın elden çıktığı yer (kamera uzayı): bırakma anının pozu bir kez hesaplanır, görüş açısına göre düzeltilir */
+ let ckL=null,ckK='';function cikis(fov){const key=shape.p.join()+thr.id+Math.round(ANIM.guc*8)+S.suit.id,kz=Math.tan(.535)/Math.tan(fov/2);if(ckK!=key||!ckL){const q=[state,tm];state='windup';tm=REL;const L=poseHand(1),z=Math.tan(.535)/Math.tan(S.fov/2);[state,tm]=q;ckL=[L[12],L[13],L[14],z];ckK=key;poseHand()}return[ckL[0],ckL[1],ckL[2]+(shape.p[2]+THR().find(k=>k[0]>=REL)[5])*(kz-ckL[3])]}
  function desteCiz(){const key=shape.p.join()+thr.id;if(desteK!=key||!desteL){const t0=tm;tm=KAVRA;desteL=poseHand(1);tm=t0;desteK=key;desteZ=S.kule==1?Math.tan(.535)/Math.tan(S.fov/2):1;poseHand();return}
   const cm=camHome(),kz=S.kule==1?Math.tan(.535)/Math.tan(S.fov/2):1,gir=sstep(-.02,.13,tm)*(1-sstep(.44,.74,tm)),L=new Float32Array(desteL);L[14]+=(shape.p[2]+.012)*(kz-desteZ);const D=M.mul(cm,M.mul(M.tr([0,-.16*(1-gir),0]),L)),w=sstep(KAVRA-.02,KAVRA+.09,tm);
   if(w<1)S.hand.cardM=w<=0?D:mixM(D,S.hand.cardM,w);if(gir<.02)return;
@@ -249,7 +251,7 @@ const CM=(()=>{
  let mA=null,mCard=null,petT=0,izT=0;
  const SAGA=makeSaga({anim:ANIM,S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
   hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')ANIM.birak(s=='windup'?99:59)},petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}});
- const EK={calm,anim:ANIM,anBit:()=>anBit(),halo:()=>haloCiz(),hareket:(i)=>hareket(i),iz:(p,v,z,s)=>S.iz?(IZCIZ(S.iz,add,p,v,z,s),1):0,S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
+ const EK={calm,cikis,anim:ANIM,anBit:()=>anBit(),halo:()=>haloCiz(),hareket:(i)=>hareket(i),iz:(p,v,z,s)=>S.iz?(IZCIZ(S.iz,add,p,v,z,s),1):0,S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
   hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')ANIM.birak(s=='windup'?99:59)},gest:dt=>gesture(dt),petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}};
  const TOWER=makeTower(EK);let MOD=SAGA;
  function menu(view,o={}){leave();if(S.yalniz){S.yalniz=false;equip({suit:S.suit.id})}S.halo=[];S.menu={view,dim:view=='home'?1:.34,ac:[0,0,0],acP:[.3,.5]};if(o.keep!==true)parts.length=0;if(S.menu.view!='home'&&S.menu.view!='har')anDur();S.flats=[];mA=null;mCard=null;state='ready';tm=0;held=true;fly=null;old.length=0;S.ghosts=[];ANIM.sifir();nextG=S.time+2;rv=.5;rot=[.35,-.12];
