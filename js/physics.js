@@ -20,16 +20,17 @@ function worldDist(p){let d=Math.min(p[1],ROOM.h-p[1],p[0]+ROOM.x,ROOM.x-p[0],p[
 let WIND=0; /* yatay rüzgâr ivmesi: nişan hesabına katılmaz, oyuncu dengeler */
 function flightStep(s,dt){
  const v=s.v,n=s.n0,sp=V.len(v),vn=V.dot(v,n),lift=Math.min(5.6,.046*sp*sp)-vn*sp*.05,side=V.cross(n,v),k=.0042*s.spin,dr=.012*sp;
- s.v=[v[0]+(WIND+n[0]*lift-v[0]*dr+side[0]*k)*dt,v[1]+(-9.81+n[1]*lift-v[1]*dr+side[1]*k)*dt,v[2]+(n[2]*lift-v[2]*dr+side[2]*k)*dt];
+ const F=s.fal||0;s.v=[v[0]+(WIND+n[0]*lift-v[0]*dr+side[0]*k+F*(s.fy?s.fy[0]:1))*dt,v[1]+(-9.81+n[1]*lift-v[1]*dr+side[1]*k)*dt,v[2]+(n[2]*lift-v[2]*dr+side[2]*k+F*(s.fy?s.fy[2]:0))*dt];
  s.p=V.mad(s.p,s.v,dt);
  const roll=.30*(sp/11)*(sp/11)*46/Math.max(12,s.spin);s.n0=V.norm(V.mad(n,V.cross(V.mul(v,1/(sp||1)),n),-roll*dt));
  s.spin*=1-.10*dt;
 }
 /* hedef noktasına ulaşan ilk hızı deneme atışlarıyla bul */
-function solveThrow(p0,q,n,spin,spd=CARD.speed){
+/* fal, fy: falso (yanal ivme) ve yönü; çözüm falsoyu hesaba katar, kart kavis çizip yine hedefe varır */
+function solveThrow(p0,q,n,spin,spd=CARD.speed,fal=0,fy=null){
  const w0=WIND;WIND=0;let aim=q.slice();const d=V.norm(V.sub(q,p0)),D=V.len(V.sub(q,p0));let v0;
  for(let it=0;it<10;it++){
-  v0=V.mul(V.norm(V.sub(aim,p0)),spd);const s={p:p0,v:v0,n0:n,spin};let prev=p0;
+  v0=V.mul(V.norm(V.sub(aim,p0)),spd);const s={p:p0,v:v0,n0:n,spin,fal,fy};let prev=p0;
   for(let i=0;i<1600;i++){prev=s.p;flightStep(s,1/480);if(V.dot(V.sub(s.p,p0),d)>=D)break}
   const a=V.dot(V.sub(prev,p0),d),b=V.dot(V.sub(s.p,p0),d),h=V.mix(prev,s.p,b>a?clamp((D-a)/(b-a),0,1):1);
   aim=V.add(aim,V.mul(V.sub(q,h),.9));

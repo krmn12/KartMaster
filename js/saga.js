@@ -3,7 +3,7 @@
 const SKILL={null:['Keskin Vuruş','Hasar iki katına çıkar'],ates:['Alev','Düşmanı 5 saniye yakar'],buz:['Don','Düşmanı dondurur'],simsek:['Şimşek','Sersemletir ve yakındakilere sıçrar'],golge:['Hayalet','Savunmayı deler, canını yeniler'],altin:['Yelpaze','Üç kart birden fırlatır'],neon:['Patlama','Çevredeki herkesi vurur'],sakura:['Çiçek Yağmuru','Canını yeniler, düşmanları yavaşlatır']};
 function makeSaga(E){
  const S=E.S,H=1/480,EYE=1.56,rnd=()=>Math.random()-.5,I=M.tr([0,0,0]);
- let on=false,Wd=null,ch=null,no=0,pl=null,foes=[],prj=[],cards=[],ints=[],props=[],waves=[],marks=[],timers=[],cine=null,obj=null,ui={},T=0,tut='',G=null,over=false,paused=false,cp=0,st={},dyn=[],flAcc=0,navG=null,navC={},noise=[],inp={mx:0,my:0},keys={},shake=0,hidden=false,cam=I,slowT=0,deck=[],lvl=1,camC=null,stat={hit:0,thr:0,kill:0,t:0},say=null;
+ let fovC=0,on=false,Wd=null,ch=null,no=0,pl=null,foes=[],prj=[],cards=[],ints=[],props=[],waves=[],marks=[],timers=[],cine=null,obj=null,ui={},T=0,tut='',G=null,over=false,paused=false,cp=0,st={},dyn=[],flAcc=0,navG=null,navC={},noise=[],inp={mx:0,my:0},keys={},shake=0,hidden=false,cam=I,slowT=0,deck=[],lvl=1,camC=null,stat={hit:0,thr:0,kill:0,t:0},say=null;
  const P=()=>WORLDS.props(),yawTo=(a,b)=>Math.atan2(b[0]-a[0],b[2]-a[2]),fwd=y=>[-Math.sin(y),0,-Math.cos(y)],wrap=a=>{while(a>Math.PI)a-=6.28319;while(a<-Math.PI)a+=6.28319;return a},d2=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
  const sfx=(k,at,g=1,r=1)=>SFX.play(k,{at:at||undefined,cam,gain:g,rate:r,flat:r!=1});
  /* ---- geometri: ışın, çarpışma, yol bulma ---- */
@@ -49,7 +49,7 @@ function makeSaga(E){
   mk(q);if(pw){pl.armed=false;pl.en-=40;sfx('alev',null,.7);if(el=='altin'){mk(q,.13);mk(q,-.13)}if(el=='sakura'){heal(28);slowT=3.5;for(let i=0;i<40;i++)E.fx('sakura',V.add(pl.p,[rnd()*5,1.5+Math.random(),rnd()*5]),2)}}
   noise.push({p:pl.p.slice(),r:2.2});pl.thr=T;while(cards.length>12)cards.shift()}
  const heal=n=>{pl.hp=Math.min(pl.max,pl.hp+n);ui.pop&&ui.pop('+'+n+' can','',null,'can')};
- function hand(dt){pl.tm+=dt*(pl.st=='draw'?1.75:1.25);if(pl.st=='windup'&&pl.tm>=REL){E.hand('windup',REL,true);E.pose();release();pl.st='fly'}else if(pl.st=='fly'&&pl.tm>.52){pl.st='draw';pl.tm=.10;sfx('slide',null,.16)}else if(pl.st=='draw'&&pl.tm>.62){pl.st='ready';pl.tm=0}
+ function hand(dt){pl.tm+=dt*(pl.st=="draw"?2.2:1.25);if(pl.st=='windup'&&pl.tm>=REL){E.hand('windup',REL,true);E.pose();release();pl.st='fly'}else if(pl.st=='fly'&&pl.tm>.52){pl.st='draw';pl.tm=.10;sfx('slide',null,.16)}else if(pl.st=='draw'&&pl.tm>.62){pl.st='ready';pl.tm=0}
   if(pl.q&&(pl.q[2]-=dt)<=0)pl.q=null;if(pl.st=='ready'&&pl.q){const q=pl.q;pl.q=null;throwAt(q[0],q[1])}E.hand(pl.st,pl.tm,pl.st!='fly')}
  /* kart düşmana değdi */
  function cardHit(f,c,at,hd){
@@ -90,6 +90,9 @@ function makeSaga(E){
   ren:{hp:470,s:1,sp:2.7,range:6,st:'kart',atk:[],cool:[.6,1.2],blk:0,pz:100},
   golge:{hp:1450,s:1.72,sp:3.0,range:3.5,st:'dev',atk:[['yatay',20,4.6],['kes',23,4.5],['yer',21,3.6]],cool:[.5,1.2],blk:0,pz:230,boss:true}};
  function spawn(k,x,z,o={}){const t=TYPE[k],f={k,...t,max:t.hp,p:[x,0,z],yaw:Math.PI,v:[0,0,0],state:0,st:'savas',t:0,cd:1+Math.random(),r:RIG.make(k,t.st,t.s),dis:0,sd:Math.random()<.5?1:-1,...o};if(o.hp)f.max=o.hp;if(f.aware==null)f.aware=true;foes.push(f);return f}
+ /* konuşan kişi: dudakları altyazıyı söyler, elleriyle anlatır */
+ const KIM={'Ronin':'ronin','Yüzbaşı Goro':'yuzbasi','Ren':'ren','Gölge Muhafızı':'golge','Tapınak Bekçisi':'bekci'};
+ function konustur(w,t,d,ys){for(const f of foes)f.r.konus=null;const k=KIM[w];if(!k||!t)return;const f=foes.find(f=>f.k==k&&!f.clone);if(f)RIG.konus(f.r,t,{hz:clamp(t.length/Math.max(.8,d*.80),9,19),sus:ys||!cine||f.st=='sal'||f.kneel&&f.dead})}
  const near=f=>foes.some(g=>g!=f&&!g.dead&&g.st=='sal'&&g.r.at<1);
  function walk(f,to,sp,dt,face){const q=route(f.p,to),d=V.sub(q,f.p);d[1]=0;const l=V.len(d);if(l<.06)return;const n=V.mul(d,1/l);step(f,V.mul(n,sp),dt);if(face!==false)turn(f,Math.atan2(n[0],n[2]),dt,6)}
  function step(f,v,dt){const o=f.p.slice();f.p=V.mad(f.p,v,dt);push(f.p,.27*f.s);for(const g of foes)if(g!=f&&!g.dead){const d=d2(f.p,g.p);if(d<.7&&d>.01){const n=V.mul(V.sub(f.p,g.p),1/d);f.p[0]+=n[0]*(.7-d)*.5;f.p[2]+=n[2]*(.7-d)*.5}}if(Wd.rad){const q=[f.p[0]-Wd.center[0],0,f.p[2]-Wd.center[1]],l=V.len(q),m=Wd.rad-.3;if(l>m){f.p[0]=Wd.center[0]+q[0]/l*m;f.p[2]=Wd.center[1]+q[2]/l*m}}f.p[1]=Wd.floor(f.p[0],f.p[2]);const w=V.mul(V.sub(f.p,o),1/Math.max(dt,1e-4));f.v=V.mix(f.v,w,Math.min(1,dt*8))}
@@ -148,21 +151,22 @@ function makeSaga(E){
    if(Wd.petal!==false&&Math.random()<.35){const f=fwd(pl.yaw);E.petal([cam[12]+f[0]*(1+Math.random()*5)+rnd()*5,cam[13]+.8+Math.random()*1.2,cam[14]+f[2]*(1+Math.random()*5)+rnd()*5],1.9,[.18+rnd()*.2,-.10,rnd()*.3],Wd.leaf)}}}
  /* ---- sinematik ---- */
  function playCine(shots,done,o={}){cine={S:shots,i:-1,t:0,done,...o};nextShot();ui.cine&&ui.cine(true)}
- function nextShot(){const c=cine;c.i++;c.t=0;const s=c.S[c.i];if(!s){cine=null;ui.cine&&ui.cine(false);ui.sub&&ui.sub('');c.done&&c.done();return}s.f&&s.f();ui.sub&&ui.sub(s.t||'',s.w||'')}
+ function nextShot(){S.pvp=null;for(const f of foes)f.r.gz=0;const c=cine;c.i++;c.t=0;const s=c.S[c.i];if(!s){cine=null;for(const f of foes){f.r.ifade=null;if(f.r.st0){f.r.stance=f.r.st0;f.r.st0=null}}ui.cine&&ui.cine(false);ui.sub&&ui.sub('');c.done&&c.done();return}s.f&&s.f();ui.sub&&ui.sub(s.t||'',s.w||'');if(!s.sus)konustur(s.w,s.t,s.d,s.yk)}
  function skip(){if(!cine)return;while(cine){const s=cine;cine.t=0;nextShot();if(cine&&cine!=s)break}}
- function stepCine(dt){const s=cine.S[cine.i];cine.t+=dt;s.u&&s.u(cine.t,dt);const k=sstep(0,1,cine.t/s.d),v=x=>typeof x=='function'?x():x,a=v(s.a),b=v(s.b||s.a);camC=M.look(V.mix(a[0],b[0],k),V.mix(a[1],b[1],k));if(cine.t>=s.d)nextShot()}
+ function stepCine(dt){const s=cine.S[cine.i];cine.t+=dt;s.u&&s.u(cine.t,dt);const k=mix(cine.t/s.d,sstep(0,1,cine.t/s.d),.6),v=x=>typeof x=='function'?x():x,a=v(s.a),b=v(s.b||s.a),q=V.mix(a[1],b[1],k),e=V.mix(a[0],b[0],k),l=V.len(V.sub(q,e));
+  /* el kamerası titremesi, mercek ve netlik */const tt=T*.9,sl=.0035*Math.min(3,l)+shake*.6;shake*=.92;e[0]+=Math.sin(tt*1.3)*sl*.7;e[1]+=Math.sin(tt*1.7+1)*sl*.6;q[0]+=Math.sin(tt*1.1+2)*sl;q[1]+=Math.cos(tt*1.5)*sl*.8;camC=M.look(e,q);fovC=mix(s.fov?s.fov[0]:.92,s.fov?s.fov[1]:.86,k);S.odak=mix(S.odak||l,l,s.t0==cine.i?.2:1);s.t0=cine.i;S.dof=s.dof??(l<2.6?.9:l<5?.45:.12);if(cine.t>=s.d)nextShot()}
  /* ---- bölüm arayüzü ---- */
  function api(){return{V,get pl(){return pl},get foes(){return foes},W:Wd,st,spots:Wd.spots,spawn,ai:{melee,guard},walk,step,turn,attack,dmg,heal,hurt,shoot,aimV,waves,puff,sfx,E,alert,props,get T(){return T},near,los,yawTo,d2,wrap,rnd,get slow(){return slowT},
   addWave:w=>waves.push({t:0,...w}),clearPrj(){prj=[]},prj:()=>prj,
-  obj(t,p){obj={t,p};ui.obj&&ui.obj(t)},say(w,t,d=4){say={t:d};ui.sub&&ui.sub(t,w)},tut(t){tut=t;ui.tut&&ui.tut(t)},cine:playCine,after(t,f){timers.push({t,f})},
+  obj(t,p){obj={t,p};ui.obj&&ui.obj(t)},say(w,t,d=4){say={t:d};konustur(w,t,d);ui.sub&&ui.sub(t,w)},tut(t){tut=t;ui.tut&&ui.tut(t)},cine:playCine,after(t,f){timers.push({t,f})},
   int(o){ints.push({r:1.7,...o});return o},unint(id){ints=ints.filter(i=>i.id!=id)},prop(k,m,o={}){const p={k,m,...o};props.push(p);return p},col(o){addCol(o);navG=null;return o},uncol(o){const i=COL.indexOf(o);if(i>=0)COL.splice(i,1);navG=null},renav(){navG=null},
   read(t,b,f){paused=true;ui.read&&ui.read(t,b,()=>{paused=false;f&&f()})},check(n){cp=n;ui.check&&ui.check(no,n)},win(){end(true)},boss(f,n){ui.boss&&ui.boss(f,n)},music:k=>SFX.music(k),shake:v=>{shake=v},clearFoes(){foes=[]},face(p){pl.yaw=Math.atan2(-(p[0]-pl.p[0]),-(p[2]-pl.p[2]))},place(x,z,y){pl.p=[x,0,z];if(y!=null)pl.yaw=y},hide(v){hidden=v},dyn:l=>dyn.push(l),rig:RIG,cardAt:()=>cards}}
- function start(n,c,u){
+ function start(n,c,u){for(const k of[['ronin'],['muhafiz','yuzbasi'],['bekci'],['ren','golge'],['golge','muhafiz']][n-1]||[]){RIG.build(k);RIG.build(k,1)}/* sahne ortasında duraksama olmasın */
   const sur=c&&n==no?stat:null;no=n;cp=c||0;if(ydK!=no+':'+cp)yd=0;ui=u;ch=CHAPTERS[n-1];Wd=WORLDS.get(ch.world);COL.length=0;COL.push(...Wd.cols);Object.assign(ROOM,{x:70,h:60,back:-90,wet:null});WIND=0;
   S.saga=true;S.menu=null;S.env=Wd.env;S.static={...S.static0,m:Wd.mesh.m,shadowN:Wd.mesh.shadowN};S.sky=P().gok;S.kc=Wd.env.kc;S.amb=Wd.env.hand;S.grade=[1,1,1];S.hand.mirror=false;S.hand.key=V.norm([-.55,.62,.35]);S.bottles=[];S.shards=[];S.light.i=0;
   foes=[];prj=[];cards=[];ints=[];props=[];waves=[];timers=[];cine=null;obj=null;noise=[];navG=null;over=false;paused=false;hidden=false;tut='';st={};slowT=0;stat=sur||{hit:0,thr:0,kill:0,t:0,tam:!c};keys={};inp={mx:0,my:0};E.clear();pl=newPl();Wd.petal=ch.petal;Wd.leaf=ch.leaf;Wd.woody=ch.woody;on=true;cam=view();SFX.music(Wd.env.music);G=api();ui.obj&&ui.obj('');ui.tut&&ui.tut('');ui.boss&&ui.boss(null);ch.start(G,cp)}
  function end(win){if(over)return;over=true;pl.armed=false;if(win)yd=0;else{const k=no+':'+cp;yd=k==ydK?Math.min(.4,yd+.08):.08;ydK=k}setTimeout(()=>{},0);timers.push({t:win?.4:1.2,f(){on=win?on:on;ui.end&&ui.end({win,no,cp,...stat,hp:Math.round(pl.hp)})},force:1})}
- function stop(){on=false;S.saga=false;S.sky=null;S.sunC=null;S.flats=[];S.props=[];foes=[];prj=[];cards=[];cine=null}
+ function stop(){on=false;S.dof=0;S.crom=0;S.saga=false;S.sky=null;S.sunC=null;S.flats=[];S.props=[];foes=[];prj=[];cards=[];cine=null}
  function update(dt){
   if(!on)return;T+=dt;if(paused)dt=0;S.time+=dt;const slowMo=over&&pl.hp<=0?.25:1;dt*=slowMo;stat.t+=cine||over?0:dt;slowT=Math.max(0,slowT-dt);
   for(const t of timers.slice())if((t.t-=dt/(t.force?slowMo:1))<=0){timers.splice(timers.indexOf(t),1);t.f()}
@@ -171,7 +175,8 @@ function makeSaga(E){
   else if(!over){move(dt*(pl.sl>0?.55:1));pl.sl=Math.max(0,(pl.sl||0)-dt)}
   if(!cine||!on)camC=null;ch.upd&&!over&&ch.upd(G,dt);stepFoes(dt);noise.length=0;stepCards(dt);stepPrj(dt);
   if(over&&pl.hp<=0){pl.h=mix(pl.h,.35,Math.min(1,dt*3));pl.pitch=mix(pl.pitch,.25,Math.min(1,dt*2))}
-  cam=camC||view();S.cam=cam;S.sunC=[cam[12],0,cam[14]];S.hand.show=!cine&&!over&&!hidden;if(!cine)hand(dt);E.pose();if(S.hand.show)E.aura(dt,14,.8);S.rim=S.suit.a.map(x=>x*.10);
+  cam=camC||view();if(camC){S.fov=fovC;S.yakin=.05;S.crom=.010}else{S.dof=0;S.crom=0;S.yakin=1.4;S.fov=mix(1.18,1.26,clamp((pl.sp-2.9)/4,0,1))-(pl.armed?.05:0)}S.cam=cam;
+  /* karakterler baktıkları kişiye göz ucuyla döner */for(const f of foes)f.r.az=Math.hypot(cam[12]-f.p[0],cam[14]-f.p[2])>(S.fxq<1&&!camC?2.6:4.4)*(f.s||1);for(const f of foes)f.r.bakis=f.dead&&!f.kneel?null:camC?[cam[12],cam[13],cam[14]]:f.aware!==false&&d2(f.p,pl.p)<11?[pl.p[0],pl.h-.02,pl.p[2]]:null;S.sunC=[cam[12],0,cam[14]];S.hand.show=!cine&&!over&&!hidden;if(!cine)hand(dt);E.pose();if(S.hand.show)E.aura(dt,14,.8);S.rim=S.suit.a.map(x=>x*.10);
   for(const f of foes)if(!f.r.head)RIG.draw(f.r,f.p,f.yaw,[]);draw();ambient(dt);E.parts(dt);
   /* etkileşim */
   let n=null;if(!cine&&!over){const f=M.dir(cam,[0,0,-1]);for(const i of ints){if(i.off)continue;const q=V.sub(i.p,[cam[12],cam[13],cam[14]]),d=Math.hypot(q[0],q[2]);if(d<i.r&&V.dot(V.norm(q),f)>.45&&(!n||d<n.d))n={i,d}}}if((n&&n.i)!=pl.near){pl.near=n&&n.i;ui.near&&ui.near(pl.near?pl.near.label:null)}
@@ -181,5 +186,5 @@ function makeSaga(E){
   ui.hud({hp:pl.hp/pl.max,en:pl.en/100,armed:pl.armed,cr:pl.cr,hid:pl.hid,cd:pl.cd,marks:mk,cmp,cine:!!cine,fire:!cine&&foes.some(f=>!f.dead&&f.aware!==false)})}
  const setCard=(l)=>{lvl=l||1};
  return{start,stop,update,throwAt,skip,dash,view:()=>cam,setCard,crouch(){if(pl){pl.cr=!pl.cr}},arm(){if(!on||over||cine)return;if(!pl.armed&&pl.en<40){ui.pop&&ui.pop('Enerji yetersiz','',null);return}pl.armed=!pl.armed;if(pl.armed){sfx('good',null,.18);st.armed=1}},
-  act(){if(pl&&pl.near&&!cine&&!over&&!paused){const i=pl.near;if(i.once!==false){ints=ints.filter(x=>x!=i);pl.near=null;ui.near&&ui.near(null)}sfx('land',null,.5);i.fn(i)}},stick(x,y){inp.mx=x;inp.my=y},look(dx,dy){if(!pl||cine||over)return;pl.yaw=wrap(pl.yaw-dx);pl.pitch=clamp(pl.pitch-dy,-1.15,1.1)},key(c,v){keys[c]=v},pause(v){paused=v},
+  act(){if(pl&&pl.near&&!cine&&!over&&!paused){const i=pl.near;if(i.once!==false){ints=ints.filter(x=>x!=i);pl.near=null;ui.near&&ui.near(null)}sfx('land',null,.5);if(pl.st=='ready')E.anim.iste('uzan');i.fn(i)}},stick(x,y){inp.mx=x;inp.my=y},look(dx,dy){if(!pl||cine||over)return;pl.yaw=wrap(pl.yaw-dx);pl.pitch=clamp(pl.pitch-dy,-1.15,1.1)},key(c,v){keys[c]=v},pause(v){paused=v},
   get on(){return on},get T(){return T},get pl(){return pl},get foes(){return foes},get obj(){return obj},get ints(){return ints},get cine(){return cine},get prj(){return prj},get waves(){return waves},get st(){return st},get over(){return over},get paused(){return paused},route,get cp(){return cp},get cards(){return cards},P}}

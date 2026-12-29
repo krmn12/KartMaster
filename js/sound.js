@@ -26,6 +26,9 @@ const SFX=(()=>{
   davul:[2,.9,(b,sr)=>{let ph=0;for(let i=0;i<b.length;i++){const t=i/sr;ph+=6.28319*(58+70*Math.exp(-t*26))/sr;b[i]+=Math.sin(ph)*Math.exp(-t*5.5)}noise(b,sr,0,.03,200,2600,.8,dec(5))}],
   simsek:[2,.9,(b,sr)=>{noise(b,sr,0,.05,900,12000,1.6,dec(3));for(let i=0;i<26;i++)noise(b,sr,.02+R()*R()*.5,.004+R()*.012,1200,11000,.9*R(),dec(3));let p=0;for(let i=0;i<b.length;i++){const s=i/sr;p+=(110+30*Math.sin(s*210))/sr;b[i]+=((p%1)*2-1)*.35*Math.exp(-s*9)*(R()<.7?1:.2)}noise(b,sr,.05,.6,60,500,.5,bell(.3,2.2))}],
   gong:[1,1.3,(b,sr)=>modes(b,sr,0,[[523,.7,.26],[1052,.4,.2],[1587,.28,.14],[2790,.2,.08],[4100,.12,.04]])],
+  /* sinema katmanları: derin vuruş, kart geçişi, gerilim */
+  derin:[1,1.9,(b,sr)=>{let ph=0;for(let i=0;i<b.length;i++){const t=i/sr;ph+=6.28319*(34+62*Math.exp(-t*9))/sr;b[i]+=Math.tanh(Math.sin(ph)*1.7)*Math.exp(-t*2.5)}noise(b,sr,0,.05,60,1500,.7,dec(4));noise(b,sr,.03,1.4,40,260,.5,dec(3))}],
+  gecis:[2,.7,(b,sr)=>{let l=0,h=0;for(let i=0;i<b.length;i++){const t=i/b.length,f=260+2400*Math.exp(-Math.pow((t-.42)/.17,2));l+=((R()*2-1)-l)*(1-Math.exp(-6.283*f/sr));h+=(l-h)*(1-Math.exp(-6.283*f*.3/sr));b[i]=(l-h)*Math.pow(Math.sin(Math.PI*t),2.4)}}],
   ip:[2,.3,(b,sr)=>{noise(b,sr,0,.03,900,7000,1,dec(5));modes(b,sr,0,[[310,.7,.03],[520,.4,.02]]);noise(b,sr,.05,.14,500,3000,.25,dec(4))}],
   fici:[2,.8,(b,sr)=>{modes(b,sr,0,[[74,1,.09],[118,.9,.07],[196,.7,.05],[330,.4,.03]]);noise(b,sr,0,.05,150,2500,1,dec(5));for(let i=0;i<7;i++)noise(b,sr,.06+R()*.3,.015,500,3500,.3*R(),dec(4))}],
   puf:[2,.7,(b,sr)=>{noise(b,sr,0,.5,120,1400,1,bell(.4,2));noise(b,sr,0,.12,900,5000,.35,bell(.5,2))}],

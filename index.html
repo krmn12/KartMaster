@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>KartMaster</title>
-<meta name="claude:search" content="Dikey ekranlı, birinci şahıs 3D kart fırlatma oyunu. 15 dünyada 300 bölümlük Kule Yıkımı modu (gerçek fizik: devrilen kuleler, zincir, patlama, buz, mıknatıs), 100 kartlık koleksiyon (Sıradan, Nadir, Epik, Destansı, Efsane), beş bölümlük hikâye savaşları, Şişe Atışı, günlük mücadele, iki kişilik düello, Kurtarma Operasyonu, kart paketleri ve el kostümleri. Tower knock-down card throwing mobile game.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&display=swap">
+<meta name="claude:search" content="Dikey ekranlı, birinci şahıs 3D kart fırlatma oyunu. 15 dünyada 300 bölümlük Kule Yıkımı modu (gerçek fizik: devrilen kuleler, zincir, patlama, buz, mıknatıs), 100 kartlık koleksiyon (Sıradan, Nadir, Epik, Efsanevi, Destansı), 46 el ekipmanı, 12 kart hareketi, 20 iz efekti, sandıklar, beş bölümlük hikâye savaşları, Şişe Atışı, günlük mücadele, iki kişilik düello, Kurtarma Operasyonu, kart paketleri ve el kostümleri. Tower knock-down card throwing mobile game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0814">
+<link rel="preload" as="image" href="assets/ana.webp">
 <link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/yeni.css">
 </head><body>
 <div id="stage">
  <canvas id="gl"></canvas>
@@ -15,27 +17,47 @@
  <div id="toast" role="status"></div>
  <div id="modal" hidden></div>
  <iframe id="rescue" title="Kurtarma Operasyonu" hidden></iframe>
- <div id="load"><b>KartMaster</b><i><u></u></i><span id="msg">Hazırlanıyor</span></div>
+ <div id="load"><div class="lbg"></div><div class="lk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><img class="llg" src="assets/logo.webp" alt="KartMaster"><div class="lkr" aria-hidden="true"><i></i><i></i><i></i></div><div class="lbr" role="progressbar" aria-valuemin="0" aria-valuemax="100"><u></u></div><div class="lyz"><span id="msg">Hazırlanıyor</span><b>0%</b></div><p class="lip"></p></div>
 </div>
+<div id="don">Telefonu dik tut.<br>KartMaster dikey oynanır.</div>
+<script>
+/* yükleme çubuğu: gerçek dosya yüklenmesini izler */
+(()=>{const l=document.getElementById('load'),u=l.querySelector('u'),b=l.querySelector('.lyz b'),m=document.getElementById('msg'),p=l.querySelector('.lip'),br=l.querySelector('.lbr');let v=0,n=0;
+window.KMY=(x,t)=>{v=Math.max(v,Math.min(100,x));u.style.transform='scaleX('+v/100+')';b.textContent=Math.round(v)+'%';br.setAttribute('aria-valuenow',Math.round(v));if(t)m.textContent=t};
+document.addEventListener('load',e=>{if(e.target.tagName=='SCRIPT'){n++;KMY(4+n*1.7,n>18?'Bölümler kuruluyor':'Oyun yükleniyor')}},true);
+const T=['Alttaki taşıyıcıyı devirirsen üsttekiler kendiliğinden düşer.','Basılı tut: kamera yaklaşır, nişangâh küçülür.','Bırakırken parmağını yana kaydır, kart falso alır.','Ateş kartı fitili ve buzu, kesici kart zinciri çözer.','Kuleyi yana sürükleyip en zayıf köşesini bul.','Ücretsiz sandığını her gün almayı unutma.'];let i=Math.random()*T.length|0;const d=()=>{if(!l.isConnected)return;p.textContent=T[i++%T.length];setTimeout(d,3200)};d()})();
+</script>
 <script src="js/math.js"></script>
 <script src="js/physics.js"></script>
 <script src="js/handgeo.js"></script>
+<script src="js/elveri.js"></script>
 <script src="js/shaders.js"></script>
 <script src="js/render.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/data.js"></script>
+<script src="js/ekipman.js"></script>
+<script src="js/sandik.js"></script>
+<script src="js/hareket.js"></script>
 <script src="js/kartlar.js"></script>
+<script src="js/yuz.js"></script>
 <script src="js/rig.js"></script>
 <script src="js/worlds.js"></script>
 <script src="js/chapters.js"></script>
 <script src="js/rigid.js"></script>
 <script src="js/kule.js"></script>
+<script src="js/sekiller.js"></script>
 <script src="js/bolumler.js"></script>
+<script src="js/zorluk.js"></script>
+<script src="js/engel.js"></script>
+<script src="js/sahneler.js"></script>
 <script src="js/kuleler.js"></script>
 <script src="js/tower.js"></script>
 <script src="js/saga.js"></script>
 <script src="js/save.js"></script>
+<script src="js/ilerleme.js"></script>
+<script src="js/anim.js"></script>
 <script src="js/game.js"></script>
+<script src="js/rehber.js"></script>
 <script src="js/ui.js"></script>
 </body></html>

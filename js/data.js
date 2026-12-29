@@ -1,8 +1,8 @@
 /* ---------- VERİ: kartlar, kostümler, hareketler, hikâye, etkinlikler ---------- */
-const RARE=[['Sıradan','#b9c3d8'],['Nadir','#3fa9ff'],['Epik','#a855ff'],['Destansı','#ffb02e'],['Efsane','#ff3b45']];
+const RARE=[['Sıradan','#b9c3d8'],['Nadir','#3fa9ff'],['Epik','#a855ff'],['Efsanevi','#ffb02e'],['Destansı','#ff3b45']];
 /* fx: ates|buz|simsek|golge|altin|neon|sakura ; glow: kenar ışığı (HDR) */
 const CARDS=[
- {id:'maca',tur:'kesici',ad:'Maça Ası',r:0,fiyat:0,em:'spade',ink:'#15120f',bg:'#f6f1e6',fx:null,glow:[0,0,0],foil:0},
+ {id:'maca',tur:'kesici',ad:'Maça Ası',r:0,fiyat:600,em:'spade',ink:'#15120f',bg:'#f6f1e6',fx:null,glow:[0,0,0],foil:0},
  {id:'kupa',tur:'zaman',ad:'Kupa Ası',r:0,fiyat:1200,em:'heart',ink:'#b3151f',bg:'#f6f1e6',fx:null,glow:[0,0,0],foil:0},
  {id:'karo',tur:'darbe',ad:'Karo Ası',r:0,fiyat:1200,em:'diamond',ink:'#b3151f',bg:'#f6f1e6',fx:null,glow:[0,0,0],foil:0},
  {id:'sinek',tur:'ruzgar',ad:'Sinek Ası',r:0,fiyat:1200,em:'club',ink:'#15120f',bg:'#f6f1e6',fx:null,glow:[0,0,0],foil:0},
@@ -17,12 +17,22 @@ const CARDS=[
  {id:'kral',tur:'golge',ad:'Karanlık Kral',r:4,elmas:400,em:'crown',ink:'#ff4d5e',bg:'#060308',dark:1,fx:'golge',glow:[1.7,.06,.14],foil:.6}];
 const SUITS=[
  {id:'ciplak',ad:'Çıplak El',r:0,fiyat:0,on:0,c:[.03,.03,.03],a:[0,0,0],fx:null,hex:'#d9a07a',not:'Eldivensiz, doğal el'},
- {id:'deri',ad:'Siyah Deri',r:1,fiyat:3000,on:1,c:[.040,.038,.042],a:[.35,.33,.30],fx:'altin',hex:'#9a9488',not:'Hafif altın parıltısı'},
- {id:'ejder',ad:'Ejderha Eli',r:3,fiyat:15000,on:1,c:[.045,.030,.032],a:[2.3,.10,.09],fx:'ates',hex:'#ff3b30',not:'Kırmızı alev'},
- {id:'buz',ad:'Buz Eli',r:3,fiyat:15000,on:1,c:[.045,.085,.13],a:[.20,1.0,2.4],fx:'buz',hex:'#4cc3ff',not:'Mavi buz kristalleri'},
- {id:'simsek',ad:'Şimşek Eli',r:3,fiyat:18000,on:1,c:[.040,.040,.080],a:[1.1,.95,2.6],fx:'simsek',hex:'#a6a0ff',not:'Elektrik yayları'},
- {id:'golge',ad:'Gölge Eli',r:4,elmas:350,on:1,c:[.030,.020,.045],a:[1.2,.16,2.2],fx:'golge',hex:'#a55bff',not:'Mor gölge dumanı'},
- {id:'muhafiz',ad:'Gölge Muhafızı Eli',r:4,odul:1,on:1,c:[.055,.045,.075],a:[2.4,1.15,.25],fx:'golge',hex:'#ffb13a',not:'Yalnızca hikâyede Gölge Muhafızı yenilince kazanılır'}];
+ {id:'deri',ad:'Siyah Deri Eldiven',r:0,on:1,mdl:'deri',c:[.040,.038,.042],a:[.35,.33,.30],fx:'altin',hex:'#9a9488',not:'Sade deri, hafif altın parıltısı'},
+ {id:'ninja',ad:'Ninja Eldiveni',r:1,on:1,mdl:'ninja',c:[.030,.030,.036],a:[.9,.06,.06],fx:null,hex:'#ff4a4a',not:'Çelik sırtlık, kırmızı bağlar'},
+ {id:'gumus',ad:'Gümüş Eldiven',r:1,on:1,mdl:'gumus',c:[.055,.060,.072],a:[.5,.6,.8],fx:'altin',hex:'#dfe6f2',not:'Kat kat gümüş zırh'},
+ {id:'kaya',ad:'Kaya Eldiveni',r:1,on:1,mdl:'kaya',c:[.055,.045,.036],a:[.9,.45,.1],fx:null,hex:'#c2a078',not:'Ağır taş plakalar'},
+ {id:'ruzgar',ad:'Rüzgâr Eldiveni',r:1,on:1,mdl:'ruzgar',c:[.060,.095,.095],a:[.3,1.2,1.0],fx:'sakura',hex:'#a9fff0',not:'Beyaz tüyler, yeşim taş'},
+ {id:'ates',ad:'Ateş Eldiveni',r:2,on:1,mdl:'ates',c:[.050,.020,.014],a:[2.6,.60,.06],fx:'ates',hex:'#ff7a2a',not:'Çatlak lav kabuğu, alev dilleri'},
+ {id:'zehir',ad:'Zehir Eldiveni',r:2,on:1,mdl:'zehir',c:[.028,.045,.020],a:[.4,1.6,.15],fx:'neon',hex:'#8dff3a',not:'Zehir tüpleri ve dikenler'},
+ {id:'kan',ad:'Kan Eldiveni',r:2,on:1,mdl:'kan',c:[.080,.012,.014],a:[1.6,.05,.07],fx:'golge',hex:'#ff2f45',not:'Yakut taş, çelik çiviler'},
+ {id:'ejder',ad:'Ejderha Eldiveni',r:3,on:1,mdl:'ejder',c:[.045,.030,.032],a:[2.3,.10,.09],fx:'ates',hex:'#ffb02e',not:'Altın pullar ve ejderha başı'},
+ {id:'buz',ad:'Buz Eldiveni',r:3,on:1,mdl:'buz',c:[.045,.085,.13],a:[.20,1.0,2.4],fx:'buz',hex:'#4cc3ff',not:'El sırtından fışkıran buz kristalleri'},
+ {id:'simsek',ad:'Yıldırım Eldiveni',r:3,on:1,mdl:'simsek',c:[.040,.040,.080],a:[1.1,.95,2.6],fx:'simsek',hex:'#a6a0ff',not:'Bobinler ve elektrik yayları'},
+ {id:'altin',ad:'Altın Eldiven',r:3,on:1,mdl:'altin',c:[.12,.075,.02],a:[1.8,1.0,.25],fx:'altin',hex:'#ffcf4a',not:'Baştan sona altın zırh, yakut taş'},
+ {id:'golge',ad:'Gölge Eldiveni',r:4,on:1,mdl:'golge',c:[.030,.020,.045],a:[1.2,.16,2.2],fx:'golge',hex:'#a55bff',not:'Obsidyen dikenler, mor çatlak'},
+ {id:'ruh',ad:'Ruh Eldiveni',r:4,on:1,mdl:'ruh',c:[.050,.035,.085],a:[1.3,.5,2.6],fx:'golge',hex:'#c08bff',not:'Taşın çevresinde dönen ruh halkaları'},
+ {id:'destan',ad:'Destansı Eldiven',r:4,on:1,mdl:'destan',c:[.10,.012,.014],a:[2.2,.9,.2],fx:'altin',hex:'#ff3b45',not:'Beyaz ve kızıl zırh, altın taç'},
+ {id:'muhafiz',ad:'Gölge Muhafızı Eli',r:4,odul:1,on:1,mdl:'muhafiz',c:[.055,.045,.075],a:[2.4,1.15,.25],fx:'golge',hex:'#ffb13a',not:'Yalnızca hikâyede Gölge Muhafızı yenilince kazanılır'}];
 /* atış hareketleri. sütunlar: t, bilekBük, bilekYan, x, y, z, ön kol, açıklık ; dön: kartın dönüş hızı */
 const REL=.235;
 const THROWS=[
@@ -136,5 +146,22 @@ const CARDART=(()=>{
   if(c.no)em(x,'spade',315,440,46,ink);else if(c.em)em(x,c.em,315,440,46,ink);else{x.beginPath();x.arc(315,440,40,0,7);x.fillStyle=ink;x.fill()}x.beginPath();x.arc(315,440,190,0,7);x.lineWidth=6;x.stroke();x.restore();x.strokeStyle=ink;x.lineWidth=5;x.strokeRect(50,50,530,780);return v}
  const get=(id,s)=>cache[id+s]||(Object.keys(cache).length>12&&delete cache[Object.keys(cache)[0]],cache[id+s]=(s=='b'?back:front)(CARDS.find(c=>c.id==id)));
  const kc={};const thumb=(id,w=100)=>{const c=CARDS.find(k=>k.id==id),s=kc[id]||(kc[id]=front(c,w*2/W)),v=document.createElement('canvas');v.width=s.width;v.height=s.height;v.getContext('2d').drawImage(s,0,0);return v};
- return{ready,get,thumb,E,imgs};
+ /* kart tarzı: ön yüz (arka=1 ise arka yüz) */
+ const tk={};let ejImg=null;load('assets/ejder.webp').then(i=>ejImg=i);
+ function tarz(id,arka=0,parca){const key=id+arka+(parca||'');if(tk[key])return tk[key];const t=TARZ.find(q=>q.id==id),v=document.createElement('canvas');v.width=W;v.height=H;const x=v.getContext('2d'),R=rng(id.length*97+id.charCodeAt(2)),hep=!parca;
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect(a,b,w,h,r)};
+  if(hep){x.save();rr(0,0,W,H,34);x.clip();let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,t.bg);g.addColorStop(.5,'#050409');g.addColorStop(1,t.bg);x.fillStyle=g;x.fillRect(0,0,W,H);g=x.createRadialGradient(W/2,H*.46,10,W/2,H*.46,460);g.addColorStop(0,t.ink+'88');g.addColorStop(.35,t.ink2+'77');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,W,H);
+   x.globalCompositeOperation='lighter';if(arka){x.strokeStyle=t.ink+'3a';x.lineWidth=2.5;for(let i=-14;i<26;i++){x.beginPath();x.moveTo(i*46,0);x.lineTo(i*46+520,H);x.moveTo(i*46+W-520,0);x.lineTo(i*46-520+W-520,H);x.stroke()}}
+   else for(let i=0;i<46;i++){const a=R()*6.28,r0=120+R()*120,r1=r0+90+R()*330;x.strokeStyle=t.ink+(i%3?'20':'44');x.lineWidth=1+R()*5;x.beginPath();x.arc(W/2,H*.46,r0+i*6,a,a+.3+R()*1.1);x.stroke();if(i%2){x.beginPath();x.moveTo(W/2+Math.cos(a)*r0,H*.46+Math.sin(a)*r0);x.lineTo(W/2+Math.cos(a+.06)*r1,H*.46+Math.sin(a+.06)*r1);x.stroke()}}
+   for(let i=0;i<120;i++){x.fillStyle=t.ink+['55','99','ee'][i%3];x.beginPath();x.arc(R()*W,R()*H,R()*R()*4.5,0,7);x.fill()}x.globalCompositeOperation='source-over';x.restore()}
+  if(hep||parca=='ikon'){x.save();x.shadowColor=t.ink;x.shadowBlur=50;const cy=H*.46;if(t.img&&ejImg&&!arka){const c=document.createElement('canvas');c.width=ejImg.width;c.height=ejImg.height;const y=c.getContext('2d');y.drawImage(ejImg,0,0);const p=y.getImageData(0,0,c.width,c.height);for(let i=0;i<p.data.length;i+=4){const l=p.data[i];p.data[i]=255;p.data[i+1]=150+l*.36;p.data[i+2]=40+l*.3;p.data[i+3]=l}y.putImageData(p,0,0);x.translate(W/2,cy);x.rotate(-1.5708*0);const s=1.42;x.drawImage(c,-c.width*s/2,-c.height*s/2,c.width*s,c.height*s);x.drawImage(c,-c.width*s/2,-c.height*s/2,c.width*s,c.height*s)}
+   else{const g=x.createLinearGradient(0,cy-190,0,cy+190);const k=t.em||'crown';em(x,k,W/2,cy+7,arka?92:178,t.ink2);x.shadowBlur=0;const c=document.createElement('canvas');c.width=c.height=480;const y=c.getContext('2d');em(y,k,240,240,arka?92:178,t.ink);y.globalCompositeOperation='source-atop';const q=y.createLinearGradient(120,60,340,430);q.addColorStop(0,'#ffffffcc');q.addColorStop(.32,t.ink+'00');q.addColorStop(.62,t.ink2+'55');q.addColorStop(1,t.ink2+'ee');y.fillStyle=q;y.fillRect(0,0,480,480);x.drawImage(c,W/2-240,cy-240)}x.restore();
+   if(arka){x.strokeStyle=t.ink;x.lineWidth=6;x.beginPath();x.arc(W/2,cy,158,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(W/2,cy,176,0,7);x.stroke()}}
+  if(hep||parca=='cerceve')cerceve(x,t.ink,t.ink2,t.r);
+  return tk[key]=v}
+ /* nadirlik çerçevesi: köşe süsleri nadirlikle artar */
+ function cerceve(x,ink,ink2,r){x.save();x.shadowColor=ink;x.shadowBlur=26;const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#fff');g.addColorStop(.18,ink);g.addColorStop(.5,ink2);g.addColorStop(.82,ink);g.addColorStop(1,'#fff');x.strokeStyle=g;x.lineWidth=15;x.beginPath();x.roundRect(16,16,W-32,H-32,26);x.stroke();x.shadowBlur=0;x.lineWidth=3;x.beginPath();x.roundRect(36,36,W-72,H-72,14);x.stroke();if(r>1){x.lineWidth=2;x.beginPath();x.roundRect(46,46,W-92,H-92,10);x.stroke()}
+  x.fillStyle=g;for(const[a,b,p,q]of[[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]]){x.save();x.translate(a,b);x.scale(p,q);x.beginPath();x.moveTo(12,12);x.lineTo(118+r*8,12);x.quadraticCurveTo(60,30,54,54);x.quadraticCurveTo(30,60,12,118+r*8);x.closePath();x.fill();if(r>0){x.lineWidth=5;x.beginPath();x.moveTo(60,128+r*12);x.quadraticCurveTo(62,62,128+r*12,60);x.stroke()}if(r>2){x.beginPath();x.arc(82,82,11,0,7);x.fill();x.lineWidth=4;x.beginPath();x.arc(82,82,20,0,7);x.stroke()}x.restore()}
+  if(r>1)for(const y of[18,H-18]){x.save();x.translate(W/2,y);x.scale(1,y<99?1:-1);x.beginPath();x.moveTo(-70,-8);x.lineTo(-30,22);x.lineTo(0,r>3?52:36);x.lineTo(30,22);x.lineTo(70,-8);x.closePath();x.fill();x.fillStyle=ink2;x.beginPath();x.moveTo(0,4);x.lineTo(11,17);x.lineTo(0,30);x.lineTo(-11,17);x.closePath();x.fill();x.restore();x.fillStyle=g}x.restore()}
+ return{ready,get,thumb,E,imgs,tarz,cerceve,em};
 })();

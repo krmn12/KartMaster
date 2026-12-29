@@ -12,13 +12,13 @@ const R3D=gl&&(()=>{
   const st=layout.reduce((s,x)=>s+x,0);let o=0;layout.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,st*4,o*4);o+=n});
   if(idx){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW)}gl.bindVertexArray(null);return{a,b,n:idx?idx.length:(data.length||data/4)/st,i:!!idx}};
  const draw=(m,n)=>{gl.bindVertexArray(m.a);m.i?gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0):gl.drawArrays(gl.TRIANGLES,0,n??m.n)};
- const P={};for(const[k,v,f]of[['bake','bakeV','bakeF'],['world','worldV','worldF'],['shad','shadV','shadF'],['card','cardV','cardF'],['hand','handV','handF'],['hshad','handShadV','shadF'],['glass','glassV','glassF'],['part','partV','partF'],['menu','bakeV','menuF'],['flat','flatV','flatF'],['mote','moteV','moteF'],['fx','bakeV','fxF'],['blur','bakeV','blurF'],['post','bakeV','postF']])P[k]=prog(SH[v],SH[f]);
+ const P={};for(const[k,v,f]of[['bake','bakeV','bakeF'],['world','worldV','worldF'],['shad','shadV','shadF'],['card','cardV','cardF'],['hand','handV','handF'],['hshad','handShadV','shadF'],['ekip','ekipV','ekipF'],['eshad','ekipS','shadF'],['glass','glassV','glassF'],['part','partV','partF'],['menu','bakeV','menuF'],['flat','flatV','flatF'],['mote','moteV','moteF'],['hava','havaV','havaF'],['fx','bakeV','fxF'],['blur','bakeV','blurF'],['ek','bakeV','ekF'],['post','bakeV','postF']])P[k]=prog(SH[v],SH[f]);
  const quad=gl.createVertexArray(),full=()=>{gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3)};
  const tex=(i,t,k=gl.TEXTURE_2D)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(k,t)};
  /* dokular */
- const N=512,mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,gl.RGBA8,N,N,6);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D_ARRAY,e.TEXTURE_MAX_ANISOTROPY_EXT,4);return t};
+ /* güçlü cihazda 1024'lük malzeme dokusu (altı katman, mipmap); zayıf cihazda 512 */const gucl=!(navigator.deviceMemory&&navigator.deviceMemory<4)&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096,N=gucl?1024:512,mk=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(N)+1,gl.RGBA8,N,N,6);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D_ARRAY,e.TEXTURE_MAX_ANISOTROPY_EXT,4);return t};
  const tA=mk(),tB=mk(),bf=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,bf);gl.viewport(0,0,N,N);
- for(let i=0;i<6;i++){gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,tA,0,i);gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,tB,0,i);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);use(P.bake,{uMat:i});full()}
+ for(let i=0;i<6;i++){gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,tA,0,i);gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,tB,0,i);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);use(P.bake,{uMat:i,uE:1/N});full()}
  for(const t of[tA,tB]){gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.generateMipmap(gl.TEXTURE_2D_ARRAY)}
  const canvasTex=c=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);return t};
  const blank=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([10,8,18,255]));return t};
@@ -32,17 +32,17 @@ const R3D=gl&&(()=>{
  const target=(w,h,fmt,depth)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,fmt,w,h);const q=depth?gl.NEAREST:gl.LINEAR;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,q);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,q);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
  function resize(w,h){
   if(T&&T.w==w&&T.h==h)return;if(T){T.tx.forEach(t=>gl.deleteTexture(t));T.rb.forEach(t=>gl.deleteRenderbuffer(t));T.fb.forEach(t=>gl.deleteFramebuffer(t))}
-  const qw=Math.max(1,w>>2),qh=Math.max(1,h>>2);T={w,h,qw,qh,rb:[gl.createRenderbuffer(),gl.createRenderbuffer()],fb:[0,1,2,3].map(()=>gl.createFramebuffer()),tx:[target(w,h,CF),target(w,h,gl.DEPTH_COMPONENT24,1),target(qw,qh,CF),target(qw,qh,CF)]};
+  const qw=Math.max(1,w>>2),qh=Math.max(1,h>>2);T={w,h,qw,qh,rb:[gl.createRenderbuffer(),gl.createRenderbuffer()],fb:[0,1,2,3,4].map(()=>gl.createFramebuffer()),tx:[target(w,h,CF),target(w,h,gl.DEPTH_COMPONENT24,1),target(qw,qh,CF),target(qw,qh,CF),target(Math.max(1,w>>1),Math.max(1,h>>1),CF)]};
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[0]);[[CF,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]].forEach(([f,a],i)=>{gl.bindRenderbuffer(gl.RENDERBUFFER,T.rb[i]);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,f,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,T.rb[i])});
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[1]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T.tx[0],0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,T.tx[1],0);
-  for(let i=2;i<4;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[i]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T.tx[i],0)}
+  for(let i=2;i<5;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[i]);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,T.tx[i],0)}
  }
  const resolve=m=>{gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.fb[0]);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.fb[1]);gl.blitFramebuffer(0,0,T.w,T.h,0,0,T.w,T.h,m,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[0])};
  const I4=M.tr([0,0,0]),Z3=[0,0,0],Z4=[0,0,0,0];
  let SUN=V.norm([-.72,.44,-.5]);const SUN0=SUN,sc=[-.2,1,-5],SUNM0=M.mul(M.ortho(6.2,4.6,1,20),M.inv(M.look(V.mad(sc,SUN,10),sc)));
  /* S: {cam,fov,static,cards,bottles,shards,hand,time} */
  function render(S){
-  const w=T.w,h=T.h,VPm=M.persp(S.fov,w/h,.05,40),view=M.inv(S.cam),VP=M.mul(VPm,view),eye=[S.cam[12],S.cam[13],S.cam[14]];
+  const w=T.w,h=T.h,VPm=M.persp(S.fov,w/h,.05,64),view=M.inv(S.cam),VP=M.mul(VPm,view),eye=[S.cam[12],S.cam[13],S.cam[14]];
   /* güneş/ay yönü ve gölge alanı ortama göre; hikâyede oyuncuyu izler */
   let SUNM=SUNM0;SUN=S.env.dir||SUN0;if(S.sunC){const v=M.look(V.mad([0,0,0],SUN,1),[0,0,0]),iv=M.inv(v),g=22/2048,q=M.pt(iv,S.sunC),c=M.pt(v,[Math.round(q[0]/g)*g,Math.round(q[1]/g)*g,q[2]]);SUNM=M.mul(M.ortho(11,11,1,46),M.inv(M.look(V.mad(c,SUN,22),c)))}
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.depthMask(true);
@@ -57,16 +57,16 @@ const R3D=gl&&(()=>{
   const H=S.hand;let HM=I4,key=H.key;
   if(H.show){const c=H.center;HM=M.mul(M.ortho(.17,.17,.05,.9),M.inv(M.look(V.mad(c,key,.45),c)));
    gl.bindFramebuffer(gl.FRAMEBUFFER,handS.f);gl.viewport(0,0,handS.n,handS.n);gl.clear(gl.DEPTH_BUFFER_BIT);
-   use(P.hshad,{uVP:HM,uM:H.m,uBone:H.bones,uDither:0});draw(S.handMesh);draw(S.sleeveMesh);
+   use(P.hshad,{uVP:HM,uM:H.m,uBone:H.bones,uDither:0});if(!S.yalniz){draw(S.handMesh);if(!S.kolsuz)draw(S.sleeveMesh)}const EK=S.ekip||[];if(EK.length){use(P.eshad,{uVP:HM,uM:H.m,uBone:H.bones,uDither:0});for(const m of EK)draw(m)}
    use(P.shad,{uVP:HM,uDither:0});for(const c of S.cards)if(c.held){set({uM:c.m});draw(S.cardMesh)}}
   /* opak sahne */
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[0]);gl.viewport(0,0,w,h);gl.clearColor(1.9,1.6,1.2,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.CULL_FACE);
   tex(0,sunS.t);tex(1,handS.t);tex(2,tA,gl.TEXTURE_2D_ARRAY);tex(3,tB,gl.TEXTURE_2D_ARRAY);tex(4,S.front);tex(5,S.back);tex(9,S.decal);tex(11,S.backdrop);
-  const G={uVP:VP,uEye:eye,uSun:SUN,uSunM:SUNM,uShadow:0,uHS:1,uKey:key,uHandM:HM,uLP:S.light.p,uLD:S.light.d,uLI:S.light.i,uKC:S.kc,uAmbT:S.amb,uRimC:S.rim,uSuit:S.suit.on,uGC:S.suit.c,uGA:S.suit.a,uDecal:9,uPulse:.5+.5*Math.sin(S.time*3.2),uSC:S.env.sun,uHz:S.env.haze,uNight:S.env.night,uPL:S.env.pl,uPC:S.env.pc,uAW:S.env.amb,uTime:S.time,uBd:11,uSkA:S.env.skA||Z3,uSkB:S.env.skB||Z3,uFx:Z4};
-  if(S.menu){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);tex(10,S.bg);const as=w/h,ia=941/1672;use(P.menu,{uBg:10,uCov:as<ia?[as/ia,1]:[1,ia/as],uTime:S.time,uDim:S.menu.dim,uAc:S.menu.ac,uAcP:S.menu.acP});full();gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE)}
-  if(H.show){gl.frontFace(H.mirror?gl.CW:gl.CCW);use(P.hand,{...G,uM:H.m,uBone:H.bones,uNail:H.nailM,uNS:H.nailS,uJ:H.joints,uVein:H.veins,uCloth:0});draw(S.handMesh);set({uCloth:1});gl.disable(gl.CULL_FACE);draw(S.sleeveMesh);gl.frontFace(gl.CCW)}
+  const G={uVP:VP,uEye:eye,uSun:SUN,uSunM:SUNM,uShadow:0,uHS:1,uKey:key,uHandM:HM,uLP:S.light.p,uLD:S.light.d,uLI:S.light.i,uKC:S.kc,uAmbT:S.amb,uRimC:S.rim,uSuit:S.suit.on,uDk:S.suit.dk?1:0,uGC:S.suit.c,uGA:S.suit.a,uDecal:9,uPulse:.5+.5*Math.sin(S.time*3.2),uSC:S.sim?S.env.sun.map(v=>v+6*S.sim):S.env.sun,uSim:S.sim||0,uGok:S.env.gok||0,uDag:S.env.dag||[0,1,0,0],uYag:S.env.hava&&S.env.hava.k==1?1:0,uHz:S.env.haze,uNight:S.env.night,uPL:S.env.pl,uPC:S.env.pc,uAW:S.env.amb,uTime:S.time,uBd:11,uSkA:S.env.skA||Z3,uSkB:S.env.skB||Z3,uFx:Z4,uWet:S.menu?0:S.env.wet||0,uYk:S.yakin||1.4,uDis:S.saga?1:0,uQ:S.menu?0:S.fxq??2};
+  if(S.duz){gl.clearColor(...S.duz,1);gl.clear(gl.COLOR_BUFFER_BIT)}else if(S.menu){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);tex(10,S.bg);const as=w/h,ia=941/1672;use(P.menu,{uBg:10,uCov:as<ia?[as/ia,1]:[1,ia/as],uTime:S.time,uDim:S.menu.dim,uAc:S.menu.ac,uAcP:S.menu.acP});full();gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE)}
+  if(H.show){gl.frontFace(H.mirror?gl.CW:gl.CCW);if(!S.yalniz){use(P.hand,{...G,uM:H.m,uBone:H.bones,uNail:H.nailM,uNS:H.nailS,uJ:H.joints,uVein:H.veins,uCloth:0});draw(S.handMesh);set({uCloth:1});gl.disable(gl.CULL_FACE);if(!S.kolsuz)draw(S.sleeveMesh);}gl.disable(gl.CULL_FACE);if(S.ekip&&S.ekip.length){use(P.ekip,{...G,uM:H.m,uBone:H.bones,uKapali:0});for(const m of S.ekip)draw(m)}gl.frontFace(gl.CCW)}
   gl.disable(gl.CULL_FACE);use(P.card,{...G,uF:4,uK:5,uAlpha:1,uGlow:S.glow,uFoil:S.foil});for(const c of S.cards){set({uM:c.m,uHeld:c.held?1:0,uBend:c.bend||0});draw(S.cardMesh)}
-  gl.enable(gl.CULL_FACE);if(!S.menu){use(P.world,{...G,uA:2,uB:3,uM:I4,uGlow:S.env.glow});draw(S.static.m);if(!S.saga)S.lamps.forEach((l,i)=>{set({uM:l.m,uGlow:i?0:S.light.on});draw(S.lampMesh)});for(const p of S.props||[]){set({uM:p.m,uGlow:p.glow||0,uFx:p.fx||Z4});draw(p.mesh)}if(S.sky){gl.disable(gl.CULL_FACE);set({uM:M.tr(eye),uFx:Z4});draw(S.sky)}}
+  gl.enable(gl.CULL_FACE);if(!S.menu){use(P.world,{...G,uA:2,uB:3,uM:I4,uGlow:S.env.glow,uYuzA:0});draw(S.static.m);if(!S.saga)S.lamps.forEach((l,i)=>{set({uM:l.m,uGlow:i?0:S.light.on});draw(S.lampMesh)});for(const p of S.props||[]){set({uM:p.m,uGlow:p.glow||0,uFx:p.fx||Z4,uYuz:p.yuz||Z4,uYuzA:p.yuz?p.yuzA||1:0});draw(p.mesh)}if(S.sky){gl.disable(gl.CULL_FACE);set({uM:M.tr(eye),uFx:Z4});draw(S.sky)}}
   /* hızlı dönüşün izi: kartın önceki açıları saydam olarak */
   if(S.ghosts&&S.ghosts.length){gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,4);
    use(P.card,{...G,uF:4,uK:5,uHeld:S.menu?1:0,uBend:.15,uGlow:S.glow,uFoil:S.foil});for(const c of S.ghosts){set({uM:c.m,uAlpha:c.a});draw(S.cardMesh)}
@@ -81,14 +81,17 @@ const R3D=gl&&(()=>{
   if(S.flats&&S.flats.length){gl.disable(gl.CULL_FACE);use(P.flat,{uVP:VP,uTime:S.time});for(const f of S.flats){set({uM:f.m,uC:f.c});draw(f.mesh)}}
   if(S.partN){use(P.part,{uVP:VP,uPx:px});gl.bindVertexArray(S.partMesh.a);gl.drawArrays(gl.POINTS,0,S.partN)}
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ZERO,gl.ONE);if(!S.menu){use(P.mote,{...G,uTime:S.time,uPx:px});gl.bindVertexArray(quad);gl.drawArrays(gl.POINTS,0,170)}
+  if(!S.menu&&S.env.hava&&S.env.hava.k){const H=S.env.hava,n=(S.fxq??2)>1?H.n:H.n*.5|0;use(P.hava,{...G,uTime:S.time,uPx:px,uTur:H.k,uRuz:H.r||0});gl.bindVertexArray(quad);H.k==1?gl.drawArrays(gl.LINES,0,n*2):gl.drawArrays(gl.POINTS,0,n)}
   gl.disable(gl.BLEND);gl.depthMask(true);
   resolve(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   /* son işlemler */
   gl.disable(gl.DEPTH_TEST);gl.viewport(0,0,T.qw,T.qh);tex(7,T.tx[1]);
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[2]);use(P.fx,{...G,uScene:6,uDepth:7,uInv:M.inv(VP),uShaft:S.menu?0:S.env.shaft});full();
   for(const[a,b,d]of[[2,3,[1,0]],[3,2,[0,1]],[2,3,[2.2,0]],[3,2,[0,2.2]]]){gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[b]);tex(8,T.tx[a]);use(P.blur,{uT:8,uD:[d[0]/T.qw,d[1]/T.qh]});full()}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);tex(8,T.tx[2]);use(P.post,{uScene:6,uFx:8,uRes:[w,h],uTime:S.time,uTone:S.menu?1:0,uGrade:S.grade});full();
-  for(let i=0;i<12;i++){tex(i,null)}
+  const fq=S.menu||!hdr?0:S.fxq??2,iv=M.inv(VP),hw=Math.max(1,w>>1),hh=Math.max(1,h>>1);if(fq){gl.bindFramebuffer(gl.FRAMEBUFFER,T.fb[4]);gl.viewport(0,0,hw,hh);use(P.ek,{...G,uScene:6,uDepth:7,uInv:iv,uVPm:VP,uRes:[hw,hh],uWet:fq>1?S.env.wet||0:0});full()}
+  /* önceki karenin görüşü: sahne değişince sıfırlanır */const pv=S.pvp&&S.pvT==S.static&&S.pvF==S.fovK?S.pvp:VP;S.pvp=VP;S.pvT=S.static;S.pvF=S.fovK;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);tex(8,T.tx[2]);tex(12,T.tx[4]);use(P.post,{uScene:6,uFx:8,uEk:12,uDepth:7,uInv:iv,uPVP:pv,uEye:eye,uYk:S.yakin||1.4,uQ:fq,uOdak:S.odak||6,uDof:fq>1?S.dof||0:0,uCrom:S.menu?0:(S.crom||0)+.02,uRes:[w,h],uTime:S.time,uTone:S.menu?1:0,uGrade:S.grade});full();
+  for(let i=0;i<13;i++){tex(i,null)}
  }
  return{mesh,guncel(t,c){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D)},canvasTex,blank,freeTex:t=>gl.deleteTexture(t),resize,render,SUN:SUN0,hdr,samples,sub:(m,d,n)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,d,0,n)},free:m=>{gl.deleteBuffer(m.b);gl.deleteVertexArray(m.a)}};
 })();

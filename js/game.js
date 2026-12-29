@@ -5,7 +5,7 @@ const CM=(()=>{
  const S={time:0,cards:[],bottles:[],shards:[]};
  S.static=buildStatic();S.lampMesh=S.static.lampMesh;S.lamps=S.static.lamps;S.light={p:[0,0,0],d:[0,-1,0],i:0,on:0};S.bottleMesh=buildBottle();S.cardMesh=buildCard();S.front=R3D.blank();S.back=R3D.blank();S.bg=R3D.blank();S.decal=R3D.blank();S.props=[];S.menu=null;S.grade=[1,1,1];S.kc=[2.7,2.35,1.92];S.amb=[1,1,1];S.rim=[0,0,0];S.glow=[0,0,0];S.foil=0;S.suit=SUITS[0];S.backdrop=R3D.blank();S.flats=[];S.saga=false;S.static0=S.static;
  const PC=[[1,.52,.20],[1,.52,.20],[1,.52,.20],[1,.52,.20]].flat(),SALON={sun:[8.5,6.545,4.25],haze:[.30,.245,.185,.022],amb:[1,1,1],night:0,pl:new Float32Array(16),pc:new Float32Array(PC),glow:0,shaft:1};S.env=SALON;S.sleeveMesh=buildSleeve();
- const hg=HAND.build();S.handMesh=R3D.mesh(hg.D,[3,3,4,4,1],hg.I);
+ const hg=typeof EL_VERI!='undefined'?HAND.coz(EL_VERI):HAND.build();S.handMesh=R3D.mesh(hg.D,[3,3,4,4,1],hg.I);
  const J=[];HAND.F.forEach((f,i)=>{for(let k=i?0:1;k<3;k++)J.push(...V.mad(f.j[k],f.n[k],f.r[k]*.75),f.r[k])});
  S.hand={show:true,key:V.norm([-.62,.62,.22]),nailM:new Float32Array(80),nailS:new Float32Array(10),joints:new Float32Array(J),veins:new Float32Array(HAND.VEIN.flat(2))};
  const PMAX=700,PD=new Float32Array(PMAX*10),parts=[];S.partMesh=R3D.mesh(PD,[3,4,3],null,true);S.partN=0;
@@ -23,8 +23,11 @@ const CM=(()=>{
  /* Destansı ve Efsane kartların yüzü canlıdır: doku saniyede on kez yenilenir */
  const canli=t=>{if(!card.no||card.r<3||calm||t-oyT<(S.menu&&S.menu.view=='card'?70:120))return;oyT=t;oyV=oyV||document.createElement('canvas');const q=texs[card.id];if(q)R3D.guncel(q.f,KART100.oynat(card,t/1000,oyV))};
  function equip(o){
-  if(o.card){card=CARDS.find(c=>c.id==o.card);const t=texs[card.id]||(texs[card.id]={f:R3D.canvasTex(CARDART.get(card.id,'f')),b:R3D.canvasTex(CARDART.get(card.id,'b'))});S.front=t.f;S.back=t.b;t.z=++texZ;const kl=Object.keys(texs);if(kl.length>9){const e=kl.filter(q=>q!=card.id).sort((a,b)=>texs[a].z-texs[b].z)[0];R3D.freeTex(texs[e].f);R3D.freeTex(texs[e].b);delete texs[e]}const k=1+.16*((o.lv||1)-1);S.glow=card.glow.map(x=>x*k);S.foil=card.foil*k}
-  if(o.suit)S.suit=SUITS.find(c=>c.id==o.suit);
+  if(o.card){card=CARDS.find(c=>c.id==o.card);const t=texs[card.id]||(texs[card.id]={f:R3D.canvasTex(CARDART.get(card.id,'f')),b:R3D.canvasTex(CARDART.get(card.id,'b'))});S.front=t.f;S.back=t.b;t.z=++texZ;const kl=Object.keys(texs);if(kl.filter(q=>q[0]!='~').length>9){const e=kl.filter(q=>q!=card.id&&q[0]!='~').sort((a,b)=>texs[a].z-texs[b].z)[0];R3D.freeTex(texs[e].f);R3D.freeTex(texs[e].b);delete texs[e]}const k=1+.16*((o.lv||1)-1);S.glow=card.glow.map(x=>x*k);S.foil=card.foil*k}
+  if(o.suit)S.suit=SUITS.find(c=>c.id==o.suit)||SUITS[0];if(o.ekip)S.takili=o.ekip;if(o.suit||o.ekip){const L=[];if(S.suit.mdl)L.push(EKIPMAN.get(S.suit.mdl));const T=S.takili||{};for(const k of['bilek','yuzuk','aks'])if(T[k]&&EKIPMAN.var(T[k]))L.push(EKIPMAN.get(T[k]));S.ekip=L}
+  if('tarz' in o){S.tarz=o.tarz&&o.tarz!='oz'?TARZ.find(t=>t.id==o.tarz):null}if('iz' in o)S.iz=o.iz&&o.iz!='oz'?IZLER.find(t=>t.id==o.iz):null;if('har' in o)S.har=o.har||null;
+  if((o.card||'tarz' in o)&&S.tarz){const k='~'+S.tarz.id,t=texs[k]||(texs[k]={f:R3D.canvasTex(CARDART.tarz(S.tarz.id)),b:R3D.canvasTex(CARDART.tarz(S.tarz.id,1))});t.z=++texZ;S.front=t.f;S.back=t.b;S.glow=S.tarz.glow;S.foil=.45}else if('tarz' in o&&!o.card)equip({card:card.id});
+  if(o.card||o.tarz)ozEl=card.fx&&(card.r||0)>=2?({ates:'ates',buz:'buz',simsek:'simsek',golge:'golge'}[card.fx]||'altin'):null;
   if(o.thr)thr=THROWS.find(c=>c.id==o.thr)}
  /* ---- bölüm ---- */
  function reset(){
@@ -34,7 +37,7 @@ const CM=(()=>{
    for(const c of cfg.crates)for(let i=0;i<2;i++){const y=c.s*(1+2*i),ry=c.ry+i*.35;S.props.push({mesh:S.static.crateMesh,m:M.mul(M.tr([c.x,y,c.z]),M.mul(M.axis([0,1,0],ry),M.scale(c.s)))});addCol({c:[c.x,y,c.z],h:[c.s*1.01,c.s,c.s*1.01],ry,mat:'wood'})}
    for(const p of cfg.plats){const o={c:[p.x,p.y-.02,p.z],h:[.17,.02,.11],mat:'metal',plat:p,v:[0,0,0]};addCol(o);const q={mesh:S.static.platMesh,m:null,o,p};S.props.push(q);plats.push(q)}
    fillBottles();stepPlats(0)}
-  shots=0;state='ready';tm=0;held=true;fly=null;slow=0;gest=null;nextG=S.time+3;
+  shots=0;state='ready';tm=0;held=true;fly=null;slow=0;ANIM.sifir();nextG=S.time+3;
   L={cards:cfg?cfg.cards:0,time:cfg&&cfg.time||0,bulls:0,coins:0,score:0,xp:0,hits:0,miss:0,ended:false,turn:0,duel:[0,0],left:[5,5],log:[]};hud()}
  const plats=[];
  function fillBottles(){S.bottles=cfg.bottles.map(b=>{const o=newBottle(b.x,b.z,b.tint,b.y);if(b.plat!=null)o.plat=plats[b.plat];return o})}
@@ -47,7 +50,7 @@ const CM=(()=>{
  function award(kind,at,txt){
   const x=cb.mult?cb.mult(kind):1,c=Math.round(PAY[kind]*x);L.coins+=c;L.score+=PAY[kind];L.xp+=PAY[kind]/10;
   if(cfg.duel)L.duel[L.turn]+=PAY[kind];cb.pop&&cb.pop(txt,cfg.duel?'+'+PAY[kind]:'+'+c,at?project(at):null,kind);cb.stat&&cb.stat(kind)}
- function play(c,o){cfg=c;leave();cb={...cb,...o};S.menu=null;S.grade=c.grade||[1,1,1];S.kc=[2.7,2.35,1.92];S.amb=[1,1,1];S.hand.key=V.norm([-.62,.62,.22]);S.hand.mirror=false;paused=false;layout();reset();update(0)}
+ function play(c,o){anDur();S.yalniz=false;S.halo=[];cfg=c;leave();cb={...cb,...o};S.menu=null;S.grade=c.grade||[1,1,1];S.kc=[2.7,2.35,1.92];S.amb=[1,1,1];S.hand.key=V.norm([-.62,.62,.22]);S.hand.mirror=false;paused=false;layout();reset();update(0)}
  function finish(win){if(L.ended)return;L.ended=true;state='done';
   if(cfg.duel){cb.end&&cb.end({duel:L.duel});return}
   const min=cfg.bottles.length+cfg.bulls;let stars=0;
@@ -56,58 +59,100 @@ const CM=(()=>{
 
  /* el hareketi: zaman çizelgesi (saniye) -> bilek, konum, parmak açıklığı */
  const THR=()=>thr.K;
- const DRAW=[[0,.30,0,.05,-.26,.03,.25,0],[.30,.16,.05,.010,-.035,.004,.09,0],[.46,-.05,-.02,-.003,.004,-.004,-.02,0],[.66,0,0,0,0,0,0,0]],DRAWT=.68;
+ /* çekiş: el desteye iner (.20'de kartı kavrar), kartı sıyırıp kaldırır, tutuşa oturtur */
+ const DRAW=[[0,.34,.05,.045,-.23,.03,.26,0],[.16,.36,.07,-.026,-.088,.014,.24,.18],[.28,.19,.04,-.042,-.074,.007,.14,.02],[.37,.09,.05,-.040,-.060,.002,.09,0],[.55,-.11,-.03,-.007,.012,-.009,-.045,0],[.71,.035,.006,.001,-.003,.002,.013,0],[.88,0,0,0,0,0,0,0]],DRAWT=.90,KAVRA=.28;
+ const ANIM=makeAnim(calm);let ozEl=null,desteL=null,desteK='',desteZ=1,kutuMesh=null;
  /* beklerken arada yapılan küçük hareketler */
- let gest=null,nextG=3.2;
+ let nextG=3.2;
  /* hikâyeden çıkınca ortak sahne eski haline döner */
  function leave(){if(!S.saga)return;MOD.stop();S.kule=false;S.mir=false;S.camlar=null;COL.length=0;COL.push(...SCOL);Object.assign(ROOM,SROOM);S.env=SALON;S.static=S.static0;SFX.music(null);parts.length=0}
  function gesture(dt){
+  ANIM.adim(dt);
+  if(!S.menu)anAdim(dt);if(AN){if(ANIM.klip)ANIM.birak(19);if(ANIM.klip||ANIM.nis>.05)if(!S.menu)anBit();return}
   if(mA)return;
-  if(state!='ready'||calm){gest=null;nextG=Math.max(nextG,S.time+2.5);return}
-  if(gest){gest.t+=dt/gest.d;if(gest.t>=1){gest=null;nextG=S.time+2.8+Math.random()*3.5}}
-  else if(S.time>nextG)gest={k:Math.random()*3|0,t:0,d:1.7};
+  if(state!='ready'||calm){nextG=Math.max(nextG,S.time+2.5);return}
+  if(ANIM.nis>.02||ANIM.klip){nextG=Math.max(nextG,S.time+2.6);return}
+  if(S.time>nextG&&!S.menu){const q=Math.random();if(S.har&&S.kule==1&&q<.34){hareket(S.har);nextG=S.time+9}else{if(ozEl&&q<.62)ANIM.iste('ozel',{el:ozEl});else ANIM.iste(['bak','ritim','oyna','parmak','parmak'][Math.random()*5|0]);nextG=S.time+4.2+Math.random()*3.5}}
  }
- const track=(K,t)=>{let i=1;while(i<K.length-1&&t>K[i][0])i++;const a=K[i-1],b=K[i],k=sstep(a[0],b[0],t);return a.map((x,j)=>mix(x,b[j],k))};
+ /* ---- kart hareketi: elin pozunu ve kartların yerini geçici olarak devralır ---- */
+ let AN=null;S.ekstra=[];
+ function hareket(id,dongu){const h=HAREKET.find(x=>x.id==id);if(!h){AN=null;return}if(AN&&AN.h==h&&dongu&&!AN.sonme)return;if(!dongu&&(state!='ready'||ANIM.nis>.05||AN))return;ANIM.birak(59);AN={h,t:0,s:0,w:0,dongu:!!dongu,an:null};if(!dongu)SFX.play('slide',{gain:.35})}
+ const anDur=()=>{AN=null;S.ekstra=[]},anBit=(sn=.2)=>{/* gösteri kesilince birden değil, bulunduğu ağırlıktan sönerek biter */if(AN&&!AN.sonme)AN.sonme=[1,sn,AN.w]};
+ function anAdim(dt){if(!AN)return;if(AN.sonme){const q=AN.sonme;q[0]-=dt/q[1];AN.s+=dt*.4;if(q[0]<=0)anDur();else AN.w=q[2]*sstep(0,1,q[0]);return}AN.s+=dt;AN.t+=dt/AN.h.sn;if(AN.t>=1){if(AN.dongu)AN.t-=1,AN.tur=1;else anDur()}if(AN)AN.w=(AN.tur?1:sstep(0,.13,AN.t))*(AN.dongu?1:1-sstep(.88,1,AN.t))}
+ const mixM=(a,b,w)=>{const c=i=>V.mix([a[i],a[i+1],a[i+2]],[b[i],b[i+1],b[i+2]],w),x=c(0),y=c(4),sc=mix(V.len([b[0],b[1],b[2]]),V.len([a[0],a[1],a[2]]),1-w),X=V.norm(x),Z=V.norm(V.cross(X,V.norm(y))),Y=V.cross(Z,X);return M.basis(V.mul(X,sc),V.mul(Y,sc),V.mul(Z,sc),c(12))};
+ /* anahtar kareler arasında sürekli hız (Hermite): her karede durup kalkma olmaz, uçta aşma sınırlıdır */
+ const track=(K,t)=>{const n=K.length;if(t<=K[0][0])return K[0].slice();if(t>=K[n-1][0])return K[n-1].slice();let i=1;while(t>K[i][0])i++;const a=K[i-1],b=K[i],h=b[0]-a[0],u=(t-a[0])/h,u2=u*u,u3=u2*u,z=K[i-2],q=K[i+1];return a.map((x,j)=>{const s=(b[j]-x)/h,m=(o,p)=>{if(o*p<=0)return 0;const r=(o+p)/2;return Math.sign(r)*Math.min(Math.abs(r),3*Math.abs(o),3*Math.abs(p))},m0=z?m((x-z[j])/(a[0]-z[0]),s):0,m1=q?m(s,(q[j]-b[j])/(q[0]-b[0])):0;return x*(2*u3-3*u2+1)+h*m0*(u3-2*u2+u)+b[j]*(3*u2-2*u3)+h*m1*(u3-u2)})};
  let shape;
  function camHome(){if(S.saga)return MOD.view();const t=S.time,b=(calm||!follow)?0:1;return M.look(V.add(EYE,[Math.sin(t*.7)*.0025*b,Math.sin(t*1.3)*.003*b,0]),V.add(LOOK,[Math.sin(t*.45)*.006*b,0,0]))}
  const I4=M.tr([0,0,0]),MIR=new Float32Array([-1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
- function poseHand(){
-  let k=[0,0,0,0,0,0,0,0];if(state=='windup'||state=='fly'||state=='return')k=track(THR(),tm);if(state=='draw')k=track(DRAW,tm);
-  const t=S.time,b=(calm||!follow)?0:1,op=k[7],br=Math.sin(t*1.3)*b,tw=Math.sin(t*.9+1)*b;
+ /* elin tek hesap yeri: durum + klip + nişan + gösteri -> ANIM.yumusat -> kemikler ve kart */
+ function poseHand(olc){
+  if(!olc){S.deste=null;S.kutuM=null}
+  let k=[0,0,0,0,0,0,0,0];const thw=state=='windup'||state=='fly'||state=='return';if(thw)k=track(THR(),tm);if(state=='draw')k=track(DRAW,tm);
+  if(thw){const g=1+.22*ANIM.guc;for(let i=1;i<7;i++)k[i]*=g}
+  const t=S.time,b=(calm||!follow)?0:1,op=k[7],na=olc?0:ANIM.nis,sak=1-.75*na,br=Math.sin(t*1.3)*b*sak,tw=Math.sin(t*.9+1)*b*sak,J=olc?{el:()=>0,k:[0,0,0,0,0,0,0]}:ANIM.kare(),c=J.kart||{};
   /* parmaklar sırayla açılır: önce işaret ve orta, sonra diğerleri */
-  const thw=state=='windup'||state=='fly'||state=='return',lag=[.03,0,.012,.05,.075],opn=i=>thw?track(THR(),Math.max(0,tm-lag[i]))[7]:op;
-  const sq=state=='windup'?sstep(0,.12,tm)*(1-sstep(.17,REL,tm)):0;
-  const g=gest,e=g?Math.sin(Math.PI*sstep(0,1,g.t)):0,drum=(i,ph)=>g&&g.k==1?Math.max(0,Math.sin((g.t*2.6-ph)*Math.PI*2))*sstep(0,.12,g.t)*(1-sstep(.85,1,g.t)):0;
-  let twist=0,slip=0,roll=0,pitch=0;
-  if(g&&g.k==0){roll=e*.34;pitch=e*-.10}                    /* karta ışıkta bak */
-  if(g&&g.k==2){twist=e*.20*Math.sin(g.t*Math.PI*4);slip=e*.12} /* kartı parmak arasında oynat */
-  if(state=='draw'){const q=clamp((tm-.16)/.34,0,1),o=1-Math.pow(1-q,3);twist=-1.15*(1-o)+.10*Math.sin(q*Math.PI)*o;slip=2.1*(1-sstep(.05,.36,tm))}
+  const lag=[.03,0,.012,.05,.075],opn=i=>thw?track(THR(),Math.max(0,tm-lag[i]))[7]:op;
+  const sq=state=='windup'?sstep(0,.12,tm)*(1-sstep(.17,REL,tm)):0,NK=ANIM.nisanK,nw=na*(thw?1-sstep(.02,.18,tm):1);
+  let twist=(c.twist||0)-ANIM.yan*.42*na,slip=c.slip||0;
+  /* atıştan önce bilekle birlikte kart da kurulur, bırakırken parmaklardan kayar */if(state=='windup'){twist-=.20*sstep(.02,.15,tm)*(1-sstep(.16,REL,tm));slip+=.55*sstep(.17,REL,tm)}
+  if(state=='draw'){const o=sstep(KAVRA+.02,.66,tm);twist+=.55*(1-o)*sstep(.12,KAVRA,tm)-.13*Math.sin(o*Math.PI);slip+=1.25*(1-sstep(KAVRA,.52,tm))}
   const slow1=i=>Math.sin(t*(.8+i*.13)+i*1.9)*.014*b;
-  const pose={wr:[mix(HAND.GRIP.wr[0],HAND.OPEN.wr[0],op)+k[1]+br*.012+pitch,HAND.GRIP.wr[1]+k[2]+tw*.01+(g&&g.k==2?e*.05:0)],f:HAND.GRIP.f.map((f,i)=>{const oi=opn(i);return f.map((x,j)=>{
-   let v=mix(x,HAND.OPEN.f[i][j],oi);
+  const pose={wr:[mix(HAND.GRIP.wr[0],HAND.OPEN.wr[0],op)+k[1]+J.k[0]+NK[0]*nw+br*.012,HAND.GRIP.wr[1]+k[2]+J.k[1]+NK[1]*nw+tw*.01-ANIM.yan*.16*na],f:HAND.GRIP.f.map((f,i)=>{const oi=opn(i);return f.map((x,j)=>{
+   let v=mix(x,HAND.OPEN.f[i][j],oi)+J.el(i,j)+ANIM.nisanEl(i,j)*nw;
    if(j&&(i>2||!i))v+=slow1(i)*(j==1?1:1.4);
-   if(i>2&&j)v+=sq*.12-drum(i,i==3?.12:0)*[0,.26,.34,.16][j];
-   if(!i){if(j)v+=sq*.10+(g&&g.k==2?e*.16*Math.sin(g.t*Math.PI*4+.6):0);if(state=='draw')v+=[0,.14,.30,.22][j]*Math.sin(Math.PI*clamp((tm-.12)/.42,0,1))}
+   if(i>2&&j)v+=sq*.12;
+   if(!i){if(j)v+=sq*.10;if(state=='draw'){/* baş parmak önce açılır, sonra kartın kenarına bastırır */const a=sstep(0,.12,tm)*(1-sstep(.16,KAVRA,tm)),t2=sstep(.18,KAVRA,tm)*(1-sstep(.48,.80,tm));v+=[.05,.18,.30,.22][j]*t2-[.10,.14,.16,.10][j]*a}}
+   if(state=='draw'&&i){/* işaret ve orta parmak aralanır, kartın kenarını arasına alır; yüzük ve serçe uzanırken açılır, kart gelince sırayla kapanır */const a=sstep(0,.10,tm)*(1-sstep(.15,KAVRA,tm));if(i<3)v+=j?(i==1?-[0,.30,.16,.10][j]:[0,.10,.06,.04][j])*a:(i==1?-.05:.03)*a;else if(j)v+=-[0,.34,.40,.22][j]*sstep(0,.14,tm)*(1-sstep(.20+i*.035,.42+i*.035,tm))+.05*Math.sin(Math.PI*clamp((tm-.40)/.35,0,1))}
    if((i==1||i==2)&&j>1)v+=sq*-.05;
+   /* bıraktıktan sonra parmaklar açılıp hafifçe geri yaylanır */if(thw&&j&&tm>REL)v-=[0,.10,.14,.10][j]*Math.exp(-(tm-REL)*7)*Math.sin((tm-REL)*16-i*.25);
    return v})})};
+  if(!olc){/* bütün kanallar tek dizide yumuşatılır */const ad=thw?'at':state=='draw'?'cek':na>.02?'nisan':ANIM.klip||'bosta',el7=[1,2,3,4,5,6,0].map((_,q)=>q==0?k[3]+J.k[3]+NK[3]*nw:q==1?k[4]+J.k[4]+NK[4]*nw:q==2?k[5]+J.k[5]+NK[5]*nw:q==3?k[6]+NK[6]*nw:q==4?J.k[6]:q==5?J.k[2]+NK[2]*nw:0),
+    V0=[...pose.wr,...pose.f.flat(),...el7,slip,twist,c.cevir||0,c.takla||0,c.hop||0,c.yuksel||0,c.boy??1],Y=ANIM.yumusat(V0,ad,S.time,(S.menu?S.menu.view:S.kule||(S.saga?'h':'s'))+'|'+shape.p[0]);
+   pose.wr=[Y[0],Y[1]];pose.f=pose.f.map((_,i)=>Y.slice(2+i*4,6+i*4));k=[0,0,0,Y[22],Y[23],Y[24],Y[25]];var roll=Y[26],yaw=Y[27];slip=Y[29];twist=Y[30];var KH={cevir:Y[31],takla:Y[32],hop:Y[33],yuksel:Y[34],boy:Y[35],serbest:c.serbest||0}}else{var roll=0,yaw=0,KH=null}
+  if(AN&&state!='ready'&&!S.menu){if(state=='windup'||state=='draw')anBit(.10);else anDur()}
+  let AR=null;if(AN){const w=AN.w,id=AN.h.id,pz=HRK.POZ[id]||'avuc',FP=HRK.PARMAK[pz],dl=id=='h_parmak'?(1-Math.cos(clamp((AN.t-.08)/.84,0,1)*6.283))*1.5+1:-9,EL=calm?null:HRK.EL[id]&&HRK.EL[id](AN.t,AN.s),ns=pz=='tut'?.012:.05;pose.f=pose.f.map((f,i)=>f.map((x,j)=>mix(x,FP[i][j]+(j?ns*Math.sin(AN.s*2.2+i*.8):0)+(EL?EL.el(i,j):0)+(j==1?.34*Math.exp(-Math.pow(i-dl,2)*1.4):0),w)));const bw=EL&&EL.wr||[0,0];pose.wr=[mix(pose.wr[0],(pz=='avuc'?-.10+.05*Math.sin(AN.s*1.7):-.05)+bw[0],w),mix(pose.wr[1],.04*Math.sin(AN.s*1.3)+bw[1],w)];AR={w,kay:EL?V.mul(EL.kay,w):[0,0,0],o:HRK.YON[S.menu&&S.menu.yon&&S.menu.yon[pz]||pz]||HRK.YON[pz]}}
   const B=HAND.bones(pose),bones=new Float32Array(17*16);B.forEach((m,i)=>bones.set(m,i*16));
   /* el eksenleri kamera uzayında */
-  const y=V.norm(shape.y),z0=shape.z,z=V.norm(V.mad(z0,y,-V.dot(z0,y))),x=V.cross(y,z);
-  let m=M.basis(x,y,z,V.add(shape.p,[k[3]+tw*.0012,k[4]+br*.0022,k[5]]));m=M.mul(m,M.mul(M.axis([1,0,0],k[6]),M.mul(M.axis([0,1,0],roll),M.scale(.01))));
+  const sy=AR?V.mix(V.norm(shape.y),AR.o.y,AR.w):shape.y,y=V.norm(sy),z0=AR?V.mix(V.norm(shape.z),AR.o.z,AR.w):shape.z,z=V.norm(V.mad(z0,y,-V.dot(z0,y))),x=V.cross(y,z);
+  const P0=V.add(AR&&!S.menu?V.add(shape.p,V.add(V.mul([-.012,.030,-.075],AR.w),AR.kay)):AR?V.add(shape.p,AR.kay):shape.p,[k[3]+tw*.0012,k[4]+br*.0022,k[5]]);
+  /* kamera yakınlaşınca (dar açı) elin ekrandaki yeri ve boyu değişmez */S.yakin=1.4;if(S.kule==1){const kz=Math.tan(.535)/Math.tan(S.fov/2);P0[2]*=kz;S.yakin=S.hand.show?Math.max(1.2,.34*kz+.45):.25}
+  let m=M.basis(x,y,z,P0);m=M.mul(m,M.mul(M.axis([1,0,0],k[6]),M.mul(M.axis([0,1,0],roll),M.mul(M.axis([0,0,1],yaw),M.scale(.01)))));
   /* atarken el hedefe doğru hafifçe döner */
   if(thw&&target&&!S.menu&&!S.saga){const c=shape.p,a=clamp(-target[0]*.10,-.22,.22)*sstep(0,.2,tm)*(1-sstep(.55,.85,tm));m=M.mul(M.about(c,[0,1,0],a),m)}
   const H=S.hand;H.m=M.mul(S.menu?I4:camHome(),S.menu||S.mir?M.mul(MIR,m):m);H.bones=bones;H.center=M.pt(H.m,M.pt(B[1],[-1.5,10,0]));
-  H.cardM=M.mul(H.m,M.mul(B[1],M.mul(HAND.cardAt(twist,slip),M.scale(100))));if(S.menu||S.mir)H.cardM=M.mul(H.cardM,MIR);
+  H.cardM=M.mul(H.m,M.mul(B[1],M.mul(HAND.cardAt(twist,slip),M.scale(100))));
+  if(olc)return M.mul(M.inv(camHome()),H.cardM);
+  if(KH){/* kartın kendi hareketi: kendi ekseninde çevrilme, havaya çıkıp takla atma, kaybolma */
+   if(KH.cevir||KH.takla||KH.yuksel)H.cardM=M.mul(H.cardM,M.mul(M.tr([0,KH.yuksel*.05,0]),M.mul(M.axis([1,0,0],KH.takla),M.axis([0,1,0],KH.cevir))));if(KH.hop){const u=M.dir(S.menu?I4:camHome(),[0,1,0]);for(let i=0;i<3;i++)H.cardM[12+i]+=u[i]*KH.hop}if(KH.boy<.999)H.cardM=M.mul(H.cardM,M.scale(Math.max(.001,KH.boy)))}
+  if(S.menu||S.mir)H.cardM=M.mul(H.cardM,MIR);
+  if(state=='draw'&&!S.menu)desteCiz();
+  if(J.fx&&!calm&&ozEl&&Math.random()<.8)for(let i=0;i<J.fx;i++){const e=Math.random()*4|0,t=rnd()*2,x=e<2?(e?1:-1):t,y=e<2?t:(e==2?1:-1);fx(card.fx||'altin',M.pt(H.cardM,[x*CARD.w/2,y*CARD.h/2,0]),.8)}
+  S.ekstra=[];S.halo=[];if(AN)anKart(B);
  }
+ /* deste: çekiş sırasında alttan çıkan kutu. En üstteki kart, elin kavradığı andaki tutuşla aynı yerdedir; temas bu yüzden kusursuzdur */
+ function desteCiz(){const key=shape.p.join()+thr.id;if(desteK!=key||!desteL){const t0=tm;tm=KAVRA;desteL=poseHand(1);tm=t0;desteK=key;desteZ=S.kule==1?Math.tan(.535)/Math.tan(S.fov/2):1;poseHand();return}
+  const cm=camHome(),kz=S.kule==1?Math.tan(.535)/Math.tan(S.fov/2):1,gir=sstep(-.02,.13,tm)*(1-sstep(.44,.74,tm)),L=new Float32Array(desteL);L[14]+=(shape.p[2]+.012)*(kz-desteZ);const D=M.mul(cm,M.mul(M.tr([0,-.16*(1-gir),0]),L)),w=sstep(KAVRA-.02,KAVRA+.09,tm);
+  if(w<1)S.hand.cardM=w<=0?D:mixM(D,S.hand.cardM,w);if(gir<.02)return;
+  S.deste=[];for(let i=1;i<7;i++)S.deste.push({m:M.mul(D,M.mul(M.tr([.0004*(i%3-1),-.0006*i,-.0011*i]),M.axis([0,0,1],.006*(i%2?1:-1)))),held:true,bend:.05});S.kutuM=M.mul(D,M.tr([0,-.020,-.0045]))}
+ function anKart(B){const H=S.hand,ay=S.menu||S.mir?-1:1,cm=S.menu?I4:camHome(),D=v=>M.dir(cm,[v[0]*ay,v[1],v[2]]),Hp=(b,p)=>M.pt(H.m,M.pt(B[b],p)),Hd=(b,v)=>V.norm(M.dir(H.m,M.dir(B[b],v)));
+  const K={uclar:(a,yk,yat)=>{const u=K.U(0),v=K.U(2),x=V.norm(V.sub(v,u)),b=D([yat,.12,1]),z0=V.norm(V.mad(b,x,-V.dot(b,x))),y0=V.cross(z0,x),z=V.add(V.mul(z0,Math.cos(a)),V.mul(y0,Math.sin(a)));return{m:M.basis(x,V.cross(z,x),z,V.add(V.mix(u,v,.5),D([0,yk,0])))}},A:(x,y,z)=>Hp(1,[x,y,z]),D,U:i=>{const f=HAND.F[i];return Hp(4+i*3,V.mad(f.j[3],f.d[2],f.r[3]))},B:i=>{const f=HAND.F[i],b=2+i*3;return{p:Hp(b,V.mad(V.mix(f.j[0],f.j[1],.55),f.n[0],f.r[0]*1.15)),n:Hd(b,f.n[0]),d:Hd(b,f.d[0])}}};
+  const r=HRK.F[AN.h.id](AN.t,AN.s,K),mk=c=>{if(c.m)return c.m;const s=c.s??1,q=M.mul(cm,c.r);return M.basis(V.mul([q[0],q[1],q[2]],s),V.mul([q[4],q[5],q[6]],s),V.mul([q[8],q[9],q[10]],s),c.p)};
+  const w=AN.dongu&&AN.tur&&!AN.sonme?1:sstep(0,1,AN.w),G=H.cardM,k=mk(r.kart);H.cardM=(r.kart.s??1)<.02?AN.sonme?G:M.scale(0):w<1?mixM(G,k,w):k;S.ekstra=(r.ek||[]).filter(c=>(c.s??1)>.03).map(c=>({m:mk(c),held:true,bend:.12}));
+  const el=S.iz||null,c=[H.cardM[12],H.cardM[13],H.cardM[14]];if(r.hale)S.halo=r.hale.map(h=>({p:h[0],r:h[1]*w,c:V.mul(h[2],.42*w),dik:h[3]}));
+  if(r.an!=null&&r.an!==AN.an){if(AN.an!=null||r.an>0){const ds=AN.h.id=='h_destan',ef=AN.h.id=='h_efsane';burst(ds?r.an==3?'altin':'ates':ef?'altin':'golge',c,ds&&r.an==3?1.3:.55);if(ds&&r.an==3){burst('simsek',c,1.2);SFX.play('simsek',{gain:.3})}SFX.play(ef||ds&&r.an==3?'gong':ds?'alev':'puf',{gain:.25,rate:ds?.8:1.3,flat:1})}AN.an=r.an}
+  if(r.ates&&!calm&&w>.6)for(let i=0;i<S.ekstra.length;i+=3){const q=S.ekstra[i].m;fx('ates',[q[12],q[13],q[14]],.55)}
+  if(r.iz&&!calm&&w>.6&&(r.kart.s??1)>.1){if(el)IZCIZ(el,add,c,D([.01,.02,.5]),.7,AN.s);else fx(card.fx||'altin',c,.7)}}
  /* menü görünümünde el, görseldeki piksel konumuna oturur (941x1672 tuval, alttan ölçülür) */
  const MW=.33;
  function menuPlace(px,py,k=1){const w=W(),h=HH(),asp=w/h,wd=MW*k,d=wd/(2*Math.tan(S.fov/2)*asp);return{x:(px/941-.5)*wd,y:(1672-py)/941*wd-wd/asp/2,d,wd,asp}}
  function layout(){const w=W(),h=HH(),p=w/h;S.fov=S.menu?.6:S.kule?(S.kule==2?.62:.98):S.saga?1.14:p<1?.80:.66;
   shape=S.kule==2?{p:[.172,-.150,-.52],y:[-.20,.93,-.20],z:[.80,.10,.58]}:S.kule?{p:[.066,-.196,-.30],y:[-.14,.62,-.78],z:[.80,.10,.60]}:S.saga?{p:[.078,-.232,-.30],y:[-.14,.62,-.78],z:[.80,.10,.60]}:{p:[.062,-.205,-.40],y:[-.16,.66,-.74],z:[.80,.10,.60]};
-  if(S.menu){const v=S.menu.view,q=v=='hand'?menuPlace(400,960,1.15):menuPlace(196,1085,.94);shape={p:[-q.x,q.y,-q.d],y:v=='hand'?[-.22,.95,-.12]:[-.30,.90,-.24],z:v=='hand'?[.62,.10,.76]:[.80,.10,.58]};
-   const a=menuPlace(300,860);S.menu.acP=[.32,((1672-860)/941*a.asp)]}
+  if(S.menu){const v=S.menu.view,gen=W()/HH(),kis=clamp((gen-.47)/.10,0,1),yf=f=>1672-941/gen*(1-f),q=v=='home'?menuPlace(705,yf(.735),1.10):v=='hand'?menuPlace(480,yf(mix(.49,.40,kis)),mix(1.0,1.22,kis)):v=='bilek'?menuPlace(490,yf(mix(.35,.28,kis)),mix(.78,.92,kis)):v=='parmak'?menuPlace(560,yf(mix(.56,.45,kis)),mix(.72,.86,kis)):v=='har'?menuPlace(500,yf(mix(.535,.43,kis)),mix(1.08,1.3,kis)):v=='elde'?menuPlace(420,yf(.52),1.05):menuPlace(196,1085,.94);shape={p:[-q.x,q.y,-q.d],y:v=='home'||v=='har'?HRK.YON.avuc.y:[.02,.98,-.12],z:v=='home'||v=='har'?HRK.YON.avuc.z:[.22,.10,.97]};
+   if(v=='hand'||v=='bilek'||v=='parmak'){const m=M.axis([0,1,0],rot[0]-.35);shape.y=M.dir(m,shape.y);shape.z=M.dir(m,shape.z)}const a=menuPlace(300,860);S.menu.acP=[.32,((1672-860)/941*a.asp)]}
   const cap=[1,1.5,2][quality]??2;dpr=Math.min(cap,devicePixelRatio||1);
   const X=Math.max(2,Math.round(w*dpr*scale)),Y=Math.max(2,Math.round(h*dpr*scale));R3D.resize(X,Y);cv.width=X;cv.height=Y}
+ function layoutEl(){const s=rot[0]-.35,m=M.axis([0,1,0],s);shape.y=M.dir(m,V.norm([.02,.98,-.12]));shape.z=M.dir(m,V.norm([.22,.10,.97]))}
  let quality=2;
  let dpr=Math.min(2,devicePixelRatio||1),scale=1;
 
@@ -201,31 +246,36 @@ const CM=(()=>{
  let stuckAt=false;
  let acc=0,fxA=0;const H=1/480;
  /* ---- menü sahnesi ---- */
- let mA=null,mCard=null,petT=0;
- const SAGA=makeSaga({S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;gest=null},card:()=>card,
-  hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')gest=null},petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}});
- const EK={S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;gest=null},card:()=>card,
-  hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')gest=null},gest:dt=>gesture(dt),petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}};
+ let mA=null,mCard=null,petT=0,izT=0;
+ const SAGA=makeSaga({anim:ANIM,S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
+  hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')ANIM.birak(s=='windup'?99:59)},petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}});
+ const EK={calm,anim:ANIM,anBit:()=>anBit(),halo:()=>haloCiz(),hareket:(i)=>hareket(i),iz:(p,v,z,s)=>S.iz?(IZCIZ(S.iz,add,p,v,z,s),1):0,S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
+  hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')ANIM.birak(s=='windup'?99:59)},gest:dt=>gesture(dt),petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}};
  const TOWER=makeTower(EK);let MOD=SAGA;
- function menu(view,o={}){leave();S.menu={view,dim:view=='home'?1:.34,ac:[0,0,0],acP:[.3,.5]};if(o.keep!==true)parts.length=0;mA=null;mCard=null;state='ready';tm=0;held=true;fly=null;old.length=0;S.ghosts=[];gest=null;nextG=S.time+2;rv=.5;rot=[.35,-.12];
+ function menu(view,o={}){leave();if(S.yalniz){S.yalniz=false;equip({suit:S.suit.id})}S.halo=[];S.menu={view,dim:view=='home'?1:.34,ac:[0,0,0],acP:[.3,.5]};if(o.keep!==true)parts.length=0;if(S.menu.view!='home'&&S.menu.view!='har')anDur();S.flats=[];mA=null;mCard=null;state='ready';tm=0;held=true;fly=null;old.length=0;S.ghosts=[];ANIM.sifir();nextG=S.time+2;rv=.5;rot=[.35,-.12];
   S.hand.mirror=true;S.hand.key=V.norm([-.30,.62,.66]);S.grade=[1,1,1];S.kc=[1.9,2.05,2.6];S.amb=[.62,.66,.95];layout();
   if(view=='home'&&!calm)for(let i=0;i<14;i++){const q=menuPlace(Math.random()*941,Math.random()*1672);petal([q.x,q.y+q.wd*.2,-q.d*(.6+Math.random()*.8)],1,[.02,-.03,0]);parts[parts.length-1].l=Math.random()*2}}
+ /* 3D sandık sahnesi: js/sandik.js */
+ const SND=makeSandik({S,add,fx,burst,calm:()=>calm,parla:(r,s)=>cb.parla&&cb.parla(r,s),yer:()=>menuPlace(470,1672-941/(W()/HH())*(1-mix(.40,.31,clamp((W()/HH()-.47)/.10,0,1))))});
+ const sandik=(tur,ac)=>SND.kur(tur,ac),sandikCiz=dt=>SND.ciz(dt);
+ function haloCiz(){const P=WORLDS.props(),cm=S.menu?I4:camHome();const L=(S.halo||[]).filter(h=>h.r>.005).map(h=>({mesh:P.halka,m:(()=>{const q=M.mul(cm,h.dik?M.axis([1,0,0],1.5708):M.axis([1,0,0],.42));return M.basis(V.mul([q[0],q[1],q[2]],h.r),V.mul([q[4],q[5],q[6]],h.r),V.mul([q[8],q[9],q[10]],h.r),h.p)})(),c:[...h.c,1]}));if(S.menu)S.flats=S.yalniz&&S.isikEk?S.isikEk.concat(L):L;else S.flats=S.flats.concat(L)}
  function preview(k){if(!S.menu)return;if(k=='throw'&&!mA){mA='t';tm=0;state='windup';SFX.play('throw',{gain:.6})}
   if(k=='fly'&&!mCard){mCard={t:0,k:'fly'};SFX.play('throw',{gain:.6})}
   if(k=='hit'){burst(card.fx||'altin',[0,menuPlace(0,470).y,-menuPlace(0,470).d*.95],.9);SFX.play('glass',{gain:.6});SFX.play('wood',{gain:.4})}}
  function updateMenu(dt){
-  S.cam=I4;S.light.i=0;const v=S.menu.view,ac=S.suit.fx?S.suit.a:[.25,.22,.3];S.menu.ac=v=='home'?ac.map(x=>x*.035):[0,0,0];S.rim=ac.map(x=>x*.42);S.cards=[];S.ghosts=[];S.hand.show=v=='home'||v=='hand';
+  S.cam=I4;S.light.i=0;const v=S.menu.view,ac=S.suit.fx?S.suit.a:[.25,.22,.3];S.menu.ac=v=='home'?ac.map(x=>x*.035):[0,0,0];S.rim=ac.map(x=>x*.42);S.cards=[];S.ghosts=[];S.yalniz=v=='sandik';S.hand.show=v!='card'&&v!='none'&&v!='izle';if(v=='hand'||v=='bilek'||v=='parmak'){if(!drag&&rv)rot[0]=.35+Math.sin(S.time*.8)*.45;layoutEl()}anAdim(dt);
   if(mA){if(state=='windup'&&tm>=REL){state='fly';held=false;const c=S.hand.cardM;mCard={t:0,k:'out',m:c,p:[c[12],c[13],c[14]]}}else if(state=='fly'&&tm>.95){state='draw';tm=0;held=true;SFX.play('slide',{gain:.2})}else if(state=='draw'&&tm>DRAWT){state='ready';tm=0;mA=null}}
   gesture(dt);
-  if(S.hand.show){poseHand();if(held)S.cards.push({m:S.hand.cardM,held:true,bend:.25});aura(dt,v=='hand'?85:70,1);
-   if(held&&card.fx&&!calm&&Math.random()<dt*34){const c=S.hand.cardM,e=Math.random()*4|0,t=rnd()*2,x=e<2?(e?1:-1):t,y=e<2?t:(e==2?1:-1);fx(card.fx,M.pt(c,[x*CARD.w/2,y*CARD.h/2,0]),.8)}}
+  if(S.yalniz)sandikCiz(dt);else if(S.hand.show){poseHand();if(held&&v!='hand'&&v!='bilek'&&v!='parmak')S.cards.push({m:S.hand.cardM,held:true,bend:AN?.06:.25});aura(dt,v=='home'||v=='har'?55:45,.8);
+   if(held&&card.fx&&!AN&&(v=='home'||v=='har')&&!calm&&Math.random()<dt*34){const c=S.hand.cardM,e=Math.random()*4|0,t=rnd()*2,x=e<2?(e?1:-1):t,y=e<2?t:(e==2?1:-1);fx(card.fx,M.pt(c,[x*CARD.w/2,y*CARD.h/2,0]),.8)}}
   if(v=='card'){ /* büyük kart: parmakla çevrilir */
-   if(!drag&&rv)rot[0]+=dt*rv;const q=menuPlace(470,455),z=1.62;let m=M.mul(M.tr([0,q.y,-q.d]),M.mul(M.axis([1,0,0],-rot[1]),M.mul(M.axis([0,1,0],rot[0]),M.scale(z))));
+   if(!drag&&rv)rot[0]+=dt*rv;const q=menuPlace(470,S.menu.cf?1672-941/(W()/HH())*(1-S.menu.cf):455),z=S.menu.cz||1.62;let m=M.mul(M.tr([0,q.y,-q.d]),M.mul(M.axis([1,0,0],-rot[1]),M.mul(M.axis([0,1,0],rot[0]),M.scale(z))));
    if(mCard){const t=mCard.t+=dt,k=t/1.25;if(k>=1)mCard=null;else{const u=sstep(0,1,k<.5?k*2:2-k*2),p=[Math.sin(k*6.28)*.10*u,q.y+.05*u,-q.d-.9*u];m=M.mul(M.tr(p),M.mul(M.axis([1,0,0],-1.05*u-rot[1]*(1-u)),M.mul(M.axis([0,0,1],k*44*Math.min(1,u*2)),M.mul(M.axis([0,1,0],rot[0]*(1-u)),M.scale(z)))));if(card.fx)for(let i=0;i<3;i++)fx(card.fx,p,1.8)}}
    S.cards.push({m,held:true,bend:.08});if(card.fx&&!calm&&Math.random()<dt*40){const e=Math.random()*4|0,t=rnd()*2,x=e<2?(e?1:-1):t,y=e<2?t:(e==2?1:-1);fx(card.fx,M.pt(m,[x*CARD.w/2,y*CARD.h/2,0]),1.1)}}
+  else if(v=='izle'){ /* iz önizlemesi: kart sekiz çizerek uçar */izT+=dt;const q=menuPlace(470,1672-941/(W()/HH())*(1-.34)),f=t=>[Math.sin(t*1.5)*.105,q.y+Math.sin(t*3)*.040,-q.d-.10+Math.cos(t*1.5)*.10],p=f(izT),v0=V.mul(V.sub(p,f(izT-.016)),62);S.cards.push({m:M.mul(M.tr(p),M.mul(M.axis([1,0,0],-.95),M.axis([0,0,1],izT*30))),held:true,bend:.08});for(let i=1;i<4;i++)S.ghosts.push({m:M.mul(M.tr(p),M.mul(M.axis([1,0,0],-.95),M.axis([0,0,1],izT*30-i*.12))),a:.22});if(!calm)for(let i=0;i<2;i++)if(S.iz)IZCIZ(S.iz,add,f(izT-i*.008),V.mul(v0,1),1.15,izT);else if(card.fx)fx(card.fx,p,1.1);else if(Math.random()<.3)fx('altin',p,.6)}
   else if(mCard){const t=mCard.t+=dt;if(t>1.1)mCard=null;else{const p=V.add(mCard.p,[t*.16,t*.13-t*t*.05,-t*1.7]),y=M.axis([1,0,0],-.9);S.cards.push({m:M.mul(M.tr(p),M.mul(y,M.axis([0,0,1],t*42))),held:true,bend:.1});for(let i=0;i<5;i++)S.ghosts.push({m:M.mul(M.tr(p),M.mul(y,M.axis([0,0,1],t*42-i*.08))),a:.2});if(card.fx)for(let i=0;i<2;i++)fx(card.fx,p,1.2)}}
   if(v=='home'&&!calm&&(petT+=dt)>.22){petT=0;const q=menuPlace(Math.random()*1100-160,-60-Math.random()*200),d=q.d*(.55+Math.random()*.9);petal([q.x*d/q.d,(HH()/W()*q.wd/2+.01)*d/q.d,-d],1,[.03+Math.random()*.03,-.05,0]);parts[parts.length-1].L=5+Math.random()*3}
-  stepParts(dt);SFX.frame(1,0,0,0)}
+  haloCiz();stepParts(dt);SFX.frame(1,0,0,0)}
  function update(dt){
   if(S.saga){MOD.update(dt);return}S.time+=dt;if(S.menu){tm+=dt;updateMenu(dt);return}
   if(paused||!cfg)return;tm+=dt;
@@ -269,7 +319,7 @@ wantP[1]=Math.max(wantP[1],.35);camPos=clear(V.mix(camPos,clear(wantP),r));camLo
   else if(state=='return'&&!calm&&follow){const k=sstep(0,1,camBlend);S.cam=M.look(V.mix([home[12],home[13],home[14]],camPos,k),V.mix(LOOK,camLook,k))}
   else S.cam=home;
   S.rim=S.suit.a.map(x=>x*.10);poseHand();aura(dt*ts,state=='ready'?26:14,.85);
-  if(fly&&card.fx&&state=='fly'&&!fly.rest&&!fly.stuck&&!calm){fxA+=dt*ts*150;while(fxA>1){fxA--;fx(card.fx,fly.p,1.1,V.mul(fly.v,.10))}}
+  if(fly&&(card.fx||S.iz)&&state=='fly'&&!fly.rest&&!fly.stuck&&!calm){fxA+=dt*ts*150;while(fxA>1){fxA-=S.iz?2.4:1;S.iz?IZCIZ(S.iz,add,fly.p,fly.v,.9,fly.age):fx(card.fx,fly.p,1.1,V.mul(fly.v,.10))}}
   S.hand.show=!(state=='return'||state=='fly'&&tm>.8);
   S.cards=old.map(c=>({m:cardMat(c),bend:c.stuck?c.buzz||0:.2}));S.ghosts=[];
   if(held)S.cards.push({m:S.hand.cardM,held:true,bend:.35});
@@ -279,12 +329,17 @@ wantP[1]=Math.max(wantP[1],.35);camPos=clear(V.mix(camPos,clear(wantP),r));camLo
  const cardMat=c=>{const[x,y,z]=cardAxes(c);return M.basis(x,y,z,c.p)};
  layout();addEventListener('resize',layout);if(self.ResizeObserver)new ResizeObserver(layout).observe(cv);
  /* döngü ve otomatik çözünürlük */
- let last=0,avg=16,cnt=0,manual=false;
- function loop(t){if(manual)return;const ms=Math.min(100,t-last);last=t;if(!hidden){canli(t);update(Math.min(.05,ms/1000));if(S.cam)R3D.render(S);
-  avg=mix(avg,ms,.05);if(++cnt>70&&ms<100){if(avg>21&&scale>.5){scale=Math.max(.5,scale*.85);layout();cnt=0;avg=16}}}requestAnimationFrame(loop)}
+ let last=0,avg=16,cnt=0,manual=false,oto=false,iyi=0,cik=0;
+ function loop(t){if(manual)return;const ms=Math.min(100,t-last);last=t;if(!hidden&&!(S.menu&&S.menu.view=='home')){/* ana ekran çizim üstünde: 3B sahne orada boşuna çizilmez */canli(t);update(Math.min(.05,ms/1000));ciz();
+  avg=mix(avg,ms,.05);if(++cnt>(ms>=100?12:70)){const ust=quality==2?24:36;if(avg>ust){/* yavaş telefonda önce yansıma, sonra ek efektler, en son çözünürlük düşer */if(S.fxq>0)S.fxq--;else if(scale>.5){scale=Math.max(.5,scale*.85);layout()}cnt=0;avg=16;iyi=-600}
+   /* otomatik ayarda uzun süre akıcı giderse kalite bir basamak geri yükselir; en çok iki deneme */else if(oto&&avg<18.5){if(++iyi>900&&cik<2&&(scale<1||S.fxq<quality)){cik++;iyi=0;cnt=0;if(scale<1){scale=Math.min(1,scale/.85);layout()}else S.fxq++}}else iyi=Math.max(iyi-2,-600)}}requestAnimationFrame(loop)}
+ /* ilk açılışta kısa ölçüm: aynı kare birkaç kez çizilir, süresi kaliteyi seçer */
+ function otoSec(){oto=true;iyi=cik=0;quality=2;scale=1;S.fxq=2;layout();const px=new Uint8Array(4),R=[];try{for(let i=0;i<5;i++){const a=performance.now();update(.016);ciz();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);R.push(performance.now()-a);if(R[i]>160&&i)break}}catch(e){}const m=R.slice(1).sort((a,b)=>a-b)[(R.length-1)>>1]||16,az=navigator.deviceMemory&&navigator.deviceMemory<3||(navigator.hardwareConcurrency||8)<4;
+  quality=m>42?0:m>19||az?1:2;S.fxq=quality;layout();return{ms:m,quality}}
+ const ciz=()=>{if(!S.cam)return;const c=S.cards;const p0=S.props;if(S.kutuM&&S.hand.show){if(!kutuMesh){const Q=WORLDS.kit(5),c=[.62,.24,.14],g=[1.5,1.0,.36];Q.box([0,0,-.0062],[.0365,.0275,.0011],2,.05,c);for(const s of[-1,1]){Q.box([s*.0358,0,-.0005],[.0011,.0275,.0066],2,.05,c);Q.box([s*.0362,0,.0062],[.0013,.0278,.0011],3,.05,g,{ao:1.2});Q.box([s*.0365,.0265,-.0005],[.0014,.0016,.0070],3,.05,g,{ao:1.2});Q.box([s*.0365,-.0265,-.0005],[.0014,.0016,.0070],3,.05,g,{ao:1.2})}Q.box([0,-.0275,-.0005],[.0365,.0012,.0068],2,.05,c);Q.box([0,-.0278,.0062],[.0370,.0014,.0011],3,.05,g,{ao:1.2});kutuMesh=Q.take().m}S.props=[...p0,{mesh:kutuMesh,m:S.kutuM,ns:1,glow:0}]}const ek=[...(S.hand.show?S.ekstra:[]),...(S.deste||[])];if(ek.length)S.cards=c.concat(ek);R3D.render(S);S.cards=c;S.props=p0};
  let hidden=false;
- function project(p){const v=M.mul(M.persp(S.fov,W()/HH(),.05,40),M.inv(S.cam)),q=[0,1,3].map(i=>v[i]*p[0]+v[4+i]*p[1]+v[8+i]*p[2]+v[12+i]);return[(q[0]/q[2]+1)/2*W(),(1-q[1]/q[2])/2*HH()]}
- return{canli,S,SAGA,TOWER,kule(n,u,o){paused=true;cfg=null;if(S.saga&&MOD==SAGA)leave();MOD=TOWER;S.saga=true;S.kule=o&&o.bak?2:1;S.mir=S.kule==2;layout();TOWER.start(n,u,o||{});layout()},story(n,cp,u,lv){paused=true;cfg=null;if(S.saga&&MOD!=SAGA)leave();MOD=SAGA;SAGA.setCard(lv);S.saga=true;layout();SAGA.start(n,cp,u);layout()},leave,update,tap,layout,equip,play,menu,preview,project,run(){requestAnimationFrame(t=>{last=t;loop(t)})},render:()=>R3D.render(S),stop(){manual=true},on(o){cb={...cb,...o}},
-  pause(v){paused=v},hide(v){hidden=v},retry(){reset();paused=false;update(0)},opt(o){if(o.follow!=null)follow=o.follow;if(o.q!=null){quality=o.q;scale=1;layout()}},
+ function project(p){const v=M.mul(M.persp(S.fov,W()/HH(),.05,64),M.inv(S.cam)),q=[0,1,3].map(i=>v[i]*p[0]+v[4+i]*p[1]+v[8+i]*p[2]+v[12+i]);return[(q[0]/q[2]+1)/2*W(),(1-q[1]/q[2])/2*HH()]}
+ return{sandik,sandikVur:r=>SND.odul(r),sandikGec:()=>SND.git(),get sandikT(){return SND.T},hareket,anDur,get AN(){return AN},ANIM,fotoKart:()=>S.ekstra,canli,S,SAGA,TOWER,kule(n,u,o){anDur();S.yalniz=false;paused=true;cfg=null;if(S.saga&&MOD==SAGA)leave();MOD=TOWER;S.saga=true;S.kule=o&&o.bak?2:1;S.mir=S.kule==2;layout();TOWER.start(n,u,o||{});layout()},story(n,cp,u,lv){anDur();S.yalniz=false;paused=true;cfg=null;if(S.saga&&MOD!=SAGA)leave();MOD=SAGA;SAGA.setCard(lv);S.saga=true;layout();SAGA.start(n,cp,u);layout()},leave,update,tap,layout,equip,play,menu,preview,project,run(){requestAnimationFrame(t=>{last=t;loop(t)})},render:()=>ciz(),stop(){manual=true},on(o){cb={...cb,...o}},
+  pause(v){paused=v},hide(v){hidden=v},retry(){reset();paused=false;update(0)},opt(o){if(o.follow!=null){follow=o.follow;S.izle=follow}if(o.q!=null){oto=false;quality=o.q;scale=1;S.fxq=o.q;layout()}},oto:otoSec,get kalite(){return quality},
   get cfg(){return cfg},get state(){return{state,shots,broken:S.bottles.filter(b=>b.broken).length,fly,scale,avg,L,parts:parts.length}}};
 })();
