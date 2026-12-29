@@ -68,3 +68,13 @@ Yalnız hikâye modunda çalışır (`S.saga && env.ay`). Kule modu ve diğer mo
 Üçgen sayısı (eski > yeni): köy 56 > 68 bin, kale 49 > 66, tapınak 11 > 26, bambu 111 > 176, arena 11 > 26. Karakterler 42-46 > 42-49 bin.
 
 Denetim: `python3 test/tarayici/hikaye.py` beş bölümü çubuk, bakış, atış, kaçma ve yetenek girişleriyle baştan sona oynar.
+
+## Hikâye modu, ikinci aşama
+
+- **El (handgeo.js, game.js):** baş parmak kapanıp kartı destekler. Atıştan sonra el desteye süzülür ve yeni kartı orada alır; atış temposu aynı. `elveri.js` ve `anim.js` değişmedi.
+- **Yüz (yuz.js, shaders.js):** badem göz, kapak kıvrımı, kirpik, sık kaş, saç dipleri, sivri uçlu saç tutamları. Kaş çatılınca deri göz küresine girmez.
+- **Karakter (rig.js):** iki elle silah tutuşu (kol çözümü), ters yüz çizilen sol el düzeltildi, tek parça miğfer boynuzları, hilal ve kızıl ay alınlık, Muhafız için yarım yüz maskesi, Bekçi için güneş halkası ve yüz boyası, yönlü darbe tepkisi.
+- **Kamera (saga.js, chapters.js):** gövdeye, duvara ve zemine girmeme; yüz kadrajında baktığı yönde boşluk; büyük düşman yenilince ağır çekim dolanma.
+- **Savaş:** kesik izi, zırhta kıvılcım, 35-55 ms çarpma duraklaması, kart uçuş izi ve ara konum çizimi. Hasar, can ve kart fiziği değerleri değişmedi. Yenilen düşmanın turuncu parlayıp kalması düzeltildi.
+- **Çevre (worlds.js):** bambuda sarkan yapraklı dallar; köy, kale ve arenada kuşlar; tapınakta ışıkta toz.
+- **Hız (render.js, scene.js, shaders.js):** dünya 5 m'lik bölgelere ayrılır, görünmeyen çizilmez; gölge haritası iki karede bir; gölgede sade karakter; önceki bölümün ağları silinir.

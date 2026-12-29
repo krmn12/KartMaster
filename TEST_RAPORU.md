@@ -137,3 +137,21 @@ Eski test yapıları zorla uyandırıyordu. Oyunda düzenek ilk vuruşa kadar uy
 | Yazılım çizicide hikâye karesi, q2 | Eski 334-423 ms, yeni 275-499 ms; açık alanlarda genelde yaklaşık %10-20 ağır |
 
 Gerçek iPhone ve Safari'de denenmedi. Yazılım çizici süreleri telefon hızı değildir.
+
+## Hikâye modu, ikinci aşama (29 Aralık 2026)
+
+| Denetim | Sonuç |
+| --- | --- |
+| `hikaye.py`, beş bölüm | 5/5 bitti, sayfa hatası 0 |
+| Bölüm 5 tekrarları, otomatik oyuncu | Yeni 9 denemede 3, eski 19 denemede 4 kez en az bir yenilgi. Fark bu sayıyla kanıtlanamaz |
+| `hikaye_kayit.py` (yeni): her kayıt noktası, üç kalite | 14/14 |
+| Yeni kayıtla Bölüm 1 ödülü | Yeniden açılışta korundu |
+| `g300.py` | 300/300, 295'i ilk denemede. Tekrar: 85, 147, 160, 277, 299 |
+| `gecme.js` / `kartlar.js` / `duzen.js` | 0 geçme / 0 etkisiz / 0 hata |
+| `dogru.py` / `olay.py` / `akis.py` / `ip.py` / `per.py` | 160/160 / 14/14 / 21/21 / 4 ekran / kayıt korundu |
+| Yazılım çizicide hikâye karesi (önceki sürüm > yeni) | Yüksek 423-540 > 338-453 ms, Düşük 390-488 > 290-379 ms |
+| Ekran kartı ağ belleği, beş bölüm gezilince | 192 MB > 30 MB, turlar arasında artmıyor |
+| Çöp toplama sonrası JS belleği, dört tur | 24,8 > 25,2 MB |
+
+`g300.py` ve benzeri testler son göz kapağı düzeltmesinden (yalnız çizim) önce koştu; hikâye kayıt noktaları ve hız ondan sonra ölçüldü.
+Gerçek iPhone ve Safari'de denenmedi. Yazılım çizici süreleri telefon hızı değildir.

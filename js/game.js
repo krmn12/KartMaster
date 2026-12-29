@@ -89,6 +89,7 @@ const CM=(()=>{
  function poseHand(olc){
   if(!olc){S.deste=null;S.kutuM=null}
   let k=[0,0,0,0,0,0,0,0];const thw=state=='windup'||state=='fly'||state=='return';if(thw)k=track(THR(),tm);if(state=='draw')k=track(DRAW,tm);
+  /* hikâyede atıştan sonra kol boşta kalmaz: takip hareketi biter bitmez desteye doğru süzülür, yeni kartı orada karşılar */if(S.saga&&!S.kule&&thw&&tm>REL){const g=sstep(.31,.54,tm);if(g>0){const d=track(DRAW,.10);k=k.map((v,i)=>i==7?v:mix(v,d[i],g))}}
   if(thw){const g=1+.22*ANIM.guc;for(let i=1;i<7;i++)k[i]*=g}
   const t=S.time,b=(calm||!follow)?0:1,op=k[7],na=olc?0:ANIM.nis,sak=1-.75*na,br=Math.sin(t*1.3)*b*sak,tw=Math.sin(t*.9+1)*b*sak,J=olc?{el:()=>0,k:[0,0,0,0,0,0,0]}:ANIM.kare(),c=J.kart||{};
   /* parmaklar sırayla açılır: önce işaret ve orta, sonra diğerleri */

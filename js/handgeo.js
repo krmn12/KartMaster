@@ -101,7 +101,7 @@ const HAND=(()=>{
    m=M.mul(m,M.about(f.j[1],f.ax[1],-a[2]));B[3+i*3]=m;B[4+i*3]=M.mul(m,M.about(f.j[2],f.ax[2],-a[3]))});
   return B;
  }
- const G0=[[ .25,.30,.22,.20],[0,.42,.34,.22],[0,.42,.36,.22],[.02,1.05,1.45,.75],[.06,1.10,1.40,.70]];
+ /* baş parmak açıkta kalmaz: işaret parmağına doğru kapanıp kartın alt köşesini destekler */const G0=[[-.20,.40,.16,.10],[0,.42,.34,.22],[0,.42,.36,.22],[.02,1.05,1.45,.75],[.06,1.10,1.40,.70]];
  /* işaret parmağını kart, iki parmağın arasında sıkışana kadar yaklaştır */
  const seg=(B,i,t)=>{const f=F[i];return t<1?{p:M.pt(B[3+i*3],V.mix(f.j[1],f.j[2],t)),r:mix(f.r[1],f.r[2],t)}:{p:M.pt(B[4+i*3],V.mix(f.j[2],f.j[3],t-1)),r:mix(f.r[2],f.r[3],t-1)}};
  function gap(P){const B=bones(P);let g=9,A,C;for(let a=.3;a<=2;a+=.1)for(let c=.3;c<=2;c+=.1){const x=seg(B,1,a),y=seg(B,2,c),d=V.len(V.sub(x.p,y.p))-x.r-y.r;if(d<g){g=d;A=x;C=y}}return{g,A,C,B}}

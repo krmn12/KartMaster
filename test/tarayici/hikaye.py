@@ -7,14 +7,14 @@ from ort import Oyun
 kok=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 o=Oyun(int(sys.argv[2]) if len(sys.argv)>2 else 8877,kok=kok);o.ac()
 L=[int(x) for x in (sys.argv[3] if len(sys.argv)>3 else '1,2,3,4,5').split(',')]
-BOT=r'''window.BOT=(N,sinir)=>{const G=CM.SAGA,L={olum:0,cekim:0,atis:0,vurus:0,izler:[]};let kac=0,arm=0,t=0,dur=0,sonP=null,cs=null,yan=1,yt=0,oldu=0,ph=null;
+BOT=r'''window.BOT=(N,sinir)=>{const G=CM.SAGA,L={olum:0,cekim:0,atis:0,hasar:0,izler:[]};let kac=0,arm=0,t=0,dur=0,sonP=null,cs=null,yan=1,yt=0,oldu=0,ph=null;
  const bas=a=>DO(a),q=s=>document.querySelector(s);
  const aim=p=>{const c=G.view(),W=E_W(),H=E_H(),d=[p[0]-c[12],p[1]-c[13],p[2]-c[14]],k=[0,1,2].map(i=>d[0]*c[i*4]+d[1]*c[i*4+1]+d[2]*c[i*4+2]);if(k[2]>-.2)return null;const T=Math.tan(CM.S.fov/2);return[(k[0]/-k[2]/(T*W/H)+1)/2*W,(1-k[1]/-k[2]/T)/2*H]};
  const cv=document.getElementById('gl');const E_W=()=>innerWidth,E_H=()=>innerHeight;
  const don=(p,h=1.2)=>{const P=G.pl,y=Math.atan2(-(p[0]-P.p[0]),-(p[2]-P.p[2])),dy=Math.atan2(h-(P.h||1.6),Math.hypot(p[0]-P.p[0],p[2]-P.p[2]));let e=((P.yaw-y+Math.PI)%6.28319+6.28319)%6.28319-Math.PI;G.look(Math.max(-.12,Math.min(.12,e)),Math.max(-.08,Math.min(.08,(P.pitch||0)-dy)));return Math.abs(e)};
  const at=p=>{const s=aim(p);if(s&&G.pl.st=='ready'&&G.throwAt(s[0],s[1])){L.atis++;return 1}return 0};
  const git=p=>{const r=G.route(G.pl.p,[p[0],0,p[2]]);const e=don(r,1.5);G.stick(0,e<.6?FW:0)};
- while(t<sinir*60){t++;G.update(1/60);const s=G.st,P=G.pl;
+ while(t<sinir*60){t++;const c0=G.pl.hp;G.update(1/60);const s=G.st,P=G.pl;if(P.hp<c0)L.hasar+=Math.round(c0-P.hp);
   if(s.ph!==ph){ph=s.ph;L.izler.push([Math.round(t/60),ph])}
   if(G.over){if(q('[data-a="sgt"]')&&!q('.son .basari')){} if(P.hp<=0){if(++L.olum>12)return{...L,son:'olum',t:t/60};DO('sgre');continue}return{...L,son:'bitti',t:t/60,cp:G.cp}}
   if(G.paused){if(q('[data-a="okudum"]'))bas('okudum');else G.pause(false);continue}
