@@ -94,7 +94,7 @@ function geoKit(seed=1){
   const m=M.mul(M.tr(c),M.mul(M.axis([0,1,0],o.ry||0),M.mul(M.axis([1,0,0],o.rx||0),M.axis([0,0,1],o.rz||0)))),of=[R(),R()];
   for(let a=0;a<3;a++)for(const s of[1,-1]){const b=(a+1)%3,d=(a+2)%3,P=[],U=[];for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const p=[0,0,0];p[a]=s*h[a];p[b]=i*h[b]*s;p[d]=j*h[d];P.push(M.pt(m,p));
     /* ahşapta lif, en uzun eksen boyunca */
-    let uu=p[b],vv=p[d];const long=h.indexOf(Math.max(...h));if(l==2){if(b==long)[uu,vv]=[vv,uu]}else if(a==0)[uu,vv]=[vv,uu];
+    let uu=p[b],vv=p[d];const long=h.indexOf(Math.max(...h));if(l==2||l==21){if(b==long)[uu,vv]=[vv,uu]}else if(a==0)[uu,vv]=[vv,uu];
     U.push(o.fit?[(i*s*(a==2?1:0)+1)/2,(j+1)/2]:[uu/sc+of[0],vv/sc+of[1]])}
    if(o.fit&&a==2)P.forEach((_,k)=>{const[i,j]=[[-1,-1],[1,-1],[1,1],[-1,1]][k];U[k]=[(i*s+1)/2,(j+1)/2]});
    const n=[0,0,0];n[a]=s;quad(P,M.dir(m,n),U,col,o.ao??1,l)}}

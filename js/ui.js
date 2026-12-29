@@ -201,7 +201,7 @@ function bindP(){unbind();const a=$('sgp'),k=q1('.stk'),kn=k.firstElementChild;P
 /* motorun arayüz çağrıları */
 const UIS={
  obj:t=>{const e=q1('.ob b');if(e){e.textContent=t;e.parentNode.hidden=!t}},tut:t=>{const e=q1('.tut');if(e){e.textContent=t;e.hidden=!t}},
- sub:(t,w)=>{const e=q1('.alt');if(e)e.innerHTML=t?`${w?`<b>${esc(w)}</b>`:''}${esc(t)}`:''},cine:v=>{pl.classList.toggle('cine',v);const g=q1('.gec');if(g)g.hidden=!v},
+ sub:(t,w)=>{const e=q1('.alt');if(e)e.innerHTML=t?`${w?`<b>${esc(w)}</b>`:''}${esc(t)}`:''},unvan:u=>{let e=q1('.unv');if(!u){if(e)e.remove();return}if(!e){e=document.createElement('div');pl.append(e)}e.className='unv '+(u.tur||'');e.innerHTML=`<small>${esc(u.ust||'')}</small><b>${esc(u.ad)}</b>${u.alt?`<em>${esc(u.alt)}</em>`:''}`},cine:v=>{pl.classList.toggle('cine',v);const g=q1('.gec');if(g)g.hidden=!v},
  near:t=>{const e=q1('.et');if(e){e.hidden=!t;e.textContent=t||''}},hurt:a=>{const e=q1('.kan');if(e){e.style.setProperty('--a',-a+'rad');e.className='kan';void e.offsetWidth;e.className='kan on'}},pop:(t,v,at,k)=>{if(at){const s=CM.project(at),c=SG().view(),f=V.dot(V.sub(at,[c[12],c[13],c[14]]),M.dir(c,[0,0,-1]));if(f<0)return;pop(t,v,s,k)}else pop(t,v,null,k)},
  read:(t,b,f)=>{modal(`<h2>${t}</h2><div class="mek">${b.map(x=>`<p>${x}</p>`).join('')}</div><button class="btn red fr" data-a="okudum">Devam et</button>`,'#e8c98a');ACT.okudum=()=>{close();f()}},
  check:(n,c)=>{d().saga.cp=[n,c];SAVE.put();toast('Kayıt noktası')},stat:k=>{if(k=='foe')d().st.foes++},boss:(f,n)=>{bossF=f;const e=q1('.bs');if(e)e.innerHTML=f?`<b>${n}</b><u><i></i></u>`:''},

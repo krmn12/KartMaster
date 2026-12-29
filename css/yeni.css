@@ -123,3 +123,10 @@ body::before{content:"";position:fixed;inset:-4vmax;background:radial-gradient(#
 @media (max-width:360px){.kms{margin-left:8px}}
 
 .olc{position:absolute;left:50%;top:calc(4px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;white-space:pre;text-align:center;pointer-events:none;font:600 12px/1.35 ui-monospace,Menlo,monospace;color:#d8ffe2;background:#000b;border-radius:8px;padding:4px 9px}
+
+/* hikâye: bölüm adı ve düşman tanıtım yazısı */
+.unv{position:absolute;left:6cqw;right:6cqw;top:24%;text-align:center;pointer-events:none;color:#f6ead2;text-shadow:0 2px 18px #000,0 0 3px #000;animation:unv 4.2s both}.unv small{display:block;font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:#e2b866;margin-bottom:6px}.unv b{display:block;font-size:clamp(30px,10.5cqw,54px);line-height:1.05;font-weight:700;letter-spacing:.03em}.unv em{display:block;font-style:normal;font-size:16px;margin-top:9px;color:#e9dcc4}.unv b::after{content:'';display:block;width:34cqw;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,#e2b866,transparent)}
+.unv.boss{top:auto;bottom:31%;animation-duration:3s}.unv.boss b{color:#fff1df}.unv.boss small{color:#ff8a6a}
+#play.cine>.unv{visibility:visible!important}
+@keyframes unv{0%{opacity:0;filter:blur(8px);letter-spacing:.12em}22%{opacity:1;filter:none;letter-spacing:0}80%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.unv{animation:none}}

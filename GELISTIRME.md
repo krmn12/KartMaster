@@ -53,3 +53,18 @@ Bulunan hatalar: çizgi ile önizleme arasında ortalama 45 piksel sapma, elden 
 Denetimler: `dogru.py` (çizgi, önizleme, uçuş), `olay.py` (dokunma olayları ve bozuk veri), `gec.py` (yavaşlatılmış işlemcide süre), `g300.py` (300 bölüm).
 
 Gerçek iPhone ölçümü yapılmadı. Oyunda Ayarlar > Ölçüm göstergesi kare hızını ve çizim gecikmesini telefonda gösterir.
+
+## Hikâye modu: görsel ve sinematik geliştirme
+
+Yalnız hikâye modunda çalışır (`S.saga && env.ay`). Kule modu ve diğer modlar eski çizim yolunu kullanır.
+
+- **shaders.js, render.js:** 8 katmanlı 512 px malzeme dizisi (sıva, tahta, zırh, ipek, taş, kiremit, toprak, metal), dağ ve ay çizen gökyüzü, yer sisi, sis katmanları, sahneye özel renk ayarı, kararma ve açılma. Sis katmanı kaliteye göre 20, 10 ya da 0.
+- **worlds.js:** beş dünya yeniden kuruldu. Oyuncunun yürüdüğü alan, görev noktaları ve muhafız yolları aynı.
+- **rig.js:** kat kat zırh, kıvrımlı pelerin, ayrı ayak ve bilek, yere oturan adım, yeni klipler `kalk`, `kukre`, `cek`, `kartgoster`.
+- **saga.js:** çekim seçenekleri `bag` (yumuşak geçiş), `ac`/`kap` (açılma, kararma), `egik`, `unvan`, `isik`; silah izleri, ağır çekim, ara sahneden oyuna geçiş, `G.cekKart()`.
+- **chapters.js:** her bölüme açılış, düşman tanıtımı ve kapanış çekimleri. Metinler, savaş ve bulmacalar değişmedi.
+- **Düzeltme:** Bölüm 1'de ara sahneden sonra oyuncu ronine değil eve bakıyordu.
+
+Üçgen sayısı (eski > yeni): köy 56 > 68 bin, kale 49 > 66, tapınak 11 > 26, bambu 111 > 176, arena 11 > 26. Karakterler 42-46 > 42-49 bin.
+
+Denetim: `python3 test/tarayici/hikaye.py` beş bölümü çubuk, bakış, atış, kaçma ve yetenek girişleriyle baştan sona oynar.

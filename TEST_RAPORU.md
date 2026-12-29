@@ -122,3 +122,18 @@ Eski test yapıları zorla uyandırıyordu. Oyunda düzenek ilk vuruşa kadar uy
 - **149 ve 252** önerilen kartla tek atışta bitebiliyor. Önceden de öyleydi.
 - Otomatik oyuncu engelleri bilir. Sonuçlar bir insanın aynı oranda kazanacağını göstermez.
 - Gerçek iPhone, Safari, ses, ısınma ve pil denenmedi.
+
+## Hikâye modu geliştirmesi sonrası (29 Aralık 2026)
+
+| Denetim | Sonuç |
+| --- | --- |
+| `hikaye.py` (yeni): beş bölüm baştan sona | 5/5 bitti, ölüm 0, sayfa hatası 0. Bot tam isabetli atar, zorluk ölçmez |
+| Yeni kayıtla Bölüm 1, ödül ve yeniden açılış | done 1, altın 500'den 2000'e, açılışta korundu |
+| `g300.py` | 300/300, 295'i ilk denemede. Tekrar isteyenler: 54, 110 (5. denemede), 147, 247, 288 |
+| `gecme.js` / `kartlar.js` / `duzen.js` | 2.990 atışta 0 geçme / 60 kartta 0 etkisiz / 300 bölümde 0 hata |
+| `dogru.py` | 160/160 isabet |
+| `olay.py` / `akis.py` / `ip.py` / `per.py` | 14/14 / 21/21 / 4 ekranda ip bir atışta koptu / kayıt korundu |
+| Kule modu piksel karşılaştırması, 9 bölüm | Eski ile yeni farkı, eskinin kendi tekrarları arasındaki fark düzeyinde |
+| Yazılım çizicide hikâye karesi, q2 | Eski 334-423 ms, yeni 275-499 ms; açık alanlarda genelde yaklaşık %10-20 ağır |
+
+Gerçek iPhone ve Safari'de denenmedi. Yazılım çizici süreleri telefon hızı değildir.
