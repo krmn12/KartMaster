@@ -50,7 +50,7 @@ function cardPoints(c){const[x,y]=cardAxes(c);return SAMPLES.map(([a,b])=>V.mad(
 function stepCard(c,bottles,dt){
  const ev=[];
  if(c.rest)return ev;
- c.t+=dt;
+ c.t+=dt;const p0=c.p;
  if(c.stuck){c.stuck+=dt;c.buzz=.9*Math.exp(-c.stuck*5)*Math.sin(c.stuck*95);if(c.stuck>1.6){c.rest=true;c.buzz=0}return ev}
  if(c.loose){ /* düz levha: yüzüne gelen hava frenler, kenarına gelen kayar -> süzülme */
   const vn=V.dot(c.v,c.n),sp=V.len(c.v),k=Math.min(4.2*sp,150);
@@ -58,6 +58,9 @@ function stepCard(c,bottles,dt){
   c.p=V.mad(c.p,c.v,dt);c.rate*=1-.9*dt;c.n=V.norm(M.dir(M.axis(c.tumble,c.rate*dt),c.n));c.spin*=1-.6*dt}
  else{flightStep(c,dt);ucusDurus(c,dt)}
  c.a+=c.spin*dt;
+ const yakin=(c.near||COL).filter(o=>V.len(V.sub(o.c,c.p))<o.R+.12);
+ /* süpürme: bu adımda alınan yolun üstünde katı yüzey varsa kart tam orada durur, hız ne olursa olsun içinden geçemez */
+ let sup=null;{const s=V.sub(c.p,p0),l=V.len(s);if(l>1e-7){const u=V.mul(s,1/l);sup=ilkYuzey(p0,u,l,c.loose?.008:.030,yakin);if(sup)c.p=V.mad(p0,u,Math.min(l,sup.t))}}
  const pts=cardPoints(c);
  for(const b of bottles){if(b.broken||V.len(V.sub(b.com,c.p))>.24)continue;
   /* ince boyun örnek noktaların arasından kaçmasın: şişe ekseninin kart düzlemini kestiği yer */
@@ -72,18 +75,18 @@ function stepCard(c,bottles,dt){
     else{impulse(b,hit,V.mul(N,vn*.045));ev.push({type:'graze',b,hit,card:c});const cn=Math.min(0,V.dot(c.v,N));c.v=V.mul(V.mad(c.v,N,-cn*1.3),.8);c.spin*=.7;loosen(c,4)}
     break}}}
  /* yüzeyler ve engeller */
- let hit=null,depth=0,mat='stone',at=null,obj=null;
+ let hit=null,depth=0,mat='stone',at=null,obj=null;if(sup){hit=sup.n;mat=sup.mat;at=sup.at;obj=sup.obj||null}
  const test=(n,d,m,q,o)=>{if(d>depth){depth=d;hit=n;mat=m;at=q;obj=o}};
- const near=(c.near||COL).filter(o=>V.len(V.sub(o.c,c.p))<o.R+.06),W=ROOM.wet,wet=W&&c.p[2]<W[0]&&c.p[2]>W[1]&&Math.abs(c.p[0])>.62;
+ const near=yakin,W=ROOM.wet,wet=W&&c.p[2]<W[0]&&c.p[2]>W[1]&&Math.abs(c.p[0])>.62;
  if(wet&&c.p[1]<.0){ev.push({type:'splash',at:c.p.slice(),card:c});c.rest=true;c.p=[0,-5,0];return ev}
  for(const q of pts){
   if(!wet)test([0,1,0],-q[1],'stone',q);test([1,0,0],-ROOM.x-q[0],'stone',q);test([-1,0,0],q[0]-ROOM.x,'stone',q);test([0,0,1],ROOM.back-q[2],'stone',q);test([0,-1,0],q[1]-ROOM.h,'wood',q);
-  for(const o of near){const d=colDist(o,q);if(d<-depth)test(colNormal(o,q),-d,o.mat,q,o)}}
+  for(const o of near){const d=colDist(o,q);if(d<-depth)test(colNormal(o,colDist(o,c.p)>0?c.p:q),-d,o.mat,q,o)}}
  if(hit){
   const vn=V.dot(c.v,hit),flat=hit[1]>.7;
   /* ahşaba yeterince dik ve hızlı gelen kart kenarıyla saplanır */
   if(mat=='wood'&&-vn>3.6&&Math.abs(V.dot(c.n,hit))<.75){c.p=V.mad(c.p,hit,depth-Math.min(.017,.0014*-vn));ev.push({type:'stick',at,n:hit,speed:-vn,card:c,obj});loosen(c,0,hit);c.stuck=1e-4;c.v=[0,0,0];c.spin=0;return ev}
-  c.p=V.mad(c.p,hit,depth);
+  /* dışarı itme de başka bir yüzeyin içinden geçemez */if(depth>0){const z=AG.isin(c.p,hit,depth+.004);c.p=V.mad(c.p,hit,z?Math.max(0,z.t-.004):depth)}
   if(vn<0){const e={metal:.42,rubber:.5,soft:.04,stone:.26,wood:.24}[mat],fr={metal:.8,rubber:.6,soft:.25,stone:.66,wood:.7}[mat],t=V.mad(c.v,hit,-vn);
    if(-vn>.6)ev.push({type:'surface',mat,at,n:hit,speed:-vn,card:c,obj,lamp:obj&&obj.lamp,v:c.v.slice()});
    /* dönen kenar yüzeye tutunur, kartı yana atar */

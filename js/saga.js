@@ -1,6 +1,13 @@
 /* ---------- HİKÂYE MOTORU: birinci şahıs, gerçek zamanlı kart savaşı. Diğer modlardan bağımsızdır ---------- */
 /* kartın savaş yeteneği (enerji ister) */
 const SKILL={null:['Keskin Vuruş','Hasar iki katına çıkar'],ates:['Alev','Düşmanı 5 saniye yakar'],buz:['Don','Düşmanı dondurur'],simsek:['Şimşek','Sersemletir ve yakındakilere sıçrar'],golge:['Hayalet','Savunmayı deler, canını yeniler'],altin:['Yelpaze','Üç kart birden fırlatır'],neon:['Patlama','Çevredeki herkesi vurur'],sakura:['Çiçek Yağmuru','Canını yeniler, düşmanları yavaşlatır']};
+/* boss zayıflığı: bu etkiye sahip kart her vuruşta bu kat hasar verir. Neden yazıları bölüm başındaki öneride görünür */
+const ZAYIF_KAT=1.5,BOSS=[
+ {k:'ronin',ad:'Kılıçlı Ronin',zayif:'altin',et:'Altın',neden:'Tek kılıçla savunur. Altın kartların Yelpaze yeteneği üç kart birden atar, hepsini savuşturamaz.'},
+ {k:'yuzbasi',ad:'Yüzbaşı Goro',zayif:'simsek',et:'Şimşek',neden:'Baştan aşağı çelik zırh giyer. Akım zırhtan geçer, savunmasını deler ve onu sersemletir.'},
+ {k:'bekci',ad:'Tapınak Bekçisi',zayif:'ates',et:'Ateş',neden:'Gücünü buzdan alır. Alev onu beş saniye boyunca yakar.'},
+ {k:'ren',ad:'Ren, Kızıl Kartçı',zayif:'buz',et:'Buz',neden:'Hızına güvenir, kartlarından kaçar. Donunca kaçamaz.'},
+ {k:'golge',ad:'Gölge Muhafızı',zayif:'neon',et:'Patlama',neden:'Kopyalarının arasına saklanır. Patlama yakındaki kopyaların hepsini birden dağıtır.'}];
 function makeSaga(E){
  const S=E.S,H=1/480,EYE=1.56,rnd=()=>Math.random()-.5,I=M.tr([0,0,0]);
  let fovC=0,on=false,Wd=null,ch=null,no=0,pl=null,foes=[],prj=[],cards=[],ints=[],props=[],waves=[],marks=[],timers=[],cine=null,obj=null,ui={},T=0,tut='',G=null,over=false,paused=false,cp=0,st={},dyn=[],flAcc=0,navG=null,navC={},noise=[],inp={mx:0,my:0},keys={},shake=0,hidden=false,cam=I,slowT=0,agir=0,dur=0,T0=0,kesik=[],don=null,trM=null,trA=null,deck=[],lvl=1,camC=null,stat={hit:0,thr:0,kill:0,t:0},say=null;
@@ -42,9 +49,9 @@ function makeSaga(E){
   const w=E.W(),h=E.H(),t=Math.tan(S.fov/2),nx=(sx/w*2-1)*t*w/h,ny=(1-sy/h*2)*t,o=[cam[12],cam[13],cam[14]],d=V.norm(M.dir(cam,[nx,ny,-1]));let b=null;
   for(const f of foes){if(f.dead||!f.r.head)continue;for(const[p,r,hd]of[[f.r.head,.15,1],[f.r.chest,.26,0],[[f.p[0],.75*f.s,f.p[2]],.26,0]]){const k=V.dot(V.sub(p,o),d);if(k<.3)continue;const l=V.len(V.sub(V.mad(o,d,k),p)),s=l-r*f.s;if(s<.10+k*.030&&(!b||s/k<b.s))b={s:s/k,f,off:V.sub(p,f.p)}}}
   for(const q of prj){const k=V.dot(V.sub(q.p,o),d);if(k<.4)continue;const l=V.len(V.sub(V.mad(o,d,k),q.p));if(l<.34&&(!b||(l-.3)/k<b.s))b={s:(l-.3)/k,q,off:[0,0,0]}}
-  pl.tgt=b&&(b.q||los(o,V.add(b.f.p,b.off)))?b:{p:V.mad(o,d,Math.max(1,cast(o,d,34)-.01))};pl.st='windup';pl.tm=0;stat.thr++;sfx('throw',null,.6);return true}
+  const gu=AG.isin(o,d,34);pl.tgt=b&&(b.q||los(o,V.add(b.f.p,b.off)))?b:{p:V.mad(o,d,Math.max(1,Math.min(cast(o,d,34),gu?gu.t:34)-.01))};pl.st='windup';pl.tm=0;stat.thr++;sfx('throw',null,.6);return true}
  function release(){
-  const m=S.hand.cardM,p=[m[12],m[13],m[14]],c=E.card(),pw=pl.armed;let el=c.fx||'yok';const mk=(q,spread=0)=>{const n0=M.dir(M.axis([0,1,0],pl.yaw),V.norm([-.20,.95,.24]));let v=solveThrow(p,q,n0,46,17);if(spread)v=M.dir(M.axis([0,1,0],spread),v);cards.push({p:p.slice(),n:n0,n0,v,spin:46,a:2.2,t:0,loose:false,rate:0,rest:false,from:m,age:0,el:pw?el:null,fx:c.fx,live:true,dmg:18+c.r*1.5+lvl})};
+  const m=S.hand.cardM,p=[m[12],m[13],m[14]],c=E.card(),pw=pl.armed;/* el duvarın içine girmişse kart duvarın önünden çıkar, arkasından değil */const go=[cam[12],cam[13],cam[14]],gs=V.sub(p,go),gl_=V.len(gs),gu=V.mul(gs,1/gl_),gh=ilkYuzey(go,gu,gl_,.05,COL.filter(o=>!o.inv&&V.len(V.sub(o.c,go))<o.R+1.2)),cik=gh?V.mad(go,gu,Math.max(.02,gh.t)):p;let el=c.fx||'yok';const mk=(q,spread=0)=>{const n0=M.dir(M.axis([0,1,0],pl.yaw),V.norm([-.20,.95,.24]));let v=solveThrow(p,q,n0,46,17);if(spread)v=M.dir(M.axis([0,1,0],spread),v);cards.push({p:cik.slice(),n:n0,n0,v,spin:46,a:2.2,t:0,loose:false,rate:0,rest:false,from:m,age:0,el:pw?el:null,fx:c.fx,live:true,dmg:18+c.r*1.5+lvl})};
   let q=pl.tgt.p;for(let i=0;i<3&&!pl.tgt.p;i++){const b=pl.tgt.f||pl.tgt.q,t=q?V.len(V.sub(q,p))/15.8:.3;q=V.add(V.add(b.p,pl.tgt.off),V.mul(b.v||[0,0,0],t))}
   mk(q);if(pw){pl.armed=false;pl.en-=40;sfx('alev',null,.7);if(el=='altin'){mk(q,.13);mk(q,-.13)}if(el=='sakura'){heal(28);slowT=3.5;for(let i=0;i<40;i++)E.fx('sakura',V.add(pl.p,[rnd()*5,1.5+Math.random(),rnd()*5]),2)}}
   noise.push({p:pl.p.slice(),r:2.2});pl.thr=T;while(cards.length>12)cards.shift()}
@@ -56,7 +63,7 @@ function makeSaga(E){
   c.live=false;const el=c.el;f.last=T;stat.hit++;const front=Math.abs(wrap(yawTo(f.p,pl.p)-f.yaw))<1.15;
   if(f.st=='blok'&&front&&!el){sfx('metal',at,.9);E.emit('metal',at,V.norm(V.sub(pl.p,f.p)),7);ui.pop&&ui.pop('Savundu','',at);f.blk=(f.blk||0)+1;return}
   if(f.shield>0){if(el){f.shield--;sfx('glass',at,1);E.burst(el=='yok'?'altin':el,at,3);ui.pop&&ui.pop(f.shield?'Kalkan çatladı':'Kalkan kırıldı!','',at,'move');if(!f.shield){f.stun=1.6;RIG.play(f.r,'sersem')}}else{sfx('metal',at,.8,1.5);ui.pop&&ui.pop('Yetenek gerek','',at)}return}
-  let d=c.dmg*(hd?1.7:1)*(f.vul||1)*(f.aware===false?3:1);if(el=='yok')d*=2;if(el=='golge'){d*=1.7;heal(12)}
+  let d=c.dmg*(hd?1.7:1)*(f.vul||1)*(f.aware===false?3:1);if(el=='yok')d*=2;if(f.zayif&&c.fx==f.zayif){d*=ZAYIF_KAT*(el?1.6:1);/* yetenekle vurunca zayıflık daha da işler */if(!f.zt||T-f.zt>1.6){f.zt=T;ui.pop&&ui.pop('Zayıf nokta!','',V.add(at,[0,.25,0]),'chain')}}if(el=='golge'){d*=1.7;heal(12)}
   if(el=='ates'){f.burn=5;d+=6}if(el=='buz'){f.frz=f.boss?1.3:2.8;d+=6;sfx('glass',at,.5,1.4)}if(el=='simsek'){f.stun=f.boss?.7:1.3;d+=8;for(const g of foes)if(g!=f&&!g.dead&&d2(g.p,f.p)<5.5){bolt(at,g.r.chest);dmg(g,16,g.r.chest);g.stun=.8}}if(el=='neon')for(const g of foes)if(g!=f&&!g.dead&&d2(g.p,f.p)<2.8)dmg(g,24,g.r.chest);
   if(el)E.burst(el=='yok'?'altin':el,at,3.2);else if(c.fx)E.burst(c.fx,at,1.3);
   pl.en=Math.min(100,pl.en+(hd?16:11));sfx('vurus',at,1,hd?1.15:1);if(hd)sfx('good',null,.14);
@@ -81,7 +88,7 @@ function makeSaga(E){
  const aimV=(p,sp,lead=.35)=>{const q=[pl.p[0]+pl.v[0]*lead*V.len(V.sub(pl.p,p))/sp,pl.h-.28,pl.p[2]+pl.v[2]*lead*V.len(V.sub(pl.p,p))/sp];return V.mul(V.norm(V.sub(q,p)),sp)};
  function stepPrj(dt){for(const q of prj){if(q.dead)continue;q.L-=dt;q.a+=dt*14;const s=foeRate();if(q.home){const w=V.norm(V.sub([pl.p[0],pl.h-.25,pl.p[2]],q.p)),l=V.len(q.v);q.v=V.mul(V.norm(V.mad(q.v,w,dt*q.home*l)),l)}if(q.cv)q.v=V.mad(q.v,V.norm(V.cross([0,1,0],q.v)),q.cv*dt);const o=q.p;q.p=V.mad(q.p,q.v,dt*s);
    const c=[pl.p[0],clamp(q.p[1],.2,pl.h+.08),pl.p[2]];if(V.len(V.sub(q.p,c))<.27+q.r*.6){q.dead=true;if(hurt(q.dmg,o)&&q.fx=='buz')pl.sl=1.2;E.burst(q.fx||'altin',q.p,1.6);continue}
-   if(q.L<0||q.p[1]<.03||cast(o,V.norm(q.v),1)<V.len(V.sub(q.p,o))){q.dead=true;E.burst(q.fx||'altin',o,1.6);sfx('stone',o,.4);continue}if(Math.random()<dt*55)E.fx(q.fx||'altin',q.p,1.5);dyn.push([q.p[0],q.p[1],q.p[2],.7,...(q.lc||[.3,.6,1])])}prj=prj.filter(q=>!q.dead);
+   if(q.L<0||q.p[1]<.03||cast(o,V.norm(q.v),1)<V.len(V.sub(q.p,o))||AG.isin(o,V.norm(q.v),V.len(V.sub(q.p,o)))){q.dead=true;E.burst(q.fx||'altin',o,1.6);sfx('stone',o,.4);continue}if(Math.random()<dt*55)E.fx(q.fx||'altin',q.p,1.5);dyn.push([q.p[0],q.p[1],q.p[2],.7,...(q.lc||[.3,.6,1])])}prj=prj.filter(q=>!q.dead);
   for(const w of waves){w.t+=dt;if(w.k=='dalga'){const o=w.r;w.r+=w.v*dt;const d=d2(w.p,pl.p);if(!w.hit&&d>o-.35&&d<w.r+.35){w.hit=true;hurt(w.dmg,w.p,1.4)}if(w.r>w.mx)w.dead=true}if(w.k=='alan'&&w.t>w.d&&!w.dead){w.dead=true;puff([w.p[0],.5,w.p[2]],w.c2||[.14,.03,.28],14,.3);E.burst(w.fx||'golge',[w.p[0],.4,w.p[2]],4);sfx('fici',w.p,.9);if(d2(w.p,pl.p)<w.r)hurt(w.dmg,w.p,1.4)}if(w.k=='cizgi'&&w.t>w.d)w.dead=true}waves=waves.filter(w=>!w.dead)}
  const foeRate=()=>slowT>0?.4:1;
  /* ---- düşmanlar ---- */
@@ -91,7 +98,7 @@ function makeSaga(E){
   bekci:{hp:350,s:1.18,sp:2.7,range:2.6,st:'mizrak',atk:[['yatay',17,3.2],['yer',20,2.8]],cool:[.6,1.3],blk:.22,pz:95,lunge:2.2},
   ren:{hp:470,s:1,sp:2.7,range:6,st:'kart',atk:[],cool:[.6,1.2],blk:0,pz:100},
   golge:{hp:1450,s:1.72,sp:3.0,range:3.5,st:'dev',atk:[['yatay',20,4.6],['kes',23,4.5],['yer',21,3.6]],cool:[.5,1.2],blk:0,pz:230,boss:true}};
- function spawn(k,x,z,o={}){const t=TYPE[k],f={k,...t,max:t.hp,p:[x,0,z],yaw:Math.PI,v:[0,0,0],state:0,st:'savas',t:0,cd:1+Math.random(),r:RIG.make(k,t.st,t.s),dis:0,sd:Math.random()<.5?1:-1,...o};if(o.hp)f.max=o.hp;if(f.aware==null)f.aware=true;foes.push(f);return f}
+ function spawn(k,x,z,o={}){const t=TYPE[k],bz=BOSS.find(b=>b.k==k),f={k,zayif:bz&&bz.zayif,...t,max:t.hp,p:[x,0,z],yaw:Math.PI,v:[0,0,0],state:0,st:'savas',t:0,cd:1+Math.random(),r:RIG.make(k,t.st,t.s),dis:0,sd:Math.random()<.5?1:-1,...o};if(o.hp)f.max=o.hp;if(f.aware==null)f.aware=true;foes.push(f);return f}
  /* konuşan kişi: dudakları altyazıyı söyler, elleriyle anlatır */
  const KIM={'Ronin':'ronin','Yüzbaşı Goro':'yuzbasi','Ren':'ren','Gölge Muhafızı':'golge','Tapınak Bekçisi':'bekci'};
  function konustur(w,t,d,ys){for(const f of foes)f.r.konus=null;const k=KIM[w];if(!k||!t)return;const f=foes.find(f=>f.k==k&&!f.clone);if(f)RIG.konus(f.r,t,{hz:clamp(t.length/Math.max(.8,d*.80),9,19),sus:ys||!cine||f.st=='sal'||f.kneel&&f.dead})}
@@ -182,11 +189,11 @@ function makeSaga(E){
   int(o){ints.push({r:1.7,...o});return o},unint(id){ints=ints.filter(i=>i.id!=id)},prop(k,m,o={}){const p={k,m,...o};props.push(p);return p},col(o){addCol(o);navG=null;return o},uncol(o){const i=COL.indexOf(o);if(i>=0)COL.splice(i,1);navG=null},renav(){navG=null},
   read(t,b,f){paused=true;ui.read&&ui.read(t,b,()=>{paused=false;f&&f()})},check(n){cp=n;ui.check&&ui.check(no,n)},win(){end(true)},boss(f,n){ui.boss&&ui.boss(f,n)},music:k=>SFX.music(k),shake:v=>{shake=v},clearFoes(){foes=[]},face(p){pl.yaw=Math.atan2(-(p[0]-pl.p[0]),-(p[2]-pl.p[2]))},place(x,z,y){pl.p=[x,0,z];if(y!=null)pl.yaw=y},cekKart(k='parmak'){pl.st='draw';pl.tm=.10;timers.push({t:.9,f(){E.anim.iste(k)}})},hide(v){hidden=v},dyn:l=>dyn.push(l),rig:RIG,cardAt:()=>cards}}
  function start(n,c,u){const KD=[['ronin'],['muhafiz','yuzbasi'],['bekci'],['ren'],['golge']][n-1]||[];RIG.bosalt(KD);WORLDS.bosalt(CHAPTERS[n-1].world);for(const k of KD){RIG.build(k);RIG.build(k,1)}/* sahne ortasında duraksama olmasın */
-  const sur=c&&n==no?stat:null;no=n;cp=c||0;if(ydK!=no+':'+cp)yd=0;ui=u;ch=CHAPTERS[n-1];R3D.hikaye();Wd=WORLDS.get(ch.world);COL.length=0;COL.push(...Wd.cols);Object.assign(ROOM,{x:70,h:60,back:-90,wet:null});WIND=0;
+  const sur=c&&n==no?stat:null;no=n;cp=c||0;if(ydK!=no+':'+cp)yd=0;ui=u;ch=CHAPTERS[n-1];R3D.hikaye();Wd=WORLDS.get(ch.world);COL.length=0;COL.push(...Wd.cols);AG.tak(Wd.cg);Object.assign(ROOM,{x:70,h:60,back:-90,wet:null});WIND=0;
   S.saga=true;S.menu=null;S.env=Wd.env;S.static={...S.static0,m:Wd.mesh.m,shadowN:Wd.mesh.shadowN};S.sky=P().gok;S.kc=Wd.env.kc;S.amb=Wd.env.hand;S.grade=[1,1,1];S.hand.mirror=false;S.hand.key=V.norm([-.55,.62,.35]);S.bottles=[];S.shards=[];S.light.i=0;
   foes=[];prj=[];cards=[];ints=[];props=[];waves=[];timers=[];cine=null;obj=null;noise=[];navG=null;over=false;paused=false;hidden=false;tut='';st={};slowT=0;stat=sur||{hit:0,thr:0,kill:0,t:0,tam:!c};keys={};inp={mx:0,my:0};E.clear();pl=newPl();Wd.petal=ch.petal;Wd.leaf=ch.leaf;Wd.woody=ch.woody;Wd.kul=ch.kul;Wd.bocek=ch.bocek;Wd.toz=ch.toz;Wd.kus=ch.kus;agir=dur=T0=0;kesik=[];don=null;S.kar=1;on=true;cam=view();SFX.music(Wd.env.music);G=api();ui.obj&&ui.obj('');ui.tut&&ui.tut('');ui.boss&&ui.boss(null);ch.start(G,cp)}
  function end(win){if(over)return;over=true;pl.armed=false;if(win)yd=0;else{const k=no+':'+cp;yd=k==ydK?Math.min(.4,yd+.08):.08;ydK=k}setTimeout(()=>{},0);timers.push({t:win?.4:1.2,f(){on=win?on:on;ui.end&&ui.end({win,no,cp,...stat,hp:Math.round(pl.hp)})},force:1})}
- function stop(){on=false;S.kar=1;S.dof=0;S.crom=0;S.saga=false;S.sky=null;S.sunC=null;S.flats=[];S.props=[];foes=[];prj=[];cards=[];cine=null}
+ function stop(){on=false;AG.tak(null);S.kar=1;S.dof=0;S.crom=0;S.saga=false;S.sky=null;S.sunC=null;S.flats=[];S.props=[];foes=[];prj=[];cards=[];cine=null}
  function update(dt){
   if(!on)return;T+=dt;T0+=dt;if(paused)dt=0;S.time+=dt;agir=Math.max(0,agir-dt);dur=Math.max(0,dur-dt);const slowMo=over&&pl.hp<=0?.25:cine?(cine.S[cine.i].yavas||1):dur>0?.10:agir>0?.32:1;dt*=slowMo;stat.t+=cine||over?0:dt;slowT=Math.max(0,slowT-dt);
   for(const t of timers.slice())if((t.t-=dt/(t.force?slowMo:1))<=0){timers.splice(timers.indexOf(t),1);t.f()}

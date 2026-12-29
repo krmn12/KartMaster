@@ -11,17 +11,19 @@ const SANDIK={gumus:{ad:'Sıradan Sandık',r:0,g:0,altin:900,elmas:0,satir:1,w:[
 const ADET=[[5,8],[4,6],[3,5],[2,3],[1,2]];
 /* görev havuzu: [kimlik, yazı, sayaç, hedef, ödül{c altın, g elmas, s sandık}] */
 const GOREVLER=[['at','40 kart fırlat','throws',40,{c:600}],['isabet','25 isabet yap','hits',25,{c:700}],['kule','3 kule bölümü kazan','kulew',3,{c:900}],['kule2','6 kule bölümü kazan','kulew',6,{g:12}],['yildiz','5 yeni yıldız topla','yildiz',5,{g:8}],['sandik','2 sandık aç','sandik',2,{c:900}],['yuk','1 kart ya da ekipman yükselt','yuksel',1,{c:1200}],['sise','15 şişe kır','broken',15,{c:800}],['tam','3 tam isabet yap','bulls',3,{g:6}],['duel','1 düello oyna','duels',1,{s:'gumus'}],['gunluk','Günlük mücadeleyi oyna','gunluk',1,{g:10}]];
-const ILER=(()=>{const D=()=>SAVE.d,kart=o=>!o.yuva,lv=o=>kart(o)?D().cards[o.id]||0:D().esya[o.id]||0,par=o=>(kart(o)?D().parcaK:D().parcaE)[o.id]||0,/* eşya kimliği '@' ile başlar: kart ve eldiven adları çakışmasın */bul=id=>id[0]=='@'?ESYA.find(e=>e.id==id.slice(1)):CARDS.find(c=>c.id==id),kim=o=>(o.yuva?'@':'')+o.id;
- const gerek=o=>lv(o)>4?0:GEREK[lv(o)],ucret=o=>lv(o)>4?0:YUKALTIN[o.r][lv(o)],hazir=o=>o.yuva!='har'&&lv(o)<5&&par(o)>=gerek(o);
+/* görünüm ürünlerinin altın bedeli, nadirliğe göre. Güç vermezler; el animasyonlarının bedeli elmastır (hareket.js) */
+const KOZFIYAT=[6000,15000,35000,75000,150000];for(const e of ESYA)if(e.yuva=='tarz'||e.yuva=='iz')e.altin=KOZFIYAT[e.r];
+/* sandıktan tam kart çıkma olasılığı (yüzde) ve sıradaki bölüm kartına garantili parça [Sıradan..Destansı kart] */
+Object.entries({gumus:4,altin:8,epik:12,efsane:16,destan:22}).forEach(([k,v])=>SANDIK[k].tam=v);
+const HEDEFP={gumus:[8,6,3,1,1],altin:[16,14,6,2,1],epik:[16,14,8,3,1],efsane:[24,20,14,6,2],destan:[30,30,20,10,4]};
+const ILER=(()=>{const koz=o=>o.yuva=='har'||o.yuva=='tarz'||o.yuva=='iz';const D=()=>SAVE.d,kart=o=>!o.yuva,lv=o=>kart(o)?D().cards[o.id]||0:D().esya[o.id]||0,par=o=>(kart(o)?D().parcaK:D().parcaE)[o.id]||0,/* eşya kimliği '@' ile başlar: kart ve eldiven adları çakışmasın */bul=id=>id[0]=='@'?ESYA.find(e=>e.id==id.slice(1)):CARDS.find(c=>c.id==id),kim=o=>(o.yuva?'@':'')+o.id;
+ const gerek=o=>lv(o)>4?0:GEREK[lv(o)],ucret=o=>lv(o)>4?0:YUKALTIN[o.r][lv(o)],hazir=o=>!koz(o)&&lv(o)<5&&par(o)>=gerek(o);
  /* parça ekle; en üst seviyedeki eşyanın parçası altına döner */
  function ekle(o,n){if(o.odul)return{altin:0};if(lv(o)>4){const a=n*PARCAFIYAT[o.r]/4|0;D().coin+=a;return{altin:a}}const k=kart(o)?'parcaK':'parcaE';D()[k][o.id]=(D()[k][o.id]||0)+n;return{n}}
  function yukselt(o){if(!hazir(o)||D().coin<ucret(o))return false;const u=ucret(o),g=gerek(o),k=kart(o)?'parcaK':'parcaE',l=lv(o);D().coin-=u;D()[k][o.id]-=g;if(kart(o))D().cards[o.id]=l+1;else D().esya[o.id]=l+1;D().st.yuksel++;SAVE.put();return true}
- /* eksik parçaları tamamlayıp istenen seviyeye çıkmanın bedeli */
- const eksik=(o,h=lv(o)+1)=>{let s=-par(o),c=0;for(let l=lv(o);l<h;l++){s+=GEREK[l];c+=YUKALTIN[o.r][l]}s=Math.max(0,s);return{n:s,altin:s*PARCAFIYAT[o.r]+c,elmas:Math.ceil(s*PARCAELMAS[o.r]+c/250),joker:s*JOKER[o.r],yuk:c}};
- function tamamla(o,h,ile){const e=eksik(o,h);if(ile=='altin'){if(D().coin<e.altin)return false;D().coin-=e.altin}else if(ile=='elmas'){if(D().gem<e.elmas)return false;D().gem-=e.elmas}else{if(D().toz<e.joker||D().coin<e.yuk)return false;D().toz-=e.joker;D().coin-=e.yuk}let top=par(o)+e.n;for(let l=lv(o);l<h;l++)top-=GEREK[l];const k=kart(o)?'parcaK':'parcaE';D()[k][o.id]=Math.max(0,top);if(kart(o))D().cards[o.id]=h;else D().esya[o.id]=h;D().st.yuksel++;SAVE.put();return true}
- /* parça tek tek satılır: her dokunuş bir parça */
- const parcaBedel=o=>({altin:PARCAFIYAT[o.r],elmas:PARCAELMAS[o.r],joker:JOKER[o.r]}),dolu=o=>lv(o)>4||par(o)>=gerek(o);
- function parcaAl(o,ile,b=parcaBedel(o)[ile]){const k={altin:'coin',elmas:'gem',joker:'toz'}[ile];if(!k||o.odul||o.yuva=='har'||dolu(o)||D()[k]<b)return false;D()[k]-=b;ekle(o,1);SAVE.put();return true}
+ const dolu=o=>lv(o)>4||par(o)>=gerek(o);
+ /* eldeki joker, bir eksik parçanın yerine geçer. Kart ve parça parayla satılmaz */
+ function jokerKul(o){if(o.odul||koz(o)||dolu(o)||D().toz<JOKER[o.r])return false;D().toz-=JOKER[o.r];ekle(o,1);SAVE.put();return true}
  /* ---- önerilen kart: bölümün istediği tür ve dünyaya göre belirlenir ---- */
  const TK={kesici:[61],darbe:[62,62,90],ates:[43,52,73],buz:[41,41,72],simsek:[50,50,76],manyetik:[45,45,83],zaman:[67,67,82],patlama:[84],golge:[74],ruzgar:[71,78]},ON=[];
  const oneri=n=>ON[n]||(ON[n]=(()=>{const L=BOLUM[n-1],T=TK[L.tur[0]],k=L.d<6?0:L.d<11?1:2;return{c:KART[(n==293?62:T[Math.min(k,T.length-1)])-1],lv:1+k}})());
@@ -32,10 +34,12 @@ const ILER=(()=>{const D=()=>SAVE.d,kart=o=>!o.yuva,lv=o=>kart(o)?D().cards[o.id
  /* bölüm ödülü olan ekipman parçası: her 10. bölümde, sırayla farklı bir eşya. Kart asla verilmez */
  const EKO=ESYA.filter(e=>ETKI[e.yuva]&&!e.odul),bolumEsya=n=>{if(n%10)return null;const k=n<60?[0,1]:n<140?[1,2]:n<220?[2,3]:[3,4],L=EKO.filter(e=>k.includes(e.r));return{o:L[(n/10*7)%L.length],n:n%50?6:10}};
  /* ---- sandık ---- */
+ const hedef=()=>{let n=1;while(n<300&&bitti(n))n++;for(;n<=300;n++){if(bitti(n))continue;const o=oneri(n);if(lv(o.c)<o.lv&&!dolu(o.c))return o}return null},hedefAdet=t=>{const h=hedef();return h?HEDEFP[t][h.c.r]:0};
  const R=()=>Math.random();
- function ac(tur){const s=SANDIK[tur];if(!D().sandik[tur])return null;D().sandik[tur]--;D().st.sandik++;const L=[],var_=new Set(),a=s.para[0]+R()*(s.para[1]-s.para[0])|0;D().coin+=a;
+ function ac(tur){const s=SANDIK[tur];if(!D().sandik[tur])return null;D().sandik[tur]--;D().st.sandik++;const L=[],var_=new Set(),hd=hedef(),a=s.para[0]+R()*(s.para[1]-s.para[0])|0;D().coin+=a;
+  /* sıradaki bölümün kartı: ilerleme şansa kalmasın diye parçası garantilidir */if(hd){var_.add(hd.c.id);const n=hedefAdet(tur),e=ekle(hd.c,n);L.push({o:hd.c,n,hd:1,yeni:!lv(hd.c),altin:e.altin||0})}
   for(let i=0;i<s.satir;i++){let r=s.r;if(i||!s.g){let x=R()*s.w.reduce((p,q)=>p+q,0);r=0;while(r<4&&(x-=s.w[r])>0)r++}
-   /* önce son seviyeye ulaşmamış eşyalar */const T=(R()<.55?KART:ESYA.filter(e=>!e.odul&&e.yuva!='har')).filter(o=>o.r==r&&!var_.has(o.id)),A=T.filter(o=>lv(o)<5),havuz=A.length?A:T,o=havuz[R()*havuz.length|0];var_.add(o.id);const[p,q]=ADET[r],n=p+(R()*(q-p+1)|0),on=lv(o),e=ekle(o,n);L.push({o,n,yeni:!on,altin:e.altin||0})}
+   /* önce son seviyeye ulaşmamış eşyalar */const T=(R()<.75?CARDS.filter(c=>!c.odul):ESYA.filter(e=>!e.odul&&!koz(e))).filter(o=>o.r==r&&!var_.has(kim(o))),A=T.filter(o=>lv(o)<5),havuz=A.length?A:T,o=havuz[R()*havuz.length|0];var_.add(kim(o));const[p,q]=ADET[r],on=lv(o),tam=kart(o)&&!on&&R()*100<s.tam,n=tam?Math.max(1,GEREK[0]-par(o)):p+(R()*(q-p+1)|0),e=ekle(o,n);L.push({o,n,tam,yeni:!on,altin:e.altin||0})}
   /* en değerlisi en sona */L.sort((a,b)=>a.o.r-b.o.r);
   SAVE.put();return{altin:a,L}}
  const ucretsiz=()=>Math.max(0,(D().ucretsiz||0)-Date.now());
@@ -46,15 +50,15 @@ const ILER=(()=>{const D=()=>SAVE.d,kart=o=>!o.yuva,lv=o=>kart(o)?D().cards[o.id
  function odulVer(o){if(o.c)D().coin+=o.c;if(o.g)D().gem+=o.g;if(o.s)D().sandik[o.s]++}
  function gorevAl(id){const g=gorevler().find(x=>x.id==id);if(!g||g.al||g.v<g.h)return false;D().gorev.al[id]=1;odulVer(g.od);SAVE.put();return g.od}
  function gorevHepsi(){const L=gorevler();if(D().gorev.al.hepsi||L.some(g=>!g.al))return false;D().gorev.al.hepsi=1;D().sandik.altin++;SAVE.put();return true}
- /* ---- animasyon mağazası: yalnızca elmas, bir kez, kalıcı ---- */
- function animAl(id){const h=HAREKET.find(x=>x.id==id);if(!h||D().esya[id]||D().gem<h.elmas)return false;D().gem-=h.elmas;D().esya[id]=1;SAVE.put();return true}
+ /* ---- dükkân: görünüm ürünü bir kez alınır, kalıcıdır ---- */
+ function kozAl(id){const o=ESYA.find(x=>x.id==id&&koz(x));if(!o||D().esya[id])return false;const k=o.elmas?'gem':'coin',f=o.elmas||o.altin;if(!(f>0)||D()[k]<f)return false;D()[k]-=f;D().esya[id]=1;SAVE.put();return true}
  /* önceki sürümden geçiş (bir kez): kart hareketine yatırılan parça ve yükseltme bedeli altın olarak geri verilir, açılmış olanlar oyuncuda kalır */
  if(D().surum<3){const r0={h_hava:1,h_cevre:1,h_uc:1,h_geri:2,h_yagmur:2,h_coklu:2,h_isin:3,h_spiral:3,h_kalkan:4,h_efsane:4};let g=0;for(const h of HAREKET){const r=r0[h.id]||0;g+=(D().parcaE[h.id]||0)*PARCAFIYAT[r];delete D().parcaE[h.id];const l=D().esya[h.id]||0;for(let i=1;i<l;i++)g+=GEREK[i]*PARCAFIYAT[r]+YUKALTIN[r][i];if(l>1)D().esya[h.id]=1}D().coin+=g;D().surum=3;D().iade=g;SAVE.put()}
+ /* sürüm 4 (bir kez): kart tarzı ve iz efekti artık dükkânda tek seferde alınır. Birikmiş parçalar ve yükseltme bedelleri altın olarak döner, açılmış olanlar kalır */
+ if(D().surum<4){let g=0;for(const e of ESYA)if(e.yuva=='tarz'||e.yuva=='iz'){g+=(D().parcaE[e.id]||0)*PARCAFIYAT[e.r];delete D().parcaE[e.id];const l=D().esya[e.id]||0;for(let i=1;i<l;i++)g+=GEREK[i]*PARCAFIYAT[e.r]+YUKALTIN[e.r][i];if(l>1)D().esya[e.id]=1}D().coin+=g;D().iade=g;D().surum=4;SAVE.put()}
  /* ---- etkiler ve hikâye kilidi ---- */
  const bonus=(o,l=lv(o))=>!ETKI[o.yuva]||!l?0:+((o.r+1)*(1+.5*(l-1))*ETKI[o.yuva][1]).toFixed(1);
  const takili=y=>y=='eldiven'?ESYA.find(e=>e.id==D().suit):ESYA.find(e=>e.id==D().takili[y]),etki=y=>{const o=takili(y);return o?bonus(o)/100:0};
  const HK=30,hikaye=()=>D().saga.done>0||D().hikAcik||[...Array(HK)].every((_,i)=>bitti(i+1)),kacBitti=()=>{let n=0;for(let i=1;i<=HK;i++)n+=bitti(i)?1:0;return n};
- /* günün fırsatları: üç kart ve üç eşya, tane fiyatı %20 indirimli */
- function firsat(){const A=rng(SAVE.day()*13+5),sec=(L)=>{const o=L.filter(x=>!x.odul&&lv(x)<5);const r=[];while(r.length<3&&o.length)r.push(o.splice(A()*o.length|0,1)[0]);return r};return[...sec(KART),...sec(ESYA.filter(e=>e.yuva!='har'))].map(o=>({o,altin:Math.round(PARCAFIYAT[o.r]*.8/10)*10}))}
  const hazirSay=()=>[...CARDS,...ESYA].filter(o=>hazir(o)&&D().coin>=ucret(o)).length;
- return{lv,par,bul,kim,gerek,ucret,hazir,ekle,yukselt,eksik,tamamla,parcaBedel,parcaAl,dolu,oneri,bitti,once,deneGun,kartTamam,dene,bolumEsya,animAl,ac,ucretsiz,ucretsizAl,gorevler,gorevAl,gorevHepsi,odulVer,bonus,takili,etki,hikaye,kacBitti,HK,firsat,hazirSay,kart}})();
+ return{lv,par,bul,kim,gerek,ucret,hazir,ekle,yukselt,koz,jokerKul,hedef,hedefAdet,dolu,oneri,bitti,once,deneGun,kartTamam,dene,bolumEsya,kozAl,ac,ucretsiz,ucretsizAl,gorevler,gorevAl,gorevHepsi,odulVer,bonus,takili,etki,hikaye,kacBitti,HK,hazirSay,kart}})();

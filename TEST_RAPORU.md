@@ -1,3 +1,42 @@
+# KartMaster v731 test raporu: çarpışma, atış çizgisi, boss önerisi, ekonomi
+
+- Tarih: 29 Aralık 2026 · Dal: `kartmaster-v731`. `kartmaster-v730` ve `main` dallarına dokunulmadı.
+- Ortam: Linux, Chrome, ekran kartı yok (görüntü yazılımla çiziliyor).
+
+> **Gerçek iPhone testi ve gerçek oyuncu testi YAPILMADI.** Aşağıdakilerin hepsi otomatik testtir.
+
+| Test | Önce | Sonra |
+| --- | --- | --- |
+| `duvar.py`: 5 hikâye bölümü, 1.448 atış, katı yüzeyden geçen | 579 | 0 |
+| `duvar.py` 3 kat hızda | ölçülmedi | 0 |
+| `duvar_bolum.py`: 43 bölümde 1.720 atış, sahneden geçen | ölçülmedi | 0 |
+| `gecme.js`: engelden geçen, 2.990 atış | 0 | 0 |
+| `duzen.js`: 300 düzenek | 0 hata | 0 hata |
+| `g300.py`: 300 bölüm | | 300 kazanıldı, 298'i ilk denemede |
+| `hikaye.py`: 5 bölüm baştan sona | | 5/5 |
+| `olay.py` / `akis.py` / `magaza.py` / `ekonomi.py` / `hikaye_dokunma.py` | | 14/14, 23/23, 21/21, 19/19, 10/10 |
+
+## Boss simülasyonu (aynı otomatik oyuncu, aynı kart seviyesi)
+
+| Boss | Can | Önerilen kart | Sıradan kart |
+| --- | --- | --- | --- |
+| Kılıçlı Ronin | 60 | 20/20 | 20/20 |
+| Yüzbaşı Goro | 60 | 20/20 | 20/20 |
+| Yüzbaşı Goro | 25 | 22/24 | 3/24 |
+| Tapınak Bekçisi | 60 | 20/20 | 20/20 |
+| Ren | 60 | 20/20 | 19/20 |
+| Gölge Muhafızı | 60 | 22/24 | 19/24 |
+
+Goro 25 can ve Gölge Muhafızı satırları son ayarla, ötekiler yetenek çarpanı eklenmeden önce ölçüldü. Kazanma oranı duruma çok bağlı olduğu için oyunda yüzde yazılmaz; yalnız kodda geçerli olan 1,5 kat hasar gösterilir.
+
+## Kalan sorunlar
+
+- Bir bölüme ilk girişte malzemeler ve çarpışma ızgarası hazırlanır; bekleme uzadı. Gerçek telefonda ölçülmedi.
+- Çizgi kalktığı için yol çizmek zorlaştı. Bölüm zorluğu gerçek oyuncuyla denenmeli.
+- Aşağıdaki önceki rapor, çizgi ve satın alma bölümleri dışında geçerlidir.
+
+---
+
 # KartMaster v731 test raporu: hata düzeltme aşaması
 
 - Tarih: 29 Aralık 2026

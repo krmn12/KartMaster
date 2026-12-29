@@ -15,28 +15,25 @@ def ayarla(c,g):J(f"(()=>{{SAVE.d.coin={c};SAVE.d.gem={g};SAVE.put()}})()")
 for k in J("Object.keys(SANDIK)"):
     s=J(f"[SANDIK['{k}'].altin||0,SANDIK['{k}'].elmas||0]")
     if not any(s):continue
-    ayarla(s[0],s[1]);n=J(f"SAVE.d.sandik['{k}']||0");D('shop:sandik');D('saSh:'+k);yaz('sandık '+k,B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1,s)
-    D('saSh:'+k);yaz('  bakiye yokken alınmaz',B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1);D('close')
+    ayarla(s[0],s[1]);n=J(f"SAVE.d.sandik['{k}']||0");D('sandik:'+k);D('saAl:'+k);yaz('sandık '+k,B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1,s)
+    D('saAl:'+k);yaz('  bakiye yokken alınmaz',B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1);D('close')
 # fırlatma stili
-ayarla(20000,500);t=J("THROWS.filter(x=>x.fiyat).map(x=>[x.id,x.fiyat])");c=20000
+ayarla(40000,500);t=J("THROWS.filter(x=>x.fiyat).map(x=>[x.id,x.fiyat])");c=40000
 for i,f in t:D('atA:'+i);c-=f;yaz('fırlatma '+i,B()[0]==c and J(f"SAVE.d.throws.includes('{i}')"))
-# klasik kart
-k=J("(()=>{const c=CARDS.find(c=>!SAVE.d.cards[c.id]&&c.fiyat>0&&!c.elmas);return c&&[c.id,c.fiyat]})()")
-if k:ayarla(k[1]+5,0);D('shop:kart');D('buy:'+k[0]);yaz('klasik kart',B()==(5,0) and J(f"SAVE.d.cards['{k[0]}']")==1,k)
+# kart parayla satılmaz
+yaz('kart satan işlem yok',J("!/ACT\\.(buy|fAl|kAl|pAl|eks|saSh)=/.test([...document.scripts].length&&'')") and not re.search(r'ACT\.(buy|fAl|kAl|pAl|eks|saSh)=',open(os.path.join(kok,'js','ui.js'),encoding='utf8').read()))
 # elmas bozdurma
-ayarla(0,1000);D('shop:altin');v=J("(document.querySelector('[data-a^=\"exch:\"]')||{dataset:{a:''}}).dataset.a")
+ayarla(0,1000);D('cuzdan');v=J("(document.querySelector('[data-a^=\"exch:\"]')||{dataset:{a:''}}).dataset.a")
 if v:g,c=map(int,v.split(':')[1:]);D(v);yaz('elmas altına çevrilir',B()==(c,1000-g),v)
 # el animasyonu
 ayarla(0,5000);a=J("(()=>{const h=HAREKET.find(h=>h.elmas||h.fiyat);return h&&[h.id,h.elmas||h.fiyat]})()")
 if a:b=B();D('shop:anim');D('anAl:'+a[0]);D('anOk:'+a[0]);yaz('el animasyonu',B()[1]==b[1]-a[1],(a,B()));D('close')
-# günün fırsatı
-ayarla(50000,0);f=J("ILER.firsat()[0].altin");D('shop:firsat');D('fAl:0');yaz('günün fırsatı',B()[0]==50000-f,f)
 # günlük giriş yalnız bir kez
 b=B();D('claimL');b1=B();D('claimL');yaz('günlük ödül bir kez',b1!=b and B()==b1,(b,b1))
 kayit=J("JSON.stringify([SAVE.d.coin,SAVE.d.gem,SAVE.d.throws,SAVE.d.cards,SAVE.d.sandik])");o.ac();yaz('yeniden açılışta aynı',J("JSON.stringify([SAVE.d.coin,SAVE.d.gem,SAVE.d.throws,SAVE.d.cards,SAVE.d.sandik])")==kayit)
 # bütün ekranlar: boş düğme
 J("SAVE.d.saga.done=5;SAVE.d.kule.s=Object.fromEntries(Array.from({length:299},(_,i)=>[i+1,7]))");bos=set();n=0;UI=open(os.path.join(kok,'js','ui.js'),encoding='utf8').read();AD=set(re.findall(r"ACT\.(\w+)\s*=",UI))|set(re.findall(r"(?:ACT=\{|[,{])(\w+)(?=\(|:)",UI[UI.index('ACT={'):UI.index('ACT={')+6000] if 'ACT={' in UI else ''))
-for a in ['shop:firsat','shop:sandik','shop:anim','shop:kart','shop:altin','shop:elmas','cards','ekipman','kolek','hareketler','sandik:gumus','login','gorev','rewards','events','rank','vip','daily','duel','rescue','levels','story','sg:1','sg:5','sise','kSec:5','eks:@ejder','card:k062']:
+for a in ['shop:anim','shop:tarz','shop:iz','shop:atis','cuzdan','cards','ekipman','kolek','hareketler','sandik:gumus','login','gorev','rewards','events','rank','vip','daily','duel','rescue','levels','story','sg:1','sg:5','sise','kSec:5','es:@ejder','card:k062']:
     try:D(a);time.sleep(.12);L=J("[...document.querySelectorAll('[data-a]')].map(b=>b.dataset.a.split(':')[0])");n+=len(L);bos|=set(x for x in L if x and x not in AD);D('close')
     except Exception as e:yaz('ekran '+a,False,str(e)[:150])
 yaz(f'{n} düğmenin hepsinin işlevi var',not bos,bos or '')

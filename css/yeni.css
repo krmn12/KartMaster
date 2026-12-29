@@ -130,3 +130,8 @@ body::before{content:"";position:fixed;inset:-4vmax;background:radial-gradient(#
 #play.cine>.unv{visibility:visible!important}
 @keyframes unv{0%{opacity:0;filter:blur(8px);letter-spacing:.12em}22%{opacity:1;filter:none;letter-spacing:0}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.unv{animation:none}}
+
+/* boss önerisi ve iki düğmeli kart kapısı */
+.bso{display:flex;gap:3cqw;align-items:flex-start;text-align:left;padding:3cqw;margin:2cqw 0}.bso canvas,.bso [data-t]{width:17cqw;height:auto;flex:none;border-radius:1.4cqw}.bso div{flex:1;min-width:0}.bso small{display:block;opacity:.8;font-size:3.2cqw}.bso b{color:#ffd98a}.bso p{margin:.8cqw 0;font-size:3.4cqw;line-height:1.35;text-align:left}.bso em{font-style:normal;font-size:3.2cqw;color:#a9f0b8}.bso .btn{margin:1cqw 0 0;width:auto;padding:1.6cqw 4cqw;font-size:3.6cqw}
+.kh .kap.iki{grid-template-columns:1fr 1fr}
+.pk.an canvas{width:100%;height:auto;display:block;border-radius:1.2cqw}

@@ -13,6 +13,7 @@ class Oyun:
         except Exception:print('ACILMADI',s.hata);raise
         s.J("window.DO=a=>{const b=document.createElement('button');b.dataset.a=a;document.getElementById('stage').append(b);b.click();b.remove()};window.ADIM=n=>{for(let i=0;i<n;i++)CM.update(1/60);CM.render();gl.finish()}")
         s.oto=s.J('CM.kalite');s.J('CM.opt({q:2})')
+        s.J("CM.TOWER.denet&&CM.TOWER.denet(true)")  # uçuş yolu hesabı yalnız denetim için açılır; ekrana çizilmez
         if dur:s.J("CM.stop()");time.sleep(.3)
     def J(s,e):
         return s.pg.evaluate(e+';0' if e.startswith('window.') else e)

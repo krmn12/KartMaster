@@ -105,3 +105,18 @@ Yalnız kule modunun 300 bölümünde çalışır (`KU = S.saga && env.ay && S.k
 
 Fizik, hedef yerleri, engeller, zorluk ve kayıt değişmedi. Denetim: `test/tarayici/gorunum.py`.
 Sıradaki adım: malzemeler.
+
+## Aşama 4, adım 2: malzemeler
+
+- **shaders.js `bakeKF`, render.js `malzeme`:** altı temel katman bölümlere girince yeni tariflerle yeniden pişer, çıkınca eskisine döner. Ek doku belleği yok; hikâye ve menü aynı.
+- Ahşapta ağ gibi görünen çatlak hatası giderildi: budak, halka ve lif. Boyalı ahşapta dökülme. Metal kendi renginde yansıtır. Buz ve kristalde içte kayan çatlak.
+- Çatılar kiremit, evler tahta kaplama ya da sıva. Üst yüzlerde ortama göre kar, yosun ya da kül (`env.ust`).
+
+## Acil düzeltme: çarpışma, atış çizgisi, boss önerisi, ekonomi
+
+- **carpisma.js (yeni):** `AG`, sahnenin çizilen üçgenlerini ızgaraya dizer; kartın her fizik adımındaki yolu bunlarla kesiştirilir. `ilkYuzey` elle tanımlı katıları da süpürerek bulur. `stepCard`, hikâyede bırakış anı, düşman mermileri ve kule modu (`G.sabit`: sahne, kaide, askı ayağı) bunu kullanır.
+- **Atış çizgisi:** arayüzden ve rehberden kalktı. `CM.TOWER.denet(true)` yalnız testler için uçuş yolunu hesaplar, ekrana çizmez.
+- **Boss önerisi (saga.js `BOSS`, `ZAYIF_KAT`):** eşleşen kart 1,5 kat, yetenekle 2,4 kat hasar verir. Bölüm ekranında kart ve nedeni görünür.
+- **Ekonomi:** kart ve parça yalnız sandıktan. Sandık, sıradaki bölümün istediği kartın parçasını garantiler (`HEDEFP`). Mağazada yalnız görünüm ürünleri; sandık ayrı ekranda; para bilgisi Cüzdan'da. Kayıt sürümü 4: kart tarzı ve iz parçaları altına döner.
+
+Denetimler: `duvar.py`, `duvar_bolum.py`, `boss.py`, `ekonomi.py`, `gorunum.py`.
