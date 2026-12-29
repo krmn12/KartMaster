@@ -121,7 +121,7 @@ Kristal Avize|k|simsek golge|!asili kristal 1.6 .4 .12 3 .4
 Asılı Cephane|p|ates simsek|!asili varil 1.5 .5 .11 3 .42;ttt
 Koçbaşı|h|darbe kesici|!asili kutuk 1.2 .6 .12;@0,-.38 x.x/t.t/t.t|2,1.2
 Kafes ve Kaya|h|kesici|!kafes;!asili tas 1.6 .45 .15
-Ağır Perde|h|kesici darbe|!asili metal 1.3 .5 .14 4 .33;@0,-.42 x.x.x|2,1.3
+Ağır Perde|h|kesici darbe|!asili metal 1.3 .5 .14 3 .42;@0,-.42 x.x.x|2,1.3
 Halatın Ucu|y75|kesici|!gulle 1.7 .95 1;x/-TT/oo/tt
 Aslanın Başında|h|kesici|!asili hedef 1.5 .5 .12 2 .8;a
 Domino Güllesi|y75|kesici darbe|!domino t 8 .16;!gulle 1.55 1.0 -1 .1
@@ -142,7 +142,7 @@ Kristal Takım|k|golge patlama|g/-CCC/Q.Q/-CCC/Q.Q
 Aynalı Duvar|k|patlama golge|@-.6 cc/cc/cc/cc;@.6 cc/cc/cc/cc|2.2,.8
 Cam Yonga|k|patlama golge|@-.5 !jenga c 6 2;@.5 !jenga c 6 2;^.0 g
 Camdaki Fener|h|golge|h/-CCC/Q.Q/-CCCC/cQQc;@-.8 h/s;@.8 h/s
-Vazo Atlıkarıncası|k|zaman golge|@.35,.35 g;@-.35,.35 g;@.35,-.35 g;@-.35,-.35 g;g/t|0,0,0,0,0 r,.62,.8
+Vazo Atlıkarıncası|k|zaman golge|@.35,.32 g;@-.35,.32 g;@0,-.36 g;g/t|0,0,0,0,0 r,.62,.5
 Aslan ve Vazolar|k|golge kesici|g.a.g/-SSSSS/s.s.s
 Cam Burgu|k|patlama|@-.5 !spiral c 8 .5 .26;@.5 !spiral c 9 .5 .24
 Cam Domino|k|darbe golge|!domino c 6 .2 .26
@@ -290,7 +290,7 @@ Obsidyen Kule|h|darbe patlama|y/-EEE/e.e/-EEE/e.e;@-.75 y/e/e;@.75 y/e/e
 Alevli Mağara|h|ates darbe|-EEEEE/e.h.e/-TTTTT/ththt/-EEEEE/e.e.e
 Ejder Kalbi|k|golge darbe|@0,.25 e.e/eee;@0,-.1 z/k|1.5,1
 Kanat Çırpışı|h|zaman darbe|y/e;&1 y/e|-.5,.3,0,.6,.6 y,.3,3.6;.5,.3,0,.6,.6 y,.3,3.6
-Kuyruk Darbesi|y60|kesici darbe|!gulle 1.75 .95 -1 .16;e/ee/ee
+Kuyruk Darbesi|y60|kesici darbe|!gulle 1.75 .95 -1 .16;s/ss/ss
 Obsidyen Sütunlar|h|darbe ates|h.h/-EEE/e.e/-TTT/t.t;@-.75 y/e/e;@.75 y/e/e
 Ejder Hazinesi|h|darbe manyetik|a;@-.6 u/e;@.6 u/e;@0,-.42 y/s/s|1.9,1.4
 Lav Rafı|h|ates patlama|y.p.y/-TTTTT/e.e.e
@@ -314,7 +314,7 @@ Aslanların Tapınağı|h|darbe golge|y/-SSSSS/shyhs/-SSSSS/s.y.s;@-.86 a;@.86 a
 Üç Kule Birliği|h|patlama darbe|@-.68 x/t/t/t;@0,-.2 y/s/s/s;@.68 u/m/m/m
 Gölge Köprüsü|h|golge kesici|!kopru 8 1.4 1.0;^1.05 xx;@0,.2 sss/sss;@0,-.25 h.h/t.t|1.8,1.1
 Ejder Merdiveni|h|darbe patlama|!merdiven e 5;@.4 ^1.0 %.18 x;@.2 ^.8 %.18 x;@0 ^.6 %.18 x;@-.2 ^.4 %.18 x;@-.4 ^.2 %.18 x
-Zamanın Kulesi|h|zaman golge|x/t/t;&1 y/s;&2 h/t|0,0,0,0,0 r,.4,1;-.75,.6,-.3,.4,.4 y,.4,3;.75,.6,-.3,.4,.4 y,.4,3,.5
+Zamanın Kulesi|h|zaman golge|x/t/t;&1 y/s;&2 h/t|0,0,0,0,0 r,.4,.6;-.75,.6,-.3,.4,.4 y,.24,3.6;.75,.6,-.3,.4,.4 y,.24,3.6,.5
 Son Sarkaç|y70|kesici patlama|!gulle 1.9 1.0 1 .15;x/ss/-SSS/s.s/-SSS/LtL
 KartMaster Kulesi|h|patlama darbe|h/-TTT/u.w/-SSSS/ypys/-SSSSS/x.k.x/-EEEEE/e.L.e`]];
 const BOLUM=(()=>{const A=[];DUNYA.forEach(([ad,k,oz,t],d)=>{const S=t.trim().split('\n');if(S.length!=20)throw Error(ad+' '+S.length);S.forEach((l,i)=>{const[a,g,tur,p,pad]=l.split('|'),m=g.match(/^([hykp])(\d*)(?:t(\d+))?$/);A.push({n:A.length+1,d,i,ad:a,g:m[1],y:+m[2]||0,sure:+m[3]||0,tur:tur.split(' '),p,pad})})});

@@ -43,4 +43,13 @@ Uçuş denetimi: `node test/ucus.js`, `node test/gecme.js`, `node test/oyna.js 1
 
 Tarayıcı denetimleri (Playwright gerekir): `test/tarayici/`. `g300.py` 300 bölümü yol çizerek oynar, `dok.py` gerçek dokunma olaylarını dener.
 
-Bilinen: kart ele çok yakın yerde çizilen keskin S'yi tam izleyemez, dönebileceği yaya yuvarlar. 134 ve 275 hızlı simülasyonda zayıf (12'de 2-3), oyun motorunda kazanılıyor.
+
+## Çizim denetimi
+
+Bulunan hatalar: çizgi ile önizleme arasında ortalama 45 piksel sapma, elden çıkışta 56 dereceye varan kırılma, sağa kavislerde yaklaşık 1 m derinlik hatası, uzak bölümlerde takip kamerasının kartı geçmesi.
+
+Çözüm: `CIZIM.dunya` derinlik eşleştirmesi (dinamik programlama), `CIZIM.bol` ile çıkış noktası, `elYol` ile elin çizgiyi izlemesi, `YOL.kur` hız planı, bozuk veride null.
+
+Denetimler: `dogru.py` (çizgi, önizleme, uçuş), `olay.py` (dokunma olayları ve bozuk veri), `gec.py` (yavaşlatılmış işlemcide süre), `g300.py` (300 bölüm).
+
+Gerçek iPhone ölçümü yapılmadı. Oyunda Ayarlar > Ölçüm göstergesi kare hızını ve çizim gecikmesini telefonda gösterir.

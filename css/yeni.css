@@ -121,3 +121,5 @@ body::before{content:"";position:fixed;inset:-4vmax;background:radial-gradient(#
 
 .kdk p{display:none}
 @media (max-width:360px){.kms{margin-left:8px}}
+
+.olc{position:absolute;left:50%;top:calc(4px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;white-space:pre;text-align:center;pointer-events:none;font:600 12px/1.35 ui-monospace,Menlo,monospace;color:#d8ffe2;background:#000b;border-radius:8px;padding:4px 9px}
