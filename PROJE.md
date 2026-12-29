@@ -24,6 +24,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | `js/shaders.js`, `render.js`, `scene.js`, `handgeo.js`, `rig.js` | Çizim, sahne, el ve karakter modelleri |
 | `js/kule.js`, `bolumler.js`, `kuleler.js`, `tower.js` | Kule Yıkımı: kurallar, 300 bölüm, 15 dünya, oynanış |
 | `js/zorluk.js`, `engel.js`, `sekiller.js`, `sahneler.js` | Zorluk sınırları, engeller ve kavis, yapı şekilleri, bölüm arka planları |
+| `js/cizim.js`, `yolucus.js` | Parmakla yol çizme ve çizilen yolu izleyen uçuş |
 | `js/anim.js`, `hareket.js`, `elveri.js` | El animasyonları ve hazır el modeli |
 | `js/ekipman.js`, `sandik.js`, `ilerleme.js` | Ekipman, sandıklar, parça ve yükseltme ekonomisi |
 | `js/rehber.js`, `yuz.js` | Oyuncu rehberi, karakter yüzleri |

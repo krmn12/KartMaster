@@ -16,7 +16,7 @@ Temel: `kartmaster-v730` dalı (değiştirilmedi, yedek). Bütün işler `kartma
 ## Sıra
 
 1. [x] Kart fiziği
-2. [ ] Bölümler ve engeller: engeli gerçek uçuş yoluna göre yerleştirmek, açılıp kapanan engel, zorluk basamakları
+2. [x] Bölümler ve engeller, parmakla yol çizerek atış
 3. [ ] El ve parmak animasyonları
 4. [ ] Grafik ve sinematik kalite
 5. [ ] Telefonda performans ölçümü ve son denetim
@@ -32,4 +32,15 @@ Temel: `kartmaster-v730` dalı (değiştirilmedi, yedek). Bütün işler `kartma
 
 Uçuş denetimi: `node test/ucus.js`, `node test/gecme.js`, `node test/oyna.js 1 300 12 1`.
 
-Bilinen: 226 ve 269. bölümü basit tarayıcı botu geçemedi, `oyna.js` botu 12 denemede 12 ve 11 kez geçti.
+## Aşama 2: engeller ve bölümler
+
+- `KADEME`: 30 basamak. Mesafe 5 m'den yaklaşık 19 m'ye, hedef boyu 1'den 0,80'e, engel hızı ve nişan titremesi basamakla birlikte değişir.
+- Engeller kartın gerçek yoluna göre yerleşir. Kavissiz ulaşılabilen hedef oranı %63'ten %21'e indi.
+- Adalet kuralı: her hedefe geniş paylı açık yol, hedeflerin en az yarısına ikinci seçenek. Sağlanmazsa son engel kalkar.
+- Yeni engel: açılıp kapanan kapı (`kepenk`). `HAF` ve `YUM`: otomatik oyuncunun zorlandığı bölümlerde kolaylaştırma.
+- `yolucus.js`: çizilen yolu izleyen kart fiziği. `cizim.js`: ekran çizgisini dünya yoluna çevirir. Dokunma `ui.js` içinde.
+- Kavis kaydırıcısı ve basılı tutarak nişan arayüzden kalktı.
+
+Tarayıcı denetimleri (Playwright gerekir): `test/tarayici/`. `g300.py` 300 bölümü yol çizerek oynar, `dok.py` gerçek dokunma olaylarını dener.
+
+Bilinen: kart ele çok yakın yerde çizilen keskin S'yi tam izleyemez, dönebileceği yaya yuvarlar. 134 ve 275 hızlı simülasyonda zayıf (12'de 2-3), oyun motorunda kazanılıyor.

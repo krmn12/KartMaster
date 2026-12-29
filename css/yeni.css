@@ -73,13 +73,6 @@ body::before{content:"";position:fixed;inset:-4vmax;background:radial-gradient(#
 .seg button{padding:0 6px;font-size:clamp(13px,3.9cqw,16px)}#screen .seg{gap:4px}
 .eksr{position:relative;width:34cqw;height:36cqw;margin:0 auto;display:grid;place-items:center;overflow:hidden}#modal .eksr canvas{height:36cqw;width:auto;max-width:100%;margin:0 auto}.eksr img{width:100%;height:100%;object-fit:contain}#modal .pb{height:22px;min-height:22px}#modal .pb b{line-height:20px!important;font-size:14px!important}
 
-/* kavis çubuğu ve güç halkası */
-.kav{position:absolute;left:3cqw;bottom:calc(30cqw + env(safe-area-inset-bottom,0px));width:47cqw;height:44px;pointer-events:auto!important;touch-action:none;cursor:ew-resize;--k:0}
-.kav i{position:absolute;left:0;right:0;top:19px;height:8px;border-radius:5px;background:linear-gradient(90deg,#6ab4ff,#18213a 46%,#18213a 54%,#ffb52e);border:1px solid #ffe49a88;box-shadow:inset 0 1px 3px #000}
-.kav i::after{content:"";position:absolute;left:50%;top:-5px;width:2px;height:16px;margin-left:-1px;background:#ffe49a}
-.kav u{display:none}.kav b{position:absolute;left:calc(50% + var(--k)*(50% - 18px));top:7px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff6d8,#f3b63c 46%,#9a6416);border:2px solid #2b1500;box-shadow:0 2px 6px #000b,0 0 0 1px #ffe49a}
-.kav span{position:absolute;left:0;right:0;top:-15px;text-align:center;font-weight:700;font-size:14px;text-shadow:0 1px 3px #000}.kav.on span{color:#ffd35c}
-.kdk p{display:none}
 .nsg em{position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(#ffcf3c calc(var(--g,0)*360deg),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px))}
 
 /* ---- ANA EKRAN: çizimin birebir yerleşimi. Bütün ölçüler 852x1846 çizim pikseli, --u = 1 çizim pikseli ---- */
@@ -118,4 +111,13 @@ body::before{content:"";position:fixed;inset:-4vmax;background:radial-gradient(#
 @keyframes ypr{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:.85}85%{opacity:.8}100%{transform:translate(calc(var(--u)*-190),calc(var(--u)*1900)) rotate(620deg) rotateX(500deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ane .ypr{display:none}.ane .prl::after,.ane .isi,.ane .rz{animation:none}}
 
-.yolc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.yolc circle{fill:#eaf6ff;stroke:#0b1730;stroke-width:1.6}.yolc.kv circle{fill:#ffd45a;stroke:#3a1d00}
+/* çizilen atış yolu: ince çizgi, altında yumuşak ışık */
+.yolc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible;--c:#fff3cf;--i:#ffb84a}.yolc path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.yolc .cz path{stroke:var(--c);stroke-width:2.6}.yolc .isi path{stroke:var(--i);stroke-width:9;opacity:.26}.yolc .cz .ark{opacity:.45;stroke-dasharray:3 7}.yolc .isi .ark{opacity:.10}
+.yolc .ham{stroke:#fff;stroke-width:1.4;opacity:.28}.yolc .uc{fill:none;stroke:var(--c);stroke-width:2.2}.yolc .nk{fill:var(--c)}.yolc.kil{--c:#c9ffd6;--i:#3fe07c}.yolc.vur{--c:#ffc2b8;--i:#ff3b2c}.yolc.cam{--c:#cfeeff;--i:#54b8ff}.yolc .carp{stroke:#ff5a48;stroke-width:3.4}
+.yolg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:0;transition:opacity .35s}.yolg.ac{opacity:1}.yolg path{fill:none;stroke:#bff5ce;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 11;animation:yolg .9s linear infinite;filter:drop-shadow(0 0 4px #1b8a4a)}@keyframes yolg{to{stroke-dashoffset:-13}}
+.czy{position:absolute;left:3cqw;bottom:calc(31cqw + env(safe-area-inset-bottom,0px));max-width:46cqw;pointer-events:none!important;transition:opacity .4s;z-index:2}.czy span{display:inline-block;padding:7px 12px;border-radius:12px;background:#0b1226c9;border:1px solid #d9a64f88;color:#fff4d8;font-weight:600;font-size:max(15px,3.9cqw);line-height:1.25;text-wrap:balance}.czy.git,.czy.sus{opacity:0}.czy.ipt{opacity:1}.czy.ipt span{border-color:#ff7a68;color:#ffd9d2}
+@media (prefers-reduced-motion:reduce){.yolg path{animation:none}}
+
+.kdk p{display:none}
+@media (max-width:360px){.kms{margin-left:8px}}

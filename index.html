@@ -25,7 +25,7 @@
 (()=>{const l=document.getElementById('load'),u=l.querySelector('u'),b=l.querySelector('.lyz b'),m=document.getElementById('msg'),p=l.querySelector('.lip'),br=l.querySelector('.lbr');let v=0,n=0;
 window.KMY=(x,t)=>{v=Math.max(v,Math.min(100,x));u.style.transform='scaleX('+v/100+')';b.textContent=Math.round(v)+'%';br.setAttribute('aria-valuenow',Math.round(v));if(t)m.textContent=t};
 document.addEventListener('load',e=>{if(e.target.tagName=='SCRIPT'){n++;KMY(4+n*1.7,n>18?'Bölümler kuruluyor':'Oyun yükleniyor')}},true);
-const T=['Alttaki taşıyıcıyı devirirsen üsttekiler kendiliğinden düşer.','Basılı tut: kamera yaklaşır, nişangâh küçülür.','Bırakırken parmağını yana kaydır, kart falso alır.','Ateş kartı fitili ve buzu, kesici kart zinciri çözer.','Kuleyi yana sürükleyip en zayıf köşesini bul.','Ücretsiz sandığını her gün almayı unutma.'];let i=Math.random()*T.length|0;const d=()=>{if(!l.isConnected)return;p.textContent=T[i++%T.length];setTimeout(d,3200)};d()})();
+const T=['Alttaki taşıyıcıyı devirirsen üsttekiler kendiliğinden düşer.','Parmağını karttan hedefe sürükle, kart çizdiğin yoldan uçar.','Çizgi kırmızıysa kart engele çarpar, yandan dolaştır.','Ateş kartı fitili ve buzu, kesici kart zinciri çözer.','Kuleyi yana sürükleyip en zayıf köşesini bul.','Ücretsiz sandığını her gün almayı unutma.'];let i=Math.random()*T.length|0;const d=()=>{if(!l.isConnected)return;p.textContent=T[i++%T.length];setTimeout(d,3200)};d()})();
 </script>
 <script src="js/math.js"></script>
 <script src="js/physics.js"></script>
@@ -50,6 +50,8 @@ const T=['Alttaki taşıyıcıyı devirirsen üsttekiler kendiliğinden düşer.
 <script src="js/bolumler.js"></script>
 <script src="js/zorluk.js"></script>
 <script src="js/engel.js"></script>
+<script src="js/yolucus.js"></script>
+<script src="js/cizim.js"></script>
 <script src="js/sahneler.js"></script>
 <script src="js/kuleler.js"></script>
 <script src="js/tower.js"></script>

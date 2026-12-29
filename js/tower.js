@@ -39,9 +39,9 @@ function makeTower(E){
   for(const p of G.pads)if(p.fn&&p.fn.orb)X=Math.max(X,.95);const w=E.W(),h=E.H(),t=Math.tan((bak?.62:.98)/2);top=Y;
   if(bak){rad=clamp(Math.max((X+.1)/(t*w/h*(sade?.92:.50)),(Y-PY+(sade?.24:.5))/(t*1.75)),sade?2.2:3.4,7.4);lookY=(PY+Y)/2-.08;return}
   /* üst çubuğun altı ile elin üstü arasında kalsın */
-  rad=Math.max(clamp(Math.max((X+.12)/(t*w/h),(Y-PY+.30)/(t*1.12)),3.0,9),L.mes);/* uzakta hafif tele görüş: mesafe hissi bozulmadan hedef okunur */acik=mix(1.08,.86,sstep(5.5,18,rad));lookY=mix(PY,Y,.5)-rad*Math.tan(acik/2)*.20;yan=G.eng.length?Math.min(.34,1.25/rad):Math.min(.62,1.7/rad)}
+  rad=Math.max(clamp(Math.max((X+.12)/(t*w/h),(Y-PY+.30)/(t*1.12)),3.0,9),L.mes);/* uzakta hafif tele görüş: mesafe hissi bozulmadan hedef okunur */acik=mix(1.08,.68,sstep(5.5,19,rad));lookY=mix(PY,Y,.5)-rad*Math.tan(acik/2)*.20;yan=G.eng.length?Math.min(.34,1.25/rad):Math.min(.62,1.7/rad)}
  /* ---- nişan: basılı tutunca kamera hedefe yakınlaşır, nefesle salınır; bırakınca atar ---- */
- let kav=0,suru=null,onN=0,acik=.98,yan=.62,nis=null,nA=0,nT=0,tk=0,tkP=null,vur=0,vurK=0,prvF=0;
+ let kav=0,ciz=null,onN=0,acik=.98,yan=.62,nis=null,nA=0,nT=0,tk=0,tkP=null,vur=0,vurK=0,prvF=0;
  const yaw=d=>Math.atan2(d[0],-d[2]),pit=d=>Math.asin(clamp(d[1],-1,1)),yonu=(a,b)=>[Math.sin(a)*Math.cos(b),Math.sin(b),-Math.cos(a)*Math.cos(b)];
  const dar=()=>clamp(acik*4.4/rad,.19,acik*.70); /* nişan görüş açısı: hedef 4,6 m'deymiş gibi */
  function nisanBas(sx,sy){if(!on||over||paused||bak||kart<=0)return false;if(st!='ready')return false;const[,d]=isin(sx,sy);nis={a:yaw(d),b:pit(d),t:0};E.anim.nisan(1);E.anBit();return true}
@@ -58,7 +58,7 @@ function makeTower(E){
   if(yk>.001&&ykP){const q=sstep(0,1,yk),g=V.mix(V.add(e,[0,0,0]),ykP,q),z=V.norm(V.sub(ykL,g));for(let i=0;i<3;i++)e[i]=g[i];A=mix(A,yaw(z),q);B=mix(B,pit(z),q);f=mix(f,.92,q)}
   /* kavisli atış: kart ekranın kenarına yaklaşınca bakış onunla birlikte yumuşakça döner, kart gözden kaybolmaz */
   {const c=sonKart,uc=c&&!c.loose&&!c.rest&&!c.sap&&c.t>.05&&S.izle!==false&&!E.calm&&yk<.02;let h=0;if(uc){const a=yaw(V.norm(V.sub(c.p,e))),s=Math.atan(Math.tan(f/2)*E.W()/E.H())*.70,r=a-A;h=clamp(r-clamp(r,-s,s),-.42,.42)}kvA+=(h-kvA)*(uc?.32:.09);if(Math.abs(kvA)<.0004)kvA=0;A+=kvA}
-  if(nA>.001){const n=nis||nis0,s=nis?nisSalla():[0,0],fd=mix(dar(),acik*1.06,sstep(.05,.6,kvG+=((nis&&nis.t!=null?Math.max(Math.abs(kav),suru?1:0):kvG)-kvG)*.12));/* kavisli atışta geniş açı: yolun tamamı ekranda kalır */f=mix(f,fd,nA);A=mix(A,n.a+s[0],nA);B=mix(B,n.b+s[1]-Math.atan(.12*Math.tan(f/2)),nA)}
+  if(nA>.001){const n=nis||nis0,s=nis?nisSalla():[0,0],fd=mix(dar(),acik*1.06,sstep(.05,.6,kvG+=((nis&&nis.t!=null?Math.abs(kav):kvG)-kvG)*.12));/* kavisli atışta geniş açı: yolun tamamı ekranda kalır */f=mix(f,fd,nA);A=mix(A,n.a+s[0],nA);B=mix(B,n.b+s[1]-Math.atan(.12*Math.tan(f/2)),nA)}
   f*=1-.030*vur;S.fov=f;const g=shake*Math.min(1,4/rad)+shake*.35,u=T*63;return M.look(e,V.add(e,yonu(A+Math.sin(u)*g*.55+rnd()*g*.3,B+Math.cos(u*1.27)*g*.55+rnd()*g*.3)))};
  let kvG=0,kvA=0,nis0={a:0,b:0},yk=0,ykP=null,ykL=null,ykT=0,yakS=0;
  function yakinIzle(dt){const c=sonKart,uy=c&&!c.hit&&!c.loose&&!c.rest&&!c.sap,ok=S.izle!==false&&!E.calm&&c&&c.ni&&rad>5.5&&!nis&&!q;let w=0;
@@ -87,24 +87,41 @@ function makeTower(E){
   const hz=b=>b.pad&&b.pad.fn||b.asi,H=G.hedefler.filter(b=>!b.gone&&!G.dustu(b));let zb=null,l0=1.4;for(const b of H){const k=V.dot(V.sub(b.p,o),d),l=V.len(V.sub(V.mad(o,d,k),b.p))*(hz(b)?.6:1);if(l<l0){l0=l;zb=b}}const zz=zb?zb.p[2]:PZ,k=d[2]<-.05?(zz-o[2])/d[2]:0,yer=d[1]<-.02?-o[1]/d[1]:99;if(k>0&&k<yer&&k<30&&(!r||V.dot(V.sub(r.p,o),d)>k))return{p:V.mad(o,d,k),bos:1};
   return r||{p:V.mad(o,d,Math.min(26,yer))}}
  function throwAt(sx,sy){if(!on||over||paused||bak||kart<=0)return false;const[o,d]=isin(sx,sy);/* aceleyle, nişan almadan atış uzakta dağılır */const g=L.dag,e=g?yonu(yaw(d)+rnd()*2*g,pit(d)+rnd()*1.6*g):d;E.anim.guc=0;const n=nisanIsin(o,e);n.fal=kav;return firlat(n,0)}
- /* ---- karttan sürükleyerek atış: yolun yayı kavisi, son andaki hız gücü, bittiği yer hedefi verir ---- */
- function suruBas(){if(!on||over||paused||bak||kart<=0||st!='ready')return false;suru={k:0,h:0};E.anim.nisan(1);E.anBit();return true}
- function suruCoz(Y){const a=Y[0],b=Y[Y.length-1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;let m=0;for(const q of Y){const e=((q.x-a.x)*dy-(q.y-a.y)*dx)/l;if(Math.abs(e)>Math.abs(m))m=e}let i=Y.length-1;while(i>0&&b.t-Y[i-1].t<110)i--;const yol=Y.slice(i),s=yol.reduce((t,q,j)=>j?t+Math.hypot(q.x-yol[j-1].x,q.y-yol[j-1].y):0,0),v=s/Math.max(16,b.t-yol[0].t)*1000/E.H();const k=-m/l/.20;return{k:Math.abs(k)<.14?0:clamp(k,-1,1),r:clamp(.50+v*.42,.50,1.12),b,up:-dy/E.H()}}
- function suruKay(Y){if(!suru)return;const s=suruCoz(Y);suru.k=s.k;suru.r=s.r;suru.x=s.b.x;suru.y=s.b.y;suru.up=s.up;const n=Y.length;if(n>1)pvx=mix(pvx,(Y[n-1].x-Y[n-2].x)/E.W()/Math.max(8,Y[n-1].t-Y[n-2].t)*1000,.4)}
- function suruBirak(Y,at=true){if(!suru)return false;suru=null;E.anim.nisan(0);const s=suruCoz(Y);if(!at||s.up<.12)return false;const n=nisanIsin(...isin(s.b.x,s.b.y));n.fal=s.k||kav;n.hz=s.r>.86?Math.max(1,s.r):s.r;E.anim.guc=sstep(.7,1.1,s.r);sfx('kilic',null,.14,.9);return firlat(n,1)}
- /* yolun başını gösteren noktalar: ilerledikçe kısalır, çözümün tamamını vermez */
- let yolV=0;
+ /* ---- yol çizerek atış: çizgiyi CIZIM dünyaya çevirir, kart YOL ile uçar ---- */
+ function cizBas(dok){if(!on||over||paused||bak||kart<=0||q)return false;ciz={Y:null,dok,W:null};E.anim.nisan(1);E.anBit();return true}
+ function cizKay(Y){if(ciz)ciz.Y=Y;const n=Y.length;if(n>1)pvx=mix(pvx,(Y[n-1].x-Y[n-2].x)/E.W()/Math.max(8,Y[n-1].t-Y[n-2].t)*1000,.4)}
+ function cizBit(){ciz=null;E.anim.nisan(0);ui.yol&&ui.yol(null)}
+ const cizIptal=()=>{if(ciz)cizBit()};
+ function cizBirak(){if(!ciz)return false;cizCoz();const c=ciz;cizBit();if(!c.W)return false;E.anim.guc=.6;sfx('kilic',null,.14,.95);return firlat({...c.t,l:null,W:c.W,p0:c.p,hz:1},1)}
+ /* hareketli hedefin varış anındaki yeri */
+ function ileri(b,P,s){const f=b.pad&&b.pad.fn;if(f&&!G.dustu(b)&&b.im){if(f.w){const c=b.pad.p,a=f.w*s,r=V.sub(P,c);return V.add(c,[r[0]*Math.cos(a)+r[2]*Math.sin(a),r[1],-r[0]*Math.sin(a)+r[2]*Math.cos(a)])}if(!f.orb&&!f.az){const A=ENGEL.konum({p0:b.pad.p0,fn:f},G.pt||0).p,B=ENGEL.konum({p0:b.pad.p0,fn:f},(G.pt||0)+s).p;return V.add(P,V.sub(B,A))}}return V.mad(P,b.v,b.im&&!G.dustu(b)?s:0)}
+ const BIRAK=REL/1.25;/* parmak kalkınca kartın elden çıkmasına kadar geçen süre */
+ /* çizgiyi atışa çevirir: varış noktası, yakındaki hedefe tutunma, rüzgâr ve dünya yolu */
+ let PR=null;/* bu karenin izdüşümü */
+ function cizCoz(){const c=ciz,H=E.H(),Y0=c.Y;c.W=null;c.kisa=1;if(!Y0||Y0.length<2)return;PR=E.izd();const h=S.hand.cardM,s0=PR([h[12],h[13],h[14]]);let Y=CIZIM.uc(Y0,H,c.dok);
+  /* çizgi her zaman karttan başlar; parmak karta uzak başladıysa aradaki boşluk doldurulur */
+  const a=Y[0],dx=s0[0]-a[0],dy=s0[1]-a[1];if(Math.hypot(dx,dy)<H*.17){const n=Math.min(Y.length-1,14);Y=Y.map((q,i)=>{const k=Math.max(0,1-i/n);return[q[0]+dx*k*k,q[1]+dy*k*k]})}else Y=[s0,...Y];
+  Y=CIZIM.sade(Y,Math.max(5,H*.008));c.ham=Y;const u=Y[Y.length-1];/* parmak karta geri döndüyse ya da çizgi çok kısaysa atış yok: bırakınca iptal */if(s0[1]-u[1]<H*.085||Y.length<4)return;
+  const hiz=(tur.includes('hiz')?24:17)*(S.hizE||1),rz=L.ruz?L.kay:0,ray=(x,y)=>nisanIsin(...isin(x,y));let t=ray(u[0],u[1]);
+  if(rz){/* rüzgâr çizginin sonunu iter: önizleme de böyle bükülür */const A=PR(t.p),B=PR(V.add(t.p,[rz,0,0]));u.ek=[B[0]-A[0],B[1]-A[1]];t=ray(u[0]+u.ek[0],u[1]+u.ek[1])}const x=u[0]+(u.ek?u.ek[0]:0),y=u[1]+(u.ek?u.ek[1]:0);
+  /* tutunma: uç bir hedefin çok yakınındaysa ona oturur. İlerledikçe daralır */
+  const hed=b=>b&&(b.k=='mik'||G.hedefler.includes(b));c.kilit=hed(t.b)?t.b:null;if(!c.kilit&&!(t.j)){let m=H*mix(.034,.017,L.kad/29),z=null;for(const b of [...G.hedefler,...G.mag.filter(m=>m.acik)]){if(b.gone||b.k!='mik'&&G.dustu(b))continue;const w=PR(b.p),r=b.sh.R*.55*H/(2*Math.tan(S.fov/2)*Math.max(1,V.len(V.sub(b.p,[cam[12],cam[13],cam[14]])))),d=Math.hypot(w[0]-x,w[1]-y)-r;if(d<m){m=d;z=b}}if(z){/* üst yarısına oturur: alttan iten değil deviren vuruş */t={b:z,p:V.add(z.p,[0,z.k=='mik'?0:(z.hi[1]-z.lo[1])*.16,0])};c.kilit=z}}
+  const p=cikis();let g=t.p,D=V.len(V.sub(g,p));/* menzil sınırı: düzeneğin biraz ötesi */const enU=L.mes+3;if(D>enU){g=V.mad(p,V.sub(g,p),enU/D);D=enU;t={p:g,bos:1}}
+  if(t.b&&!t.b.gone)g=ileri(t.b,g,ucusSn(D,hiz)*1.04+BIRAK);c.p=p;c.t=t;c.q=g;c.W=CIZIM.dunya({Y,p,q:g,cam,fov:S.fov,H,pr:PR});
+  /* yan yardımı: oyuncu bir yandan geçmek istemiş ama engele az farkla değiyorsa yol o yana biraz daha açılır. Düz çizgiye yardım yok, ileride azalır */
+  const yn=CIZIM.yan(Y);if(G.eng.length&&Math.abs(yn)>H*.018){const X=V.norm([cam[0],0,cam[2]]),n=c.W.length-1,L0=[0];for(let i=1;i<=n;i++)L0.push(L0[i-1]+V.len(V.sub(c.W[i],c.W[i-1])));const ts=(G.pt||0)+BIRAK,vur=W=>{for(let i=1;i<=n;i++)for(let j=0;j<3;j++){const b=ENGEL.deger(G.eng,V.mix(W[i-1],W[i],j/3),ts+(L0[i-1]+(L0[i]-L0[i-1])*j/3)/15.5,.07);if(b&&b.mat!='c')return true}return false},enY=mix(1.0,.45,L.kad/29);
+   for(let d=0;d<=enY;d+=.12){const W=d?c.W.map((w,i)=>{const f=L0[i]/L0[n];return V.mad(w,X,Math.sign(yn)*d*Math.sqrt(4*f*(1-f)))}):c.W;if(!vur(W)){c.W=W;break}}}
+  c.kisa=0;c.hiz=hiz}
  /* kartın elden çıkacağı yer: bırakma anındaki el duruşu ve o ana kadar gevşeyecek kamera ile */
  function cikis(){const q=[nA,shake,vur,kvG,S.fov,kvA];nA*=.12;shake=vur=0;const c=view(),p=M.pt(c,E.cikis(S.fov));[nA,shake,vur,kvG,S.fov,kvA]=q;return p}
- function onizle(){const a=nis||suru&&suru.up>.05;if(!a){if(yolV){yolV=0;ui.yol&&ui.yol(null)}return}yolV=1;let t,k;if(nis){const[x,y]=nisSalla();t=nisanIsin([cam[12],cam[13],cam[14]],yonu(nis.a+x,nis.b+y));k=kav;t.hz=mix(.60,1,sstep(0,.50,nis.t))}else{t=nisanIsin(...isin(suru.x,suru.y));k=suru.k||kav;t.hz=suru.r||1}t.fal=k;
-  if(t.b)t.l=qrot([-t.b.q[0],-t.b.q[1],-t.b.q[2],t.b.q[3]],V.sub(t.p,t.b.p));
-  /* gerçek uçuşun aynısı: aynı çözücü, aynı adım, rüzgâr dahil */
-  const p=cikis(),A=atisKur(t,p,nis?sstep(.25,.7,nis.t):0),c=[cam[12],cam[13],cam[14]],Y=[p],R=[],s={p,v:A.v,n0:A.n0,spin:A.spin,fal:A.fal,fy:A.fy},d0=V.norm(V.sub(A.g,p)),D=V.len(V.sub(A.g,p));let i=0;
-  for(;i<900;i++){const o=s.p;flightStep(s,1/480);if(i%4==3){const v=V.sub(s.p,Y[Y.length-1]),l=V.len(v);if(G.eng.length&&G.W.ray(Y[Y.length-1],V.mul(v,1/l),l,b=>b.eng))break;Y.push(s.p)}if(s.p[1]<.02||V.dot(V.sub(s.p,p),d0)>=D)break}
-  G.onY=Y;const pay=[.80,.62,.50,.42,.36,.32][L.bant],N=14,son=(i>=900?900:D/(17*.94)*120)*pay;for(let i=1;i<=N;i++){const u=(i-1+(E.calm?.5:S.time*1.6%1))/N*son,j=u|0;if(u<son*.05||j+1>=Y.length)continue;const w=V.mix(Y[j],Y[j+1],u-j),d=V.sub(w,c),g=V.len(d);
-   /* engelin arkasında kalan nokta çizilmez: yol gerçekten nereden geçiyorsa öyle görünür */
-   if(G.eng.length&&G.W.ray(c,V.mul(d,1/g),g-.05,b=>b.eng&&b.mat!='c'))continue;const s=E.project(w);R.push([s[0],s[1],clamp(7.5/Math.sqrt(g),1.8,5.5),1-i/N*.4])}
-  ui.yol&&ui.yol(R,!!k)}
+ /* canlı önizleme: kart bırakılsa tam olarak nereden uçacaksa o çizgi. Engele değiyorsa orada biter */
+ function onizle(){if(!ciz)return;cizCoz();const c=ciz;if(!c.W){ui.yol&&ui.yol({iptal:!!(c.Y&&c.Y.length>6)});return}
+  const y=YOL.kur(c.W),s={p:c.p,v:V.mul(y.T[0],c.hiz),rota:y,ys:0,spin:46},o=[cam[12],cam[13],cam[14]],A=[],t0=(G.pt||0)+BIRAK;let vur=null,i=0;const Z=[s.p];
+  for(;i<960&&s.rota;i++){YOL.adim(s,1/480);if(G.eng.length){const b=ENGEL.deger(G.eng,s.p,t0+i/480);if(b){vur=b;break}}if(i%8==7)Z.push(s.p);if(s.ys>=y.L||s.p[1]<.02)break}Z.push(s.p);G.onY=Z;
+  for(const w of Z){const d=V.sub(w,o),g=V.len(d);if(g<.5)continue;const e=PR(w);A.push([e[0],e[1],G.eng.length&&G.W.ray(o,V.mul(d,1/g),g-.05,b=>b.eng&&b.mat!='c')?1:0])}
+  const h=S.hand.cardM,k0=PR([h[12],h[13],h[14]]);if(A.length&&Math.hypot(A[0][0]-k0[0],A[0][1]-k0[1])>4)A.unshift([k0[0],k0[1],0]);/* çizgi görünen karttan başlar */c.vur=vur;ui.yol&&ui.yol({A,ham:c.ham,vur:vur&&vur.mat!='c',cam:vur&&vur.mat=='c',kilit:!!c.kilit&&!vur})}
+ /* yol önerisi: kalan hedeflerden birine açık bir yolun ekrandaki izi. or: gösterilecek kısım (0-1) */
+ function oneriYol(or){PR=E.izd();const p=cikis(),en=q=>KAVIS.en(V.len(V.sub(q,p)));for(const b of G.hedefler){if(b.gone||G.dustu(b)||b.asi)continue;const y=ENGEL.yol(G.eng,p,b.p,(G.pt||0)+.4,G.eng.some(e=>e.fn)?1.2:0,.12);if(!y)continue;const D=V.len(V.sub(b.p,p)),A=[];for(let i=0;i<=26*or;i++)A.push(PR(KAVIS.yer(p,b.p,y[0]*en(b.p),D/15.5,i/26)));return{A,k:y[0]}}return null}
  function firlat(n,nisanli){if(!on||over||paused||kart<=0)return false;if(n.b&&!n.l){const b=n.b;n.l=qrot([-b.q[0],-b.q[1],-b.q[2],b.q[3]],V.sub(n.p,b.p))}n.ni=nisanli;if(st!='ready'||tk>.10||yk>.06){q={n,t:1.1};return true}
   tgt=n;st='windup';tm=0;kart--;basla=true;atB=G.isabet||0;atK=G.say();sfx('throw',null,nisanli?.75:.6,nisanli?.92:1);ui.stat&&ui.stat('throw');return true}
  let atB=0,atK=0,sonKart=null;
@@ -114,15 +131,17 @@ function makeTower(E){
   const n0=M.dir(M.axis([0,1,0],oa),V.norm([-.20,.95,.24])),fy=[Math.cos(oa),0,-Math.sin(oa)],fal=-KAVIS.fal(V.len(V.sub(g,p)),hiz,t.fal||0),spin=mix(38,52,clamp((oran-.6)/.4*.7+g0*.3,0,1));
   /* zayıf atışta yavaşlayan kart aynı yayı çizsin diye ivme hızın karesiyle ölçeklenir */
   return{g,n0,fy,spin,v:V.mul(solveThrow(p,g,n0,spin,hiz,fal,fy),oran),fal:fal*oran*oran,guc:clamp((oran-.6)/.4,0,1)}}
- function release(){const m=S.hand.cardM,p=[m[12],m[13],m[14]],a=atisKur(tgt,p,E.anim.guc),g=a.g;
-  const c=G.at(p,a.v,a.n0,tur,pow,{fal:a.fal,fy:a.fy,spin:a.spin,guc:a.guc,ni:tgt.ni,hd:tgt.b||null,from:m,fx:E.card().fx,kc:KC});c.age0=T;sonKart=c;if(rad>6&&!E.calm)sfx('gecis',null,.30,rad>11?.8:1);tkP=g.slice();if(KC&&KC.r>1&&!E.calm){/* özel kart: bırakış patlaması */E.burst(KC.fx||'altin',p,.45+KC.r*.14);shake=Math.max(shake,.004*KC.r)}if(E.anim.guc>.5)shake=Math.max(shake,.008);if(KC&&KC.ses)sfx(KC.ses[0],null,.55,KC.ses[1])}
+ /* çizilmiş yol: elin gerçek bırakma yeriyle önizlemedeki yer arasındaki küçük fark yolun başında erir */
+ function yolKur(t,p){const N=t.W.length-1,d=V.sub(p,t.p0),y=YOL.kur(t.W.map((w,i)=>V.mad(w,d,(1-i/N)*(1-i/N)))),hiz=(tur.includes('hiz')?24:17)*(S.hizE||1);return{g:t.W[N],v:V.mul(y.T[0],hiz),n0:M.dir(M.axis([0,1,0],oa),V.norm([-.08,.97,.20])),spin:48,guc:1,rota:y,ys:0}}
+ function release(){const m=S.hand.cardM,p=[m[12],m[13],m[14]],a=tgt.W?yolKur(tgt,p):atisKur(tgt,p,E.anim.guc),g=a.g;
+  const c=G.at(p,a.v,a.n0,tur,pow,{fal:a.fal,fy:a.fy,spin:a.spin,guc:a.guc,rota:a.rota,ys:0,ni:tgt.ni,hd:tgt.b||null,from:m,fx:E.card().fx,kc:KC});c.age0=T;sonKart=c;if(rad>6&&!E.calm)sfx('gecis',null,.30,rad>11?.8:1);tkP=g.slice();if(KC&&KC.r>1&&!E.calm){/* özel kart: bırakış patlaması */E.burst(KC.fx||'altin',p,.45+KC.r*.14);shake=Math.max(shake,.004*KC.r)}if(E.anim.guc>.5)shake=Math.max(shake,.008);if(KC&&KC.ses)sfx(KC.ses[0],null,.55,KC.ses[1])}
  function hand(dt){tm+=dt*(st=='draw'?ilkC?.70:1.22:1.25);if(st=='windup'&&tm>=REL){E.hand('windup',REL,true);E.pose();release();st='fly'}else if(st=='fly'&&tm>.52&&yk<.10&&!(ykT>.12)){st=kart>0?'draw':'bos';tm=0;if(kart>0)cekS=0}else if(st=='draw'){if(!cekS&&tm>.27){cekS=1;sfx('slide',null,.2)}if(tm>.88){st='ready';tm=0;ilkC=false}}
   if(q&&(q.t-=dt)<=0)q=null;if(q&&st=='ready'&&tk<=.10&&yk<=.06){const a=q;q=null;firlat(a.n,a.n.ni)}
-  if(st!='ready'&&nis){nis=null;E.anim.nisan(0)}if(st!='ready'&&suru){suru=null;E.anim.nisan(0)}if(nis){nis.t+=dt;nis0={a:nis.a,b:nis.b}}pvx*=Math.exp(-dt*7);elX+=((nis||suru?clamp(pvx*.9+(suru?suru.k:kav)*.35,-1,1):kav*.18)-elX)*(1-Math.exp(-dt*14));E.anim.yan=elX;nA+=((nis?1:0)-nA)*(1-Math.exp(-dt*(nis?8.5:11)));if(!nis&&nA<.004)nA=0;
+  if(st!='ready'&&nis){nis=null;E.anim.nisan(0)}if(ciz&&(over||kart<=0))cizBit();if(nis){nis.t+=dt;nis0={a:nis.a,b:nis.b}}pvx*=Math.exp(-dt*7);elX+=((nis||ciz?clamp(pvx*.9,-1,1):0)-elX)*(1-Math.exp(-dt*14));E.anim.yan=elX;nA+=((nis?1:0)-nA)*(1-Math.exp(-dt*(nis?8.5:11)));if(!nis&&nA<.004)nA=0;
   /* sonuç klipleri: kart hedefe ulaşınca isabet ya da ıska */
   const c=sonKart;if(c&&(c.hit||c.rest||c.loose)){if(!c.sn)c.sn=T;if(T-c.sn>.42&&(st=='ready'||T-c.sn>1.5)){sonKart=null;const k=G.say()-atK,is=(G.isabet||0)>atB;seri=is?seri+1:0;if(st=='ready'&&!nis&&!q&&!over)E.anim.iste(k>2||seri>2&&is?'yakala':is?'iyi':'kotu')}}
   /* izleme kamerası */
-  const uc=yk<.02&&S.izle!==false&&!E.calm&&!nis&&!q&&rad>4&&sonKart&&!over;tk+=((uc&&(st=='fly'||st=='draw'||T-(c&&c.age0||0)<.95)?1:0)-tk)*(1-Math.exp(-dt*(uc?5.5:q||nis?20:6)));if(tk<.004)tk=0;
+  const uc=yk<.02&&S.izle!==false&&!E.calm&&!nis&&!ciz&&!q&&rad>4&&sonKart&&!over;tk+=((uc&&(st=='fly'||st=='draw'||T-(c&&c.age0||0)<.95)?1:0)-tk)*(1-Math.exp(-dt*(uc?5.5:q||nis||ciz?20:6)));if(tk<.004)tk=0;
   E.hand(st=='bos'?'fly':st,st=='bos'?.9:tm,st!='fly'&&st!='bos')}
  let dur=0,ilkC=false,cekS=1,seri=0;
  /* ---- çizim ---- */
@@ -168,7 +187,7 @@ function makeTower(E){
  function start(n,u,o={}){
   const L0=L;ui=u||{};L=BOLUM[n-1];bak=!!o.bak;sade=!!o.sade;for(const[b,md]of gms)R3D.free(md.mesh);gms.clear();O=ORTAM.get(n);COL.length=0;Object.assign(ROOM,{x:70,h:60,back:-90,wet:null});WIND=bak?0:L.ruz||0;S.pvp=null;S.dof=0;
   S.menu=null;S.env=O.env;S.static={...S.static0,m:O.mesh.m,shadowN:O.mesh.n};S.sky=WORLDS.props().gok;S.kc=O.env.kc;S.amb=O.env.hand;S.grade=[1,1,1];S.hand.mirror=bak;S.hand.key=V.norm(bak?[-.30,.62,.66]:[-.55,.62,.35]);S.bottles=[];S.shards=[];S.light.i=0;
-  E.clear();kur();hal.length=0;dyn=[];oa=ob=0;tk=nA=yk=0;ykP=null;ykT=0;nis=null;suru=null;kav=0;sonKart=null;seri=0;vur=0;E.anim.sifir();st=bak?'ready':'draw';ilkC=!bak;cekS=0;tm=0;q=null;kart=L.kart;over=null;paused=false;shake=0;basla=false;sonra=0;on=true;S.saga=true;sinir();cam=view();S.cam=cam;if(!bak)SFX.music(['koy','duello','kale','tapinak','duello','kale','tapinak','duello','boss','kale','tapinak','duello','tapinak','boss','boss'][L.d]);hud(true)}
+  E.clear();kur();hal.length=0;dyn=[];oa=ob=0;tk=nA=yk=0;ykP=null;ykT=0;nis=null;ciz=null;kav=0;sonKart=null;seri=0;vur=0;E.anim.sifir();st=bak?'ready':'draw';ilkC=!bak;cekS=0;tm=0;q=null;kart=L.kart;over=null;paused=false;shake=0;basla=false;sonra=0;on=true;S.saga=true;sinir();cam=view();S.cam=cam;if(!bak)SFX.music(['koy','duello','kale','tapinak','duello','kale','tapinak','duello','boss','kale','tapinak','duello','tapinak','boss','boss'][L.d]);hud(true)}
  function stop(){on=false;S.sim=0;WIND=0;S.dof=0;S.crom=0;E.anim.sifir();S.saga=false;S.sky=null;S.sunC=null;S.flats=[];S.props=[];S.camlar=null;for(const[b,md]of gms)R3D.free(md.mesh);gms.clear();G=null}
  function hud(z){if(!ui.hud||bak)return;ui.hud({k:G.say(),ger:G.ger,kart,t:G.t,sure:L.sure,yavas:G.yavas,az:L.sure&&L.sure-G.t<8})}
  function bitir(win,neden){if(over)return;if(win){sfx('derin',null,.6,.8);if(st=='ready')E.anim.iste('zafer')}over={win,neden};overT=win?1.5:.9}
@@ -179,5 +198,5 @@ function makeTower(E){
   if(!over&&!bak){if(G.bitti=='kazan')bitir(true);else if(G.bitti=='kayip')bitir(false,'koru');else if(L.sure&&G.t>L.sure)bitir(false,'sure');else if(kart<=0&&st=='bos'){const mv=G.pads.some(p=>p.mv)||G.W.bodies.some(b=>b.k=='kanat'||b.k=='kalkan'&&b.mv);sonra+=dt;if(sonra>.8&&G.durgun()||mv&&sonra>4.5||sonra>9)bitir(false,'kart')}}
   cam=view();S.cam=cam;S.sunC=[0,0,PZ-1];S.hand.show=!(st=='bos'&&!bak)&&!sade&&yk<.10;hand(dt);if(E.gest)E.gest(dt);E.pose();if(S.hand.show)E.aura(dt,bak?60:16,.8);S.rim=S.suit.a.map(x=>x*(bak?.3:.10));simG*=Math.exp(-dt*(simG>.5?14:5));S.sim=simG>.02?simG*(.6+.4*Math.sin(T*90)):0;S.odak=Math.max(2,rad-(tk*rad*.3));if(yk>.3&&ykL)S.odak=Math.max(.7,V.len(V.sub(ykL,ykP))-.2);S.yakin2=yk>.1;S.dof=(bak?0:G.eng.length?.4:1)*Math.max(nA*.9,tk*.35,yk*.55,over&&over.win?.5:0);S.crom=vur*.11;S.grade=G.yavas>0?[.80,1.0,1.18]:G.isikT>0?[1.28,1.24,1.12]:[1,1,1];
   draw();onizle();ortam(dt);if(L.ruz&&!bak&&Math.random()<.5){/* rüzgârı gösteren uçuşan toz ve yaprak */const y=Math.sign(L.ruz),f=M.dir(cam,[0,0,-1]);E.add({k:Math.random()<.35?6:2,p:[cam[12]-y*(1+Math.random()*2)+f[0]*3,.4+Math.random()*2.2,cam[14]-2-Math.random()*(rad-1)],v:[y*(1.6+Math.random()*1.6),rnd()*.2,0],c:[.9,.85,.7],s:.012+Math.random()*.01,L:1.6,a:.55,g:.05,d:.05,w:rnd()*8,r:0,sw:2})}guc(dt);E.parts(dt*yv);SFX.frame(1,G.cards.some(c=>!c.loose&&!c.rest&&!c.sap)?46:0,.5,0);if((hT+=dt)>.08){hT=0;hud()}}
- return{start,stop,update,throwAt,nisan,view:()=>cam,nisanBas,nisanKay,nisanBirak,suruBas,suruKay,suruBirak,get kavis(){return kav},set kavis(v){kav=clamp(v,-1,1)},get kartYer(){const m=S.hand.cardM;return E.project([m[12],m[13],m[14]])},get nisanda(){return nis?{a:nA,t:nis.t,g:sstep(0,.50,nis.t)}:null},get rad(){return rad},bak(dx,dy){if(nis)return;const y=bak?.62:yan;oa=clamp(oa-dx*(bak?1:yan/.5),-y,y);ob=clamp(ob+dy,-.35,.75)},pause(v){paused=v},setKart(c,lv){KC=c;tur=yetenekler(c);pow=(1+(c.r||0)*.03+((lv||1)-1)*.04)*(S.guc||1)},ekKart(n){kart+=n;if(st=='bos'&&kart>0){st='draw';tm=.1}},sinir,kalan:()=>G?G.hedefler.filter(b=>!b.gone&&!G.dustu(b)).sort((a,b)=>a.p[1]-b.p[1]).map(b=>b.p):[],
+ return{start,stop,update,throwAt,nisan,view:()=>cam,nisanBas,nisanKay,nisanBirak,cizBas,cizKay,cizBirak,cizIptal,oneriYol,get cizimde(){return ciz},get engelVur(){return G?G.cards.filter(c=>c.engel).length:0},get kavis(){return kav},set kavis(v){kav=clamp(v,-1,1)},get kartYer(){const m=S.hand.cardM;return E.project([m[12],m[13],m[14]])},get nisanda(){return nis?{a:nA,t:nis.t,g:sstep(0,.50,nis.t)}:null},get rad(){return rad},bak(dx,dy){if(nis)return;const y=bak?.62:yan;oa=clamp(oa-dx*(bak?1:yan/.5),-y,y);ob=clamp(ob+dy,-.35,.75)},pause(v){paused=v},setKart(c,lv){KC=c;tur=yetenekler(c);pow=(1+(c.r||0)*.03+((lv||1)-1)*.04)*(S.guc||1)},ekKart(n){kart+=n;if(st=='bos'&&kart>0){st='draw';tm=.1}},sinir,kalan:()=>G?G.hedefler.filter(b=>!b.gone&&!G.dustu(b)).sort((a,b)=>a.p[1]-b.p[1]).map(b=>b.p):[],
   get on(){return on},get G(){return G},get L(){return L},get kart(){return kart},get st(){return st},get over(){return over},get paused(){return paused},get oa(){return oa},set oa(v){oa=v}}}

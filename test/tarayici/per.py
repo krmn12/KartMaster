@@ -1,0 +1,5 @@
+from ort import Oyun
+o=Oyun(8420);o.ac();o.J("SAVE.d.kule.s=Object.fromEntries(Array.from({length:299},(_,i)=>[i+1,7]))")
+print(o.J("""(()=>{const R=[];for(const n of [2,60,150,240,300]){DO('kOyna:'+n);for(let i=0;i<200;i++)CM.update(1/60);const W=CM.TOWER;let t=performance.now();for(let i=0;i<120;i++)CM.update(1/60);const a=(performance.now()-t)/120,k=W.kartYer,q=CM.project(W.G.hedefler[0].p),P=[];W.cizBas(0);for(let i=0;i<=60;i++)P.push({x:k[0]+(q[0]-k[0])*i/60+50*Math.sin(i/19),y:k[1]+(q[1]-k[1])*i/60,t:i*16});W.cizKay(P);let mx=0;t=performance.now();for(let i=0;i<120;i++){const z=performance.now();CM.update(1/60);mx=Math.max(mx,performance.now()-z)}R.push([n,'bos',+a.toFixed(2),'cizerken',+((performance.now()-t)/120).toFixed(2),'en',+mx.toFixed(1)]);W.cizIptal()}return JSON.stringify(R)+' MB '+(performance.memory.usedJSHeapSize/1e6|0)})()"""),o.hata[:2])
+# kayit: yenileyince ilerleme duruyor mu
+o.J("SAVE.d.coin=4321;SAVE.put()");o.pg.reload();o.pg.wait_for_function('document.body.dataset.ok==1');print('kayit',o.J("[SAVE.d.coin,Object.keys(SAVE.d.kule.s).length]"));o.kapat()
