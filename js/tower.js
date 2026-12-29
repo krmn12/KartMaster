@@ -112,7 +112,7 @@ function makeTower(E){
   /* hareketli hedef: varış anı, yolun gerçek süresiyle yeniden hesaplanır */if(t.b&&(t.b.pad&&t.b.pad.fn||V.len(t.b.v)>.05)){const k=YOL.kur(c.W,hiz);if(k)c.W=yolla(k.sure)||c.W}c.p=p;c.t=t;c.q=g;
   /* yan yardımı: oyuncu bir yandan geçmek istemiş ama engele az farkla değiyorsa yol o yana biraz daha açılır. Düz çizgiye yardım yok, ileride azalır */
   const yn=CIZIM.yan(Y);if(G.eng.length&&Math.abs(yn)>H*.018){const X=V.norm([cam[0],0,cam[2]]),n=c.W.length-1,L0=[0];for(let i=1;i<=n;i++)L0.push(L0[i-1]+V.len(V.sub(c.W[i],c.W[i-1])));const ts=(G.pt||0)+BIRAK,vur=W=>{for(let i=1;i<=n;i++)for(let j=0;j<3;j++){const b=ENGEL.deger(G.eng,V.mix(W[i-1],W[i],j/3),ts+(L0[i-1]+(L0[i]-L0[i-1])*j/3)/15.5,.07);if(b&&b.mat!='c')return true}return false},enY=mix(1.0,.45,L.kad/29);
-   for(let d=0;d<=enY;d+=.12){const W=d?c.W.map((w,i)=>{const f=L0[i]/L0[n];return V.mad(w,X,Math.sign(yn)*d*sstep(.02,.34,f)*(1-sstep(.64,.99,f)))}):c.W;if(!vur(W)){c.W=W;break}}}
+   for(let d=0;d<=enY;d+=.12){const W=d?c.W.map((w,i)=>{const f=L0[i]/L0[n];return V.mad(w,X,Math.sign(yn)*d*sstep(0,.22,f)*(1-sstep(.45,.99,f)))}):c.W;if(!vur(W)){let Q=W;if(d)for(let it=0;it<10;it++)Q=Q.map((p,i)=>i&&i<n?V.add(V.mul(p,.5),V.mul(V.add(Q[i-1],Q[i+1]),.25)):p);c.W=vur(Q)?W:Q;break}}}
   c.yol=YOL.kur(c.W,hiz);if(!c.yol){c.W=null;return}c.kisa=0;c.hiz=hiz}
  /* kartın elden çıkacağı yer: bırakma anındaki el duruşu ve o ana kadar gevşeyecek kamera ile */
  function cikis(){const q=[nA,shake,vur,kvG,S.fov,kvA];nA*=.12;shake=vur=0;const c=view(),p=M.pt(c,E.cikis(S.fov));[nA,shake,vur,kvG,S.fov,kvA]=q;return p}
