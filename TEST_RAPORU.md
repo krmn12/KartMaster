@@ -216,3 +216,22 @@ Bütün testler otomatiktir. Gerçek oyuncu testi ve gerçek iPhone/Safari testi
 | Hikâye karesi, yazılım çizici (önceki > yeni) | Düşük 292-379 > 229-312 ms; yüksek 341-450 > 331-444 ms |
 | Kare başına üçgen, yüksek (önceki > yeni) | 215-393 bin > 165-321 bin |
 | Bellek | JS dört turda 24,8 > 25,2 MB; ağ belleği 31 MB, artmıyor |
+
+## Oyun denetimi ve düello (30 Aralık 2026)
+
+Bütün testler otomatiktir. Gerçek iPhone/Safari, gerçek oyuncu ve internete açık sunucu testi yapılmadı.
+
+| Denetim | Sonuç |
+| --- | --- |
+| `denetim.py` | 38/38 |
+| `tur.py`, on beş düzeltmenin her birinden sonra | 31/31 |
+| `g300.py` | 300/300 kazanıldı |
+| `hikaye.py` | 5/5, hata 0 |
+| `magaza` / `ekonomi` / `olay` / `hikaye_dokunma` | 21/21 / 19/19 / 14/14 / 10/10 |
+| `duello_sunucu.js`: kurallar, hile, kopma, 9 eş zamanlı maç, yeniden başlatma | 29/29 |
+| `duello.py`: iki tarayıcı, gerçek dokunuş, kopma, sayfa yenileme | 16/16 |
+| Düello karesi, yazılım çizici (bölümler 373-441 ms) | 411-430 ms |
+| Düello kare güncellemesi, 6 kat yavaşlatılmış işlemci | ortalama 0,7 ms, en çok 12,3 ms |
+| Arenaya altı giriş çıkış | model sayısı artmıyor |
+
+`g300.py` ve `hikaye.py` denetim düzeltmelerinden sonra, düello modülünden önce koştu.

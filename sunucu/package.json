@@ -1,0 +1,1 @@
+{"name":"kartmaster-duello-sunucusu","version":"1.0.0","private":true,"description":"KartMaster düello sunucusu ve oyun dosyaları","scripts":{"start":"node sunucu.js"},"engines":{"node":">=18"}}

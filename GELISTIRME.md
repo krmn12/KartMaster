@@ -120,3 +120,24 @@ Sıradaki adım: malzemeler.
 - **Ekonomi:** kart ve parça yalnız sandıktan. Sandık, sıradaki bölümün istediği kartın parçasını garantiler (`HEDEFP`). Mağazada yalnız görünüm ürünleri; sandık ayrı ekranda; para bilgisi Cüzdan'da. Kayıt sürümü 4: kart tarzı ve iz parçaları altına döner.
 
 Denetimler: `duvar.py`, `duvar_bolum.py`, `boss.py`, `ekonomi.py`, `gorunum.py`.
+
+## Oyun denetimi (30 Aralık 2026)
+
+On beş bulgu düzeltildi: kayıt onarımı (`ilerleme.js`), iki sekme kilidi ve yazılamayan kayıt bildirimi (`save.js` olayları), geri gitmeyen oyun günü (`SAVE.day`, `SAVE.dun`), sınırlı model önbelleği (`kuleler.js` `ayikla`), oyun gizlenince sonucun hemen işlenmesi (`sonuc`), kart kapısında çıkış yolu, yükleme sırasında ilk sahnenin hazırlanması, düello puan çiftçiliği, etkinliklerin ana modda işlemesi, menü arkasında seyrek çizim, elmas harcamasında onay (`sor`), sandıkta geri tuşu, kilit açıklamaları, gece yarısı.
+Denetim: `denetim.py` (madde numarasıyla tek tek de çalışır), `tur.py` (her değişiklikten sonra kısa tur).
+
+## Düello
+
+| Dosya | İş |
+| --- | --- |
+| `js/duello-hakem.js` | Turlar, atış hesabı, puan, maç akışı. Sunucu ve oyun aynı dosyayı çalıştırır |
+| `sunucu/` | Bağlantı, kimlik, eşleştirme, derece, dosyalar. Kurulum: `sunucu/OKU.md` |
+| `js/duello.js` | Arena, el, uçuş ve çarpma görüntüsü (`CM.DUELLO`) |
+| `js/duello-ag.js` | Sunucu bağlantısı ve antrenman (aynı hakem, bot rakip) |
+| `js/duello-ui.js` | Giriş, arama, maç göstergeleri, sonuç |
+
+- Oyuncu puan göndermez: parmağın yolunu, ekran oranını ve bırakma anını gönderir. Hakem uçuşu `physics.js` ile kendisi hesaplar.
+- Bırakma anı, sunucunun ölçtüğü gecikmeyle sınırlanır. İki oyuncu aynı tohumdan aynı düzeni görür; tur verisi tur başlamadan gönderilmez.
+- Kartların gücü, eldiven ve bileklik düelloyu etkilemez; herkes eşit atar.
+- Kopan oyuncu toplam 20 saniye içinde dönebilir. Sonuç, oyuncu aldığını bildirene kadar sunucuda saklanır.
+- Yapılamayan: çizim verisini taklit eden bir bot tamamen engellenemez; insan elinin yapamayacağı isabet işaretlenip ayrı eşleştirilir. Oyundaki altın telefonda saklandığı için kayıt dosyasını değiştiren biri altınını değiştirebilir; derece sunucudadır.

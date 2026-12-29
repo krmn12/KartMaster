@@ -196,6 +196,7 @@ function draw(){
  if(L.n==1&&!used)text('Parmağını aşağı çek ve bırak',200,610,15);
 }
 let last=0,acc=0;
-function loop(ts){acc+=Math.min(.1,(ts-last)/1000||0);last=ts;while(acc>=DT){tick();acc-=DT}draw();requestAnimationFrame(loop)}
+const kapali=()=>{try{return !!(frameElement&&frameElement.hidden)}catch(e){return false}};
+function loop(ts){if(kapali()){/* pencere kapalıyken çizilmez */setTimeout(()=>{last=performance.now();requestAnimationFrame(loop)},400);return}acc+=Math.min(.1,(ts-last)/1000||0);last=ts;while(acc>=DT){tick();acc-=DT}draw();requestAnimationFrame(loop)}
 start(Math.min(save.open,50));menu();requestAnimationFrame(loop);
 </script></body></html>

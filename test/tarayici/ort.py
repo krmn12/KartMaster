@@ -5,7 +5,7 @@ class Oyun:
         s.sv=subprocess.Popen(['python3','-m','http.server',str(port),'-d',kok],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.7)
         s.p=sync_playwright().start();s.b=s.p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         s.cx=s.b.new_context(viewport={'width':w,'height':h},device_scale_factor=dsf,has_touch=True);s.pg=s.cx.new_page();s.hata=[]
-        s.pg.on('pageerror',lambda e:s.hata.append((getattr(e,'stack','') or str(e))[:600]));s.pg.on('console',lambda m:s.hata.append(m.text[:400]) if m.type=='error' and 'ERR_FAILED' not in m.text else None)
+        s.pg.on('pageerror',lambda e:s.hata.append((getattr(e,'stack','') or str(e))[:600]));s.pg.on('console',lambda m:s.hata.append(m.text[:400]) if m.type=='error' and 'ERR_FAILED' not in m.text and 'duello/durum' not in str(m.location) else None)
         s.pg.route('**/fonts.googleapis.com/**',lambda r:r.abort());s.url=f'http://localhost:{port}/index.html'
     def ac(s,dur=True):
         s.pg.goto(s.url)

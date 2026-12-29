@@ -42,7 +42,7 @@ const ILER=(()=>{const koz=o=>o.yuva=='har'||o.yuva=='tarz'||o.yuva=='iz';const 
    /* önce son seviyeye ulaşmamış eşyalar */const T=(R()<.75?CARDS.filter(c=>!c.odul):ESYA.filter(e=>!e.odul&&!koz(e))).filter(o=>o.r==r&&!var_.has(kim(o))),A=T.filter(o=>lv(o)<5),havuz=A.length?A:T,o=havuz[R()*havuz.length|0];var_.add(kim(o));const[p,q]=ADET[r],on=lv(o),tam=kart(o)&&!on&&R()*100<s.tam,n=tam?Math.max(1,GEREK[0]-par(o)):p+(R()*(q-p+1)|0),e=ekle(o,n);L.push({o,n,tam,yeni:!on,altin:e.altin||0})}
   /* en değerlisi en sona */L.sort((a,b)=>a.o.r-b.o.r);
   SAVE.put();return{altin:a,L}}
- const ucretsiz=()=>Math.max(0,(D().ucretsiz||0)-Date.now());
+ const ucretsiz=()=>{const u=D().ucretsiz||0,t=Date.now();/* saat geri alınmışsa bekleme dört saati aşmaz */if(u-t>4*36e5)D().ucretsiz=t+4*36e5;return Math.max(0,(D().ucretsiz||0)-t)};
  function ucretsizAl(){if(ucretsiz()>0)return false;D().ucretsiz=Date.now()+4*36e5;D().sandik.gumus++;SAVE.put();return true}
  /* ---- görevler: her gün beş görev ---- */
  function gunSifir(){const G=D().gorev;if(G.gun!=SAVE.day()){D().gorev={gun:SAVE.day(),bas:{...D().st},al:{}};SAVE.put()}return D().gorev}
@@ -52,6 +52,12 @@ const ILER=(()=>{const koz=o=>o.yuva=='har'||o.yuva=='tarz'||o.yuva=='iz';const 
  function gorevHepsi(){const L=gorevler();if(D().gorev.al.hepsi||L.some(g=>!g.al))return false;D().gorev.al.hepsi=1;D().sandik.altin++;SAVE.put();return true}
  /* ---- dükkân: görünüm ürünü bir kez alınır, kalıcıdır ---- */
  function kozAl(id){const o=ESYA.find(x=>x.id==id&&koz(x));if(!o||D().esya[id])return false;const k=o.elmas?'gem':'coin',f=o.elmas||o.altin;if(!(f>0)||D()[k]<f)return false;D()[k]-=f;D().esya[id]=1;SAVE.put();return true}
+ /* kayıt onarımı: bozuk ya da eksik tek bir alan oyunun açılmasını engellemez; yalnız o alan varsayılana döner */
+ (()=>{const d=D(),say=(o,k,v=0,ust=1e12)=>{const x=typeof o[k]=='number'?o[k]:parseFloat(o[k]);o[k]=Number.isFinite(x)&&x>=0?Math.min(x,ust):v},hep=(o,ust)=>{for(const k in o)say(o,k,0,ust)};say(d,'coin',500);say(d,'gem',40);for(const k of['xp','toz','vip','kmk','izin','duelG','ucretsiz','av'])say(d,k,0,k=='ucretsiz'||k=='vip'?1e14:1e12);
+  hep(d.st);hep(d.parcaK);hep(d.parcaE);hep(d.sandik);hep(d.stars,3);for(const o of[d.cards,d.esya])for(const k in o){say(o,k,0,5);o[k]=Math.ceil(o[k]);if(!o[k])delete o[k]}for(const k in d.kule.s){const v=d.kule.s[k]|0;if(v>0&&v<8)d.kule.s[k]=v;else delete d.kule.s[k]}say(d.saga,'done',0,CHAPTERS.length);d.saga.done|=0;
+  d.cards.k061=d.cards.k061||1;d.esya.h_ust=d.esya.h_ust||1;if(!d.cards[d.card]||!CARDS.some(c=>c.id==d.card))d.card='k061';if(d.suit!='ciplak'&&!(d.esya[d.suit]&&SUITS.some(s=>s.id==d.suit)))d.suit='ciplak';
+  d.throws=(Array.isArray(d.throws)?d.throws:[]).filter(t=>THROWS.some(q=>q.id==t));if(!d.throws.includes('klasik'))d.throws.unshift('klasik');if(!d.throws.includes(d.thr))d.thr='klasik';d.deste=(Array.isArray(d.deste)?d.deste:[]).filter(k=>d.cards[k]&&CARDS.some(c=>c.id==k)).slice(0,3);
+  for(const[y,v]of Object.entries({bilek:'',yuzuk:'',aks:'',iz:'oz',har:'h_ust',tarz:'oz'})){const t=d.takili[y];if(t!=v&&!(d.esya[t]&&ESYA.some(e=>e.id==t&&e.yuva==y)))d.takili[y]=v}})();
  /* önceki sürümden geçiş (bir kez): kart hareketine yatırılan parça ve yükseltme bedeli altın olarak geri verilir, açılmış olanlar oyuncuda kalır */
  if(D().surum<3){const r0={h_hava:1,h_cevre:1,h_uc:1,h_geri:2,h_yagmur:2,h_coklu:2,h_isin:3,h_spiral:3,h_kalkan:4,h_efsane:4};let g=0;for(const h of HAREKET){const r=r0[h.id]||0;g+=(D().parcaE[h.id]||0)*PARCAFIYAT[r];delete D().parcaE[h.id];const l=D().esya[h.id]||0;for(let i=1;i<l;i++)g+=GEREK[i]*PARCAFIYAT[r]+YUKALTIN[r][i];if(l>1)D().esya[h.id]=1}D().coin+=g;D().surum=3;D().iade=g;SAVE.put()}
  /* sürüm 4 (bir kez): kart tarzı ve iz efekti artık dükkânda tek seferde alınır. Birikmiş parçalar ve yükseltme bedelleri altın olarak döner, açılmış olanlar kalır */

@@ -20,7 +20,7 @@ yaz('kart satan işlev kalmadı',J("typeof ILER.parcaAl+typeof ILER.tamamla+type
 yaz('mağazada sandık ve kart yok',J("(()=>{let k=0;for(const t of['anim','tarz','iz','atis']){DO('shop:'+t);k+=document.querySelectorAll('#screen .body [data-t],#screen .body [data-a^=sandik],#screen .body [data-a^=saAl]').length}return k})()")==0)
 # sandık satın alma
 for k in J("Object.keys(SANDIK)"):
-    a,g=J(f"[SANDIK['{k}'].altin||0,SANDIK['{k}'].elmas||0]");ay(a,g);n=J(f"SAVE.d.sandik['{k}']||0");D('sandik:'+k);D('saAl:'+k);x=B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1;D('saAl:'+k);yaz('sandık '+k+' alınır, para yetmeyince alınmaz',x and B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1)
+    a,g=J(f"[SANDIK['{k}'].altin||0,SANDIK['{k}'].elmas||0]");ay(a,g);n=J(f"SAVE.d.sandik['{k}']||0");D('sandik:'+k);D('saAl:'+k);D('sorE');x=B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1;D('saAl:'+k);D('sorE');yaz('sandık '+k+' alınır, para yetmeyince alınmaz',x and B()==(0,0) and J(f"SAVE.d.sandik['{k}']")==n+1)
 # açılış: ödül envantere ve kayda işlenir
 for k in J("Object.keys(SANDIK)"):
     q=J("""((k)=>{const d=SAVE.d;d.sandik[k]=1;const t=o=>{const l=ILER.lv(o);let s=ILER.par(o);for(let i=0;i<l;i++)s+=GEREK[i];return s},A=[...CARDS,...ESYA],b=new Map(A.map(o=>[o,t(o)])),c=d.coin,r=ILER.ac(k);let y=1;for(const x of r.L)if(!x.altin&&t(x.o)-b.get(x.o)!=r.L.filter(q=>q.o==x.o).reduce((p,q)=>p+q.n,0))y=0;const ek=r.L.reduce((p,x)=>p+(x.altin||0),0),z=JSON.parse(localStorage.getItem('km.kayit1'));return [y,d.coin-c==r.altin+ek,d.sandik[k]==0,z.coin==d.coin&&JSON.stringify(z.parcaK)==JSON.stringify(d.parcaK),r.L.map(x=>x.o.ad+' '+x.n)]})('%s')"""%k)
