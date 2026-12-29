@@ -116,5 +116,7 @@ const HAND=(()=>{
  const cardAt=(a,s)=>M.mul(pinchM,M.mul(M.axis([0,0,1],a),M.tr([.75,3.45-s,0])));
  const OPEN={wr:[-.12,-.05],f:[[.32,.05,.10,.08],[.10,.10,.16,.12],[0,.14,.18,.12],[-.03,.35,.45,.28],[-.08,.42,.5,.3]]};
  const nails=F.map((f,i)=>{const d=f.d[2],n=f.n[2],c=V.mad(V.mad(f.j[3],n,f.r[3]*.8),d,-.12);return{inv:M.inv(M.basis(f.ax[2],d,n,c)),s:[f.r[3]*(i?.80:.86),f.r[3]*(i?1.02:1.05)]}});
- return{F,VEIN,build,coz,bones,GRIP,OPEN,cardAt,nails,sdf,grad};
+ /* sade el ağı: yakın köşeler birleşir; gölge ve düşük kalite için */function seyrek(G,s){const D=G.D,n=D.length/15,mp=new Map(),yer=new Uint32Array(n),H=[];for(let i=0;i<n;i++){const k=i*15,key=Math.floor(D[k]/s)+','+Math.floor(D[k+1]/s)+','+Math.floor(D[k+2]/s)+','+((D[k+10]-2)/3|0)+(D[k+5]>0?'a':'b');let h=mp.get(key);if(h==null){mp.set(key,h=H.length);H.push([...D.slice(k,k+15),1])}else{const q=H[h];for(let j=0;j<6;j++)q[j]+=D[k+j];q[14]+=D[k+14];q[15]++}yer[i]=h}
+  const O=new Float32Array(H.length*15);H.forEach((q,i)=>{const c=q[15],l=Math.hypot(q[3],q[4],q[5])||1;for(let j=0;j<15;j++)O[i*15+j]=j<3||j==14?q[j]/c:j<6?q[j]/l:q[j]});const I=[];for(let i=0;i<G.I.length;i+=3){const a=yer[G.I[i]],b=yer[G.I[i+1]],c=yer[G.I[i+2]];if(a!=b&&b!=c&&a!=c)I.push(a,b,c)}return{D:O,I:new Uint32Array(I)}}
+ return{seyrek,F,VEIN,build,coz,bones,GRIP,OPEN,cardAt,nails,sdf,grad};
 })();

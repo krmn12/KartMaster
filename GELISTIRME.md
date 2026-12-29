@@ -78,3 +78,18 @@ Denetim: `python3 test/tarayici/hikaye.py` beş bölümü çubuk, bakış, atı�
 - **Savaş:** kesik izi, zırhta kıvılcım, 35-55 ms çarpma duraklaması, kart uçuş izi ve ara konum çizimi. Hasar, can ve kart fiziği değerleri değişmedi. Yenilen düşmanın turuncu parlayıp kalması düzeltildi.
 - **Çevre (worlds.js):** bambuda sarkan yapraklı dallar; köy, kale ve arenada kuşlar; tapınakta ışıkta toz.
 - **Hız (render.js, scene.js, shaders.js):** dünya 5 m'lik bölgelere ayrılır, görünmeyen çizilmez; gölge haritası iki karede bir; gölgede sade karakter; önceki bölümün ağları silinir.
+
+## Hikâye modu, üçüncü aşama: kalite ve teknik denetim
+
+**Düzeltilen hatalar**
+- Hikâyede el klipleri ve atışa hazır duruş hiç ilerlemiyordu: `ANIM.adim` yalnız diğer modlarda çağrılıyordu. Önceki iki aşamanın notlarında çalışıyor yazması yanlıştı. Artık `E.adim` ile bağlı.
+- Bölüm 4 sonunda Ren konuşurken eriyip kayboluyordu; üç çekim boş görünüyordu.
+- Bölüm 5'in ikinci aşama sahnesinde Muhafız sahneden önce ışınlanıp yarı görünmez kalıyordu.
+- Uzun silahlar diz çökme ve vuruşlarda zemine giriyordu (en çok 2,5 m).
+
+**El:** atıştan desteye dönüş kısaldı ve çekişle aynı hızda birleşiyor. Durum değişiminde el bir kare donmuyor (`yumusat` son hızı taşır).
+**Karakter:** taban tam hesapla zemine oturur; silah ucu ve dibi zeminde durur; burun altı oluğu düzeltildi.
+**Kamera:** oynanıştan sahneye oyuncunun gözünden kayarak ya da kısa karartıyla geçer; çekim başında duvar ve başka karakter olmayan yön seçilir.
+**Hız:** görünmeyen hareketli parçalar çizilmez; gölgede ve düşük kalitede sade el ağı (66 bin > 18 bin üçgen); düşük kalitede 1024 gölge haritası ve daha az ortam parçacığı.
+
+Yeni denetimler (`test/tarayici/`): `el_akis.py`, `sahne_denetim.py`, `yuk.py`, `magaza.py`, `hikaye_zincir.py`, `hikaye_dokunma.py`.

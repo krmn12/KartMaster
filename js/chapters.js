@@ -3,6 +3,7 @@ const CHAPTERS=(()=>{
  const F=(x,z)=>[x,0,z];
  /* sık kullanılan kamera kalıbı */
  const sh=(d,a,b,t,w,f,u,o)=>({d,a,b,t,w,f,u,...o});
+ /* yeri savaşın bittiği noktaya bağlı çekim: duvara girmemesi için kamera engeli açık */const iz=(...a)=>({...sh(...a),izle:1});
  /* bölüm ve düşman tanıtım yazıları */const BA=(n,ad,alt)=>({unvan:{ust:'Bölüm '+n,ad,alt}}),DU=(ad,alt)=>({unvan:{tur:'boss',ust:alt,ad}});
  /* yüz yakın çekimi: kamera karakterin önünde, yüzüne bakar; yan: hangi omuzdan, y: göz hizasına göre yükseklik */
  const dik=f=>{f.r.a=null;f.r.gz=1;if(!f.r.st0){f.r.st0=f.r.stance;f.r.stance=RIG.make(f.k,'dik').stance}},G0={wrap(a){while(a>Math.PI)a-=6.28319;while(a<-Math.PI)a+=6.28319;return a}};
@@ -22,7 +23,7 @@ const CHAPTERS=(()=>{
    const savas=()=>{G.check(1);G.music('duello');G.st.ph=1;G.unint('sandik');G.unint('masa');G.unint('kuyu');G.obj('Dışarıdan ses geldi. Avluya çık',P.avlu);G.say('Sen','Dışarıda biri var.',3)};
    const pus=()=>{G.st.ph=2;const f=G.spawn('ronin',0,-9.6,{ai:null,hp:80,blk:0});f.yaw=Math.PI;f.p=[0,0,-9.9];G.st.f=f;G.cine([
      ayr(()=>f,2.1,.16,'','',{z:.1,u:1.15,yan:1.5,adim:yuru(G,f,1.05,-12.5),f(){G.sfx('adimT',f.p,.6)}}),
-     sh(2.8,[[1.5,.45,-13.9],[0,1.15,-11.6]],[[1.0,.70,-14.4],[0,1.35,-12.2]],'Mektubu bana ver.','Ronin',null,yuru(G,f,1.05,-12.5),{dof:.3}),
+     sh(2.8,[[1.5,.45,-14.3],[.15,1.15,-12.2]],[[1.0,.70,-14.9],[.10,1.32,-12.6]],'Mektubu bana ver.','Ronin',null,yuru(G,f,1.05,-12.5),{dof:.3}),
      yk(()=>f,3.0,'Üç yıldır bekliyorum. Beklemekten sıkıldım.','Ronin',{ifade:'kizgin',yan:-1,f(){f.cv=null}}),
      sh(2.4,[[-1.0,.85,-15.3],[.25,1.30,-12.5]],[[-.6,1.0,-15.0],[.30,1.38,-12.5]],'','',()=>{f.r.stance=f.r.st0||f.r.stance;G.rig.play(f.r,'cek');G.sfx('kilic',f.p,.8,.8)},null,{...DU('Kılıçlı Ronin','Köyün gözcüsü'),dof:.4}),
      yk(()=>f,2.4,'Yoksa ellerinle birlikte alırım.','Ronin',{ifade:'kizgin',u:.70})],()=>{f.cv=null;f.p=[0,0,-12.4];G.place(0,-16.6,Math.PI);ogret(f)})};
@@ -33,7 +34,7 @@ const CHAPTERS=(()=>{
    G.obj('Köyün içinden ilerle ve köprüyü geç',P.kopru);
    G.cine([
     sh(5.4,[[-2.2,7.6,12.5],[-1.5,3.6,-22]],[[-.6,4.6,10.2],[-1.0,3.0,-18]],'','',null,null,{...BA(1,'Gizemli Mektup','Terk edilmiş köy'),ac:1.8,fov:[.86,.80],dof:.05}),
-    sh(3.8,[[-3.9,.42,-9.0],[.6,.7,-11.2]],[[-2.6,.50,-8.9],[1.2,1.0,-11.6]],'Üç yıldır kimse bu köyden dönmedi.','Anlatıcı',null,null,{dof:.35}),
+    sh(3.8,[[-3.55,.42,-9.0],[.6,.7,-11.2]],[[-2.6,.50,-8.9],[1.2,1.0,-11.6]],'Üç yıldır kimse bu köyden dönmedi.','Anlatıcı',null,null,{dof:.35}),
     sh(3.8,[[1.5,1.95,5.2],[-.2,2.30,6.6]],[[.9,2.0,5.0],[-.5,2.28,6.6]],'Oysa dün gece adıma yazılmış bir not aldım.','Sen',null,null,{dof:.9,fov:[.62,.56]}),
     sh(3.6,[[.5,1.0,-6.8],[0,1.5,-18]],[[.1,1.45,-13.0],[0,1.35,-18]],'"Eski eve gel."','Sen',null,null,{dof:.15})],()=>{G.tut('Sol taraftaki çubukla yürü, sağ tarafı sürükleyerek etrafa bak')});
    G.st.kapi=kapi;
@@ -56,7 +57,7 @@ const CHAPTERS=(()=>{
      yk(()=>f,3.2,'Yirmi yıl bu kapıyı bekledim. Bir hırsız için açmadım.','Yüzbaşı Goro',{ifade:'kizgin',y:-.09,f(){f.cv=null}}),
      sh(2.5,[[-1.3,.45,-32.8],[0,1.35,-30.4]],[[-1.7,.60,-33.2],[0,1.4,-30.4]],'','',()=>{f.r.stance=f.r.st0||f.r.stance;G.rig.play(f.r,'yatay',.9);G.after(.5,()=>G.sfx('kilic',f.p,1,.8))},null,{...DU('Yüzbaşı Goro','Kalenin son nöbetçisi'),dof:.35}),
      yk(()=>f,2.2,'Sen de çıkmayacaksın.','Yüzbaşı Goro',{ifade:'gulus',y:-.08,u:.70,yan:-1})],()=>{f.cv=null;f.ai=G.ai.melee;f.big=true;f.combo=.35;G.cekKart();f.cd=1.2;G.place(0,-34.6,Math.PI);G.boss(f,'Yüzbaşı Goro');G.obj('Yüzbaşıyı yen',null);G.tut('Mızrağını çapraz tutunca savunuyor. Saldırdıktan hemen sonra ya da yetenekle vur');
-     f.onDie=()=>{G.tut('');G.boss(null);G.after(2.4,()=>G.cine([sh(3.8,[[1.0,1.7,-35.2],[0,.9,-36.1]],[[.5,1.4,-35.6],[0,.85,-36.1]],'Planda bir dağ tapınağı işaretli. Yanında üç simge: dağ, ay, dalga.','Sen',()=>{plan.off=false}),sh(4.8,[[-3.4,1.6,-10.5],[.5,9,-41]],[[-5.0,6.2,-6.5],[.8,11,-41]],'Mührün ilk parçası orada olmalı.','Sen',null,null,{kap:1.5,dof:.05})],()=>G.win()))}})};
+     f.onDie=()=>{G.tut('');G.boss(null);G.after(2.4,()=>G.cine([sh(3.8,[[1.0,1.7,-35.2],[0,.9,-36.1]],[[.5,1.4,-35.6],[0,.85,-36.1]],'Planda bir dağ tapınağı işaretli. Yanında üç simge: dağ, ay, dalga.','Sen',()=>{plan.off=false}),sh(4.8,[[-4.7,1.6,-10.5],[.5,9,-41]],[[-5.4,6.2,-6.5],[.8,11,-41]],'Mührün ilk parçası orada olmalı.','Sen',null,null,{kap:1.5,dof:.05})],()=>G.win()))}})};
    if(cp<2){K(0,-7,.2);K(1,-5.1,-7.2);K(2,3,-17.6);K(3,1.5,-18.4);
     G.int({id:'resim',p:[0,1.5,-28.7],r:2.1,label:'Resmi incele',fn(){G.say('Sen','Dağ resminin arkasında hava akımı var. Gizli bir geçit!',4);ac()}});G.int({id:'pano',p:[5.6,1,-26],r:2.0,label:'Paravana bak',fn(){G.say('Sen','"Dağın ardını yalnızca kaptan görür." Dağ resmini bulmalıyım.',5)}})}
    if(cp==2){G.place(0,-31,0);ac();G.uncol(rc);return}
@@ -112,7 +113,7 @@ const CHAPTERS=(()=>{
     const at=(a,sp,o={})=>{const h=[f.p[0],1.35,f.p[2]];G.shoot('mavi',h,M.dir(M.axis([0,1,0],a),G.aimV(h,sp,.5)),{sc:1.7,dmg:12,fx:'buz',lc:[.3,.6,1],r:.12,...o})};
     const isin=()=>{f.tel=.0001;f.act='isin';G.sfx('puf',f.p,.8,1.4);G.puff([f.p[0],1,f.p[2]],[.10,.25,.5],10,.2)};
     f.onHit=(f,d)=>{if(f.hp<f.max*.5&&!s.half){s.half=1;f.shield=2;f.act='kalkan';f.at0=3.2;G.say('Ren','Fena değilsin. Şimdi ciddiyim.',3)}};
-    f.onDie=()=>{G.boss(null);G.tut('');G.clearPrj();s.ph=2;G.after(1.6,()=>{const q=f.p.slice(),v=V.norm(V.sub(G.pl.p,q));v[1]=0;const e=[q[0]+v[0]*1.7,.95,q[2]+v[2]*1.7],e2=[q[0]+v[0]*2.6+.6,1.4,q[2]+v[2]*2.6];G.cine([sh(3.8,[e,[q[0],1.0,q[2]]],[V.add(e,[.2,.1,0]),[q[0],1.0,q[2]]],'Dur. Ben düşmanın değilim. Seni sınamam gerekiyordu.','Ren',()=>{f.r.ifade='aci'}),yk(()=>f,3.6,'Kardeşimi o dağda kaybettim. Seni de kaybedemezdik.','Ren',{ifade:'uzgun',u:1.0}),sh(4.4,[e2,[q[0],1.0,q[2]]],[V.add(e2,[0,.3,0]),[q[0],1.1,q[2]]],'Gölge Muhafızı dağın tepesinde. Kalkanını yalnızca kartların yeteneği kırar. Bunu al: Buz Kristali.','Ren'),sh(5.0,[[-.6,1.4,.4],[3.2,3.0,-16]],[[-.8,5.2,3.0],[3.6,4.2,-16]],'Kırmızı ay yükseliyor.','Sen',null,null,{kap:1.8,dof:.05})],()=>G.win())})};
+    f.onDie=()=>{G.boss(null);G.tut('');G.clearPrj();s.ph=2;G.after(1.6,()=>{const q=f.p.slice(),v=V.norm(V.sub(G.pl.p,q));v[1]=0;const e=[q[0]+v[0]*1.7,.95,q[2]+v[2]*1.7],e2=[q[0]+v[0]*2.6+.6,1.4,q[2]+v[2]*2.6];G.cine([iz(3.8,[e,[q[0],1.0,q[2]]],[V.add(e,[.2,.1,0]),[q[0],1.0,q[2]]],'Dur. Ben düşmanın değilim. Seni sınamam gerekiyordu.','Ren',()=>{f.r.ifade='aci'}),yk(()=>f,3.6,'Kardeşimi o dağda kaybettim. Seni de kaybedemezdik.','Ren',{ifade:'uzgun',u:1.0}),iz(4.4,[e2,[q[0],1.0,q[2]]],[V.add(e2,[0,.3,0]),[q[0],1.1,q[2]]],'Gölge Muhafızı dağın tepesinde. Kalkanını yalnızca kartların yeteneği kırar. Bunu al: Buz Kristali.','Ren'),sh(5.0,[[-.6,1.4,.4],[3.2,3.0,-16]],[[-.8,5.2,3.0],[3.6,4.2,-16]],'Kırmızı ay yükseliyor.','Sen',null,null,{kap:1.8,dof:.05})],()=>G.win())})};
     f.ai=(f,dt)=>{const p=G.pl.p,d=G.d2(f.p,p),y=G.yawTo(f.p,p),hard=f.hp<f.max*.5;f.at0-=dt;if(f.st=='sars'){f.t-=dt;f.v=V.mul(f.v,.85);if(f.t<0)f.st='savas';return}
      if(f.act!='isin')G.turn(f,y,dt,7);
      /* gelen kartı gör, yana çekil */if(f.act=='gez'&&G.T-f.last2>1.5)for(const c of G.cardAt())if(c.live&&!c.loose&&V.len(V.sub(c.p,f.r.chest))<4.2&&V.dot(V.norm(c.v),V.norm(V.sub(f.r.chest,c.p)))>.96){f.last2=G.T;if(Math.random()<(hard?.5:.34)){f.kac=.30;f.sd=Math.random()<.5?1:-1}}
@@ -125,7 +126,7 @@ const CHAPTERS=(()=>{
      else if(f.act=='isin'){f.tel+=dt;f.dis=f.tel<.3?f.tel/.3:Math.max(0,1-(f.tel-.3)/.3);if(f.tel>.3&&!f.tp){f.tp=1;const a=Math.random()*6.28,r=4+Math.random()*2.5,c=G.W.center;f.p=[clamp(c[0]+Math.cos(a)*r,-6,6),0,c[1]+Math.sin(a)*r];if(G.d2(f.p,p)<3)f.p=[-f.p[0],0,2*c[1]-f.p[2]];f.yaw=G.yawTo(f.p,p)}if(f.tel>.62){f.tp=0;f.dis=0;f.act='uclu';f.fr=0;f.n=hard?0:0}}}};
    if(cp>=1){G.place(0,-1.5,0);duello();return}s.duello=duello;
    s.ph=0;G.obj('Patikayı izle',P.alan);G.cine([
-     sh(5.6,[[-1.6,1.0,7.2],[1.4,8.5,-6]],[[-.6,1.6,4.6],[1.8,2.6,-14]],'','',null,null,{...BA(4,'İlk Karşılaşma','Kızıl bambu ormanı'),ac:1.6,egik:.05,fov:[.92,.80],dof:.1}),
+     sh(5.6,[[-1.15,1.0,7.2],[1.4,8.5,-6]],[[-.6,1.6,4.6],[1.8,2.6,-14]],'','',null,null,{...BA(4,'İlk Karşılaşma','Kızıl bambu ormanı'),ac:1.6,egik:.05,fov:[.92,.80],dof:.1}),
      sh(3.8,[[-2.6,.22,2.6],[2.2,1.6,-14]],[[-1.6,.30,.8],[2.4,1.9,-14]],'Bambular rüzgârsız sallanıyor.','Sen',null,null,{dof:.4}),
      sh(3.4,[[0,3.6,6.4],[0,1.4,-8]],[[0,1.9,8.2],[0,1.5,-4]],'Yalnız değilim.','Sen',null,null,{dof:.1})],()=>{})},
   upd(G,dt){const s=G.st;if(s.ph==0&&G.pl.p[2]<-.6){s.ph=.5;s.duello()}}},
@@ -134,7 +135,7 @@ const CHAPTERS=(()=>{
   start(G,cp){const P=G.spots,s=G.st,C=G.W.center;s.enR=8;let f;
    const boss=()=>{f=G.spawn('golge',0,-13,{ai:null,wc:[.75,.2,1],combo:.3,lunge:2.6,keep:true,gore:[2,.4,4]});f.yaw=0;s.f=f;return f};
    const kopya=()=>{s.kp=(s.kp||[]).filter(k=>!k.dead);const n=3,a0=Math.random()*6.28,ps=[0,1,2].map(i=>[clamp(G.pl.p[0]+Math.cos(a0+i*2.09)*4.6,-8,8),0,clamp(G.pl.p[2]+Math.sin(a0+i*2.09)*4.6,-16.5,.5)]);const r=Math.random()*3|0;G.puff([f.p[0],1.6,f.p[2]],[.10,.02,.2],24,.4);G.sfx('puf',f.p,1.2,.8);f.p=ps[r];f.dis=.9;f.act='savas';f.st='savas';f.cd=1.6;ps.forEach((q,i)=>{if(i==r)return;G.puff([q[0],1.4,q[2]],[.10,.02,.2],14,.35);const k=G.spawn('golge',q[0],q[2],{clone:true,boss:false,hp:30,ai:G.ai.melee,atk:[['yatay',10,4.0],['kes',10,4.0]],lunge:2.4,cool:[1.6,3.0]});k.cd=1.2+Math.random()*2;k.yaw=G.yawTo(q,G.pl.p);s.kp.push(k)});s.kt=0;s.kd=0;G.say('Gölge Muhafızı','Hangisi benim?',2.2)};
-   const faz=n=>{if(s.faz==n)return;s.faz=n;s.kt=0;G.check(n);f.stun=0;f.frz=0;f.r.a=null;f.st='savas';
+   const faz=n=>{if(s.faz==n)return;s.faz=n;s.kt=0;s.kd=0;f.dis=0;G.check(n);f.stun=0;f.frz=0;f.r.a=null;f.st='savas';
      if(n==2){(s.kp=[]);G.after(.1,()=>{G.cine([sh(2.4,()=>[[f.p[0]+2.4,1.2,f.p[2]+2.6],[f.p[0],2.2,f.p[2]]],()=>[[f.p[0]+1.8,1.6,f.p[2]+3.2],[f.p[0],2.4,f.p[2]]],'','',()=>{G.rig.play(f.r,'kukre');G.sfx('kukre',f.p,1);G.shake(.04)}),yk(()=>f,2.4,'Bir gölgeyi vurdun. Binlercesi var.','Gölge Muhafızı',{ifade:'gulus',u:.9})],()=>{kopya();G.obj('Gerçek muhafızı bul: yalnızca onun gölgesi yere düşer',null);G.tut('Kopyalar tek vuruşta dağılır, ama vurulana kadar saldırır')})})}
      if(n==3){(s.kp||[]).forEach(k=>!k.dead&&G.dmg(k,99,k.r.chest||k.p));G.after(.1,()=>{G.cine([sh(2.6,()=>[[f.p[0]-2.2,.8,f.p[2]+2.8],[f.p[0],2.3,f.p[2]]],()=>[[f.p[0]-1.4,1.0,f.p[2]+3.4],[f.p[0],2.7,f.p[2]]],'','',()=>{G.rig.play(f.r,'kukre');G.sfx('kukre',f.p,1.2,.8);G.shake(.07)}),yk(()=>f,2.6,'Kırmızı ayın altında hepiniz aynısınız!','Gölge Muhafızı',{ifade:'kizgin',u:.85,yan:-1})],()=>{f.shield=2;f.sp=2.4;f.cool=[.5,1.1];s.oz=1.5;G.obj('Kalkanını yetenekli kartlarla kır, sonra bitir',null);G.tut('Yerdeki mor dairelerden çık. Küreleri havada vurabilirsin');G.after(10,()=>G.tut(''))})})}};
    const beyin=(f,dt)=>{const p=G.pl.p,d=G.d2(f.p,p);if(f.dis>0)f.dis=Math.max(0,f.dis-dt*1.6);
@@ -149,8 +150,8 @@ const CHAPTERS=(()=>{
      f.onDie=()=>{G.boss(null);G.tut('');G.clearPrj();G.waves.length=0;G.obj('',null);(s.kp||[]).forEach(k=>{if(!k.dead)G.dmg(k,99,k.p)});G.after(2.2,son)};
      if(n<=1){s.faz=1;G.obj('Gölge Muhafızı\'nı yen',null);G.tut('Saldırı sonrası açık verir. Yerdeki kırmızı çizgi hamlesinin yönü');G.after(9,()=>s.faz==1&&G.tut(''))}else{f.hp=f.max*(n==2?.66:.33);faz(n)}};
    const son=()=>{s.bit=1;G.music('koy');const q=f.p.slice();f.fade=0;s.ay=0;const m=G.prop('muhur',M.tr([q[0],1.6,q[2]]),{glow:1.6});s.mm=m;s.mq=q;const e=(x,y,z)=>[q[0]+x,y,q[2]+z];
-     G.cine([sh(4.0,[e(2.6,1.0,2.6),e(0,.6,0)],[e(2.0,1.2,2.0),e(0,1.2,0)],'Gölgem dağılıyor. Ama ben yalnızca kapıyı bekliyordum.','Gölge Muhafızı',()=>{G.sfx('kukre',q,.5,.6)}),
-      sh(4.2,[e(.9,1.6,1.5),e(0,1.6,0)],[e(.4,1.6,1.0),e(0,1.62,0)],'Mührün ikinci parçası.','Sen',()=>{G.sfx('good',null,.5);f.fade=1.4;f.keep=false}),
+     G.cine([iz(4.0,[e(2.6,1.0,2.6),e(0,.6,0)],[e(2.0,1.2,2.0),e(0,1.2,0)],'Gölgem dağılıyor. Ama ben yalnızca kapıyı bekliyordum.','Gölge Muhafızı',()=>{G.sfx('kukre',q,.5,.6)}),
+      iz(4.2,[e(.9,1.6,1.5),e(0,1.6,0)],[e(.4,1.6,1.0),e(0,1.62,0)],'Mührün ikinci parçası.','Sen',()=>{G.sfx('good',null,.5);f.fade=1.4;f.keep=false}),
       sh(4.6,[[0,2.0,-1],[0,3.6,-19]],[[0,3.4,-6],[0,5.0,-24]],'Büyük kapının ardında bir ışık yandı. Usta Kaen orada, zincirler içinde.','Anlatıcı',()=>G.sfx('tas',[0,3,-19],1,.5)),
       sh(4.4,[[0,3.0,2],[0,9,-26]],[[0,6.5,5],[0,13,-26]],'Son parça onda. Ve kırmızı ay artık tam tepede.','Anlatıcı'),sh(4.2,[[0,6.5,5],[0,13,-26]],[[0,8.0,6.4],[-2,14,-30]],'','',null,null,{unvan:{ust:'Kırmızı Ayın Mührü',ad:'Devam edecek'},kap:1.4,bag:.6,dof:.05})],()=>G.win())};
    if(cp>=1){boss();f.p=[0,0,-11];G.place(0,-2,0);kavga(cp);return}

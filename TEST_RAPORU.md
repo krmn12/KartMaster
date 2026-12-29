@@ -155,3 +155,25 @@ Gerçek iPhone ve Safari'de denenmedi. Yazılım çizici süreleri telefon hız�
 
 `g300.py` ve benzeri testler son göz kapağı düzeltmesinden (yalnız çizim) önce koştu; hikâye kayıt noktaları ve hız ondan sonra ölçüldü.
 Gerçek iPhone ve Safari'de denenmedi. Yazılım çizici süreleri telefon hızı değildir.
+
+## Üçüncü aşama denetimi (29 Aralık 2026)
+
+Bütün testler otomatiktir. Gerçek oyuncu testi ve gerçek iPhone/Safari testi yapılmadı; iPhone performansı doğrulanmadı.
+
+**Otomatik oyuncunun önceden bildikleri:** Bölüm 3 sütun cevapları ve gong sırası; düşmanın yeri (tam nişan); hikâye testlerinin çoğunda beş bölüm açık kayıt; zincir testinde ilk 30 kule bölümü bitmiş kayıt; mağaza testinde elle yazılmış altın ve elmas; kule testinde önerilen kartlar kayıtta ve geometrik açık yol hesabı.
+
+| Denetim | Sonuç |
+| --- | --- |
+| `hikaye_zincir.py`: sıfır hikâye ilerlemesinden 1-5 | 5/5; kilit, ödül ve kayıt her bölümde doğru |
+| `sahne_denetim.py`: kamera, zemin, çakışma | Kamera, silah ve karakter çakışması 0; Bölüm 5'te Muhafız'ın ayağı 6.180 karenin 9'unda en çok 16 cm havada. Bir tekrarda iki kopya 6 kare iç içe |
+| `hikaye_kayit.py`: kayıt noktaları, üç kalite | 14/14 |
+| `hikaye_dokunma.py`: gerçek dokunma olayları | 10/10 |
+| Bölüm 5, on deneme | Yenilgi 0 |
+| `el_akis.py`: dönüşteki ivme sıçraması | Giderildi (tepe yalnız fırlatma anında); kart çıkışında kopma 0,6 cm |
+| `magaza.py` | 22/22; 1.176 düğme işlevli, eksik dosya 0 |
+| `g300.py` | 300/300, 296'sı ilk denemede. Tekrar: 57, 146, 155, 186 |
+| `gecme` / `kartlar` / `duzen` | 0 geçme / 0 etkisiz / 0 hata |
+| `dogru` / `olay` / `akis` / `ip` / `per` | 160/160 / 14/14 / 21/21 / 4 ekran / kayıt korundu |
+| Hikâye karesi, yazılım çizici (önceki > yeni) | Düşük 292-379 > 229-312 ms; yüksek 341-450 > 331-444 ms |
+| Kare başına üçgen, yüksek (önceki > yeni) | 215-393 bin > 165-321 bin |
+| Bellek | JS dört turda 24,8 > 25,2 MB; ağ belleği 31 MB, artmıyor |

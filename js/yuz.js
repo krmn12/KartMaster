@@ -17,7 +17,7 @@ const YUZ=(()=>{
   d=smax(d,-elp(x-.0062,y-.0922,z-.1045,.0030,.0030,.0052),.0025);               /* burun deliği */
   d=smin(d,kap(x,y,z,0,.0772,.0985,.0215,.0738,.0862,.0050,.0022),.0050);d=smin(d,kap(x,y,z,0,.0672,.0968,.0185,.0712,.0858,.0060,.0024),.0050);
   d=smax(d,-kap(x,y,z,0,DY,.1048,.0235,DY+.0004,.0905,.0012,.0008),.0022);       /* dudak arası */
-  d=smin(d,elp(x,y-.0835,z-.0960,.0055,.0065,.0030),.004);
+  d+=.0010*Math.exp(-((x/.0026)**2))*Math.exp(-(((y-.0845)/.0048)**2))*(z>.07?1:0);/* burun altı oluğu */
   /* göz kapağı kabuğu ve badem açıklık */let k=L3(x-GX,y-GY,z-GZ)-(GR+.0017);d=smin(d,k,.0045);const ax=x-GX,ay=y-GY-.0004+ax*(o.goz||.10),yk=(ay>0?.0047:.0043)*(o.acik||1)*Math.pow(1-Math.min(1,(ax/.0152)**2),.72);if(z>GZ)d=smax(d,-Math.max(Math.abs(ay)-yk,L3(x-GX,y-GY,z-GZ)-(GR+.012),-(L3(x-GX,y-GY,z-GZ)-GR+.0008)),.0010);
   /* üst kapak kıvrımı, göz altı torbası, burundan ağza inen çizgi, şakak çöküğü */if(z>.05){const r=L3(ax,y-GY,z-GZ);d+=.0011*Math.exp(-(((y-GY-.0098-ax*.05)/.0016)**2))*Math.exp(-((ax/.0145)**4))*(r<.030?1:0);d-=(.0006+.0011*yb)*Math.exp(-(((y-GY+.0125+ax*ax*14)/.0030)**2))*Math.exp(-((ax/.012)**4));
    const t=clamp((.0985-y)/.030,0,1);d+=(.0006+.0015*yb)*Math.exp(-(((x-.0165-t*.0125)/.0022)**2))*(y>.066&&y<.100?Math.sin(Math.PI*clamp((.100-y)/.034,0,1)):0)}

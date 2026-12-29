@@ -5,7 +5,7 @@ const CM=(()=>{
  const S={time:0,cards:[],bottles:[],shards:[]};
  S.static=buildStatic();S.lampMesh=S.static.lampMesh;S.lamps=S.static.lamps;S.light={p:[0,0,0],d:[0,-1,0],i:0,on:0};S.bottleMesh=buildBottle();S.cardMesh=buildCard();S.front=R3D.blank();S.back=R3D.blank();S.bg=R3D.blank();S.decal=R3D.blank();S.props=[];S.menu=null;S.grade=[1,1,1];S.kc=[2.7,2.35,1.92];S.amb=[1,1,1];S.rim=[0,0,0];S.glow=[0,0,0];S.foil=0;S.suit=SUITS[0];S.backdrop=R3D.blank();S.flats=[];S.saga=false;S.static0=S.static;
  const PC=[[1,.52,.20],[1,.52,.20],[1,.52,.20],[1,.52,.20]].flat(),SALON={sun:[8.5,6.545,4.25],haze:[.30,.245,.185,.022],amb:[1,1,1],night:0,pl:new Float32Array(16),pc:new Float32Array(PC),glow:0,shaft:1};S.env=SALON;S.sleeveMesh=buildSleeve();
- const hg=typeof EL_VERI!='undefined'?HAND.coz(EL_VERI):HAND.build();S.handMesh=R3D.mesh(hg.D,[3,3,4,4,1],hg.I);
+ const hg=typeof EL_VERI!='undefined'?HAND.coz(EL_VERI):HAND.build();S.handMesh=R3D.mesh(hg.D,[3,3,4,4,1],hg.I);{const a=HAND.seyrek(hg,.29);S.handLod=R3D.mesh(a.D,[3,3,4,4,1],a.I)}
  const J=[];HAND.F.forEach((f,i)=>{for(let k=i?0:1;k<3;k++)J.push(...V.mad(f.j[k],f.n[k],f.r[k]*.75),f.r[k])});
  S.hand={show:true,key:V.norm([-.62,.62,.22]),nailM:new Float32Array(80),nailS:new Float32Array(10),joints:new Float32Array(J),veins:new Float32Array(HAND.VEIN.flat(2))};
  const PMAX=700,PD=new Float32Array(PMAX*10),parts=[];S.partMesh=R3D.mesh(PD,[3,4,3],null,true);S.partN=0;
@@ -60,7 +60,8 @@ const CM=(()=>{
  /* el hareketi: zaman çizelgesi (saniye) -> bilek, konum, parmak açıklığı */
  const THR=()=>thr.K;
  /* çekiş: el desteye iner (.20'de kartı kavrar), kartı sıyırıp kaldırır, tutuşa oturtur */
- const DRAW=[[0,.34,.05,.045,-.23,.03,.26,0],[.16,.36,.07,-.026,-.088,.014,.24,.18],[.28,.19,.04,-.042,-.074,.007,.14,.02],[.37,.09,.05,-.040,-.060,.002,.09,0],[.55,-.11,-.03,-.007,.012,-.009,-.045,0],[.71,.035,.006,.001,-.003,.002,.013,0],[.88,0,0,0,0,0,0,0]],DRAWT=.90,KAVRA=.28;
+ const DRAW=[[0,.34,.05,.045,-.23,.03,.26,0],[.16,.36,.07,-.026,-.088,.014,.24,.18],[.28,.19,.04,-.042,-.074,.007,.14,.02],[.37,.09,.05,-.040,-.060,.002,.09,0],[.55,-.11,-.03,-.007,.012,-.009,-.045,0],[.71,.035,.006,.001,-.003,.002,.013,0],[.88,0,0,0,0,0,0,0]],DRAWT=.90,KAVRA=.28,
+  /* hikâyede el atıştan dönüp geldiği için ekranın altına kadar inmez, desteye yandan ve kısa yoldan yaklaşır */DRAWH=[[0,.36,.06,.004,-.118,.020,.25,.10],...DRAW.slice(1)],cekis=()=>S.saga&&!S.kule?DRAWH:DRAW;
  const ANIM=makeAnim(calm);let ozEl=null,desteL=null,desteK='',desteZ=1,kutuMesh=null;
  /* beklerken arada yapılan küçük hareketler */
  let nextG=3.2;
@@ -88,8 +89,8 @@ const CM=(()=>{
  /* elin tek hesap yeri: durum + klip + nişan + gösteri -> ANIM.yumusat -> kemikler ve kart */
  function poseHand(olc){
   if(!olc){S.deste=null;S.kutuM=null}
-  let k=[0,0,0,0,0,0,0,0];const thw=state=='windup'||state=='fly'||state=='return';if(thw)k=track(THR(),tm);if(state=='draw')k=track(DRAW,tm);
-  /* hikâyede atıştan sonra kol boşta kalmaz: takip hareketi biter bitmez desteye doğru süzülür, yeni kartı orada karşılar */if(S.saga&&!S.kule&&thw&&tm>REL){const g=sstep(.31,.54,tm);if(g>0){const d=track(DRAW,.10);k=k.map((v,i)=>i==7?v:mix(v,d[i],g))}}
+  let k=[0,0,0,0,0,0,0,0];const thw=state=='windup'||state=='fly'||state=='return';if(thw)k=track(THR(),tm);if(state=='draw')k=track(cekis(),tm);
+  /* hikâyede atıştan sonra kol boşta kalmaz: takip hareketi biter bitmez desteye doğru süzülür, yeni kartı orada karşılar */if(S.saga&&!S.kule&&thw&&tm>REL){const g=sstep(.27,.50,tm);if(g>0){/* çekişin başıyla aynı hızda ilerler; durum değişirken el duraksamaz */const d=track(DRAWH,Math.max(0,.10-(.52-tm)*1.76));k=k.map((v,i)=>i==7?v:mix(v,d[i],g))}}
   if(thw){const g=1+.22*ANIM.guc;for(let i=1;i<7;i++)k[i]*=g}
   const t=S.time,b=(calm||!follow)?0:1,op=k[7],na=olc?0:ANIM.nis,sak=1-.75*na,br=Math.sin(t*1.3)*b*sak,tw=Math.sin(t*.9+1)*b*sak,J=olc?{el:()=>0,k:[0,0,0,0,0,0,0]}:ANIM.kare(),c=J.kart||{};
   /* parmaklar sırayla açılır: önce işaret ve orta, sonra diğerleri */
@@ -250,7 +251,7 @@ const CM=(()=>{
  let acc=0,fxA=0;const H=1/480;
  /* ---- menü sahnesi ---- */
  let mA=null,mCard=null,petT=0,izT=0;
- const SAGA=makeSaga({anim:ANIM,S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
+ const SAGA=makeSaga({anim:ANIM,adim:dt=>{ANIM.adim(dt);nextG=S.time+3},S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
   hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')ANIM.birak(s=='windup'?99:59)},petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}});
  const EK={calm,cikis,izd,anim:ANIM,anBit:()=>anBit(),halo:()=>haloCiz(),hareket:(i)=>hareket(i),iz:(p,v,z,s)=>S.iz?(IZCIZ(S.iz,add,p,v,z,s),1):0,S,W,H:HH,add,fx,burst,emit,aura,project:p=>project(p),mat:c=>cardMat(c),pose:()=>poseHand(),parts:dt=>stepParts(dt),clear(){parts.length=0;ANIM.sifir()},card:()=>card,
   hand(s,t,h){state=s;tm=t;held=h;if(s!='ready')ANIM.birak(s=='windup'?99:59)},gest:dt=>gesture(dt),petal(p,z,v,c){petal(p,z,v);const q=parts[parts.length-1];q.L=3.2;if(c)q.c=c.map(x=>x*(.7+Math.random()*.5))}};

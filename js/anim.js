@@ -7,7 +7,7 @@ const KLIP={ /* öncelik, süre (sn), ad */
  nisan:[60,0,'Atışa hazırlama'],cek:[70,0,'Desteden çekme'],at:[100,0,'Fırlatma']};
 const makeAnim=calm=>{
  const PI2=6.283185,dar=(a,b,q)=>Math.sin(Math.PI*clamp((q-a)/(b-a),0,1)),E=sstep,N=36;
- let yan=0,kl=null,son=null,fark=null,ft=0,fd=.2,anh='',sT=-1,sahne=null,nis=0,nisH=0,guc=0,kay=[];
+ let yan=0,kl=null,son=null,hz=null,fark=null,ft=0,fd=.2,anh='',sT=-1,sahne=null,nis=0,nisH=0,guc=0,kay=[];
  /* ---- istek: düşük öncelik yükseği kesemez ---- */
  const iste=(ad,o={})=>{const k=KLIP[ad];if(!k||calm&&k[0]<50&&ad!='bosta')return false;if(kl&&KLIP[kl.ad][0]>k[0]&&kl.t<1)return false;kl={ad,t:0,d:o.sn||k[1]||1,el:o.el||null,ses:0};kay.push(ad);if(kay.length>40)kay.shift();return true};
  const birak=(enaz=99)=>{if(kl&&KLIP[kl.ad][0]<=enaz)kl=null};
@@ -37,8 +37,8 @@ const makeAnim=calm=>{
  /* atışa hazırlık: bilek geriye kurulur, kart yüze yaklaşır, kullanılmayan parmaklar kapanır */
  const nisanK=[.36,-.07,-.05,.012,.016,.040,.12],nisanEl=(i,j)=>i>2?[0,.10,.12,.08][j]:!i?[.02,.12,.12,.08][j]:j>1?-.04:0;
  /* ---- birleştirme: bütün kanallar tek dizi; ad değişince fark sönümlenir ---- */
- function yumusat(v,ad,T,yer){if(yer!==sahne||T<sT-.001||T-sT>.4){sahne=yer;son=v.slice();fark=null;anh=ad;sT=T;return v}
-  if(ad!=anh){anh=ad;fark=son.map((x,i)=>{let d=x-v[i];if(i==N-4||i==N-5||i==N-6)d-=Math.round(d/PI2)*PI2;return d});ft=0;fd=ad=='at'?.075:ad=='cek'?.13:ad=='nisan'?.20:.26}
+ function yumusat(v,ad,T,yer){if(yer!==sahne||T<sT-.001||T-sT>.4){sahne=yer;son=v.slice();hz=null;fark=null;anh=ad;sT=T;return v}
+  if(ad!=anh){anh=ad;/* geçiş karesinde el donmaz: son hızıyla bir kare daha sürer */fark=son.map((x,i)=>{let d=x+(hz&&i<N-7?clamp(hz[i],-.25,.25):0)-v[i];if(i==N-4||i==N-5||i==N-6)d-=Math.round(d/PI2)*PI2;return d});ft=0;fd=ad=='at'?.075:ad=='cek'?.13:ad=='nisan'?.20:.26}
   ft+=Math.max(0,T-sT);sT=T;if(fark){const q=clamp(ft/fd,0,1);if(q>=1)fark=null;else{const w=1-q*q*q*(q*(q*6-15)+10);v=v.map((x,i)=>x+fark[i]*w)}}
-  son=v.slice();return v}
+  hz=T-sT>.05||!son?null:v.map((x,i)=>x-son[i]);son=v.slice();return v}
  return{iste,birak,adim,kare,yumusat,nisanK,nisanEl,N,get klip(){return kl&&kl.ad},get u(){return kl?kl.t:0},get el(){return kl&&kl.el},kay,get nis(){return nis},get yan(){return yan},set yan(v){yan=v},nisan(v){nisH=v},nisKes(){nisH=0},get guc(){return guc},set guc(v){guc=v},sifir(){kl=null;nis=nisH=0;guc=0;sahne=null}}};
