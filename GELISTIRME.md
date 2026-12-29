@@ -93,3 +93,15 @@ Denetim: `python3 test/tarayici/hikaye.py` beş bölümü çubuk, bakış, atı�
 **Hız:** görünmeyen hareketli parçalar çizilmez; gölgede ve düşük kalitede sade el ağı (66 bin > 18 bin üçgen); düşük kalitede 1024 gölge haritası ve daha az ortam parçacığı.
 
 Yeni denetimler (`test/tarayici/`): `el_akis.py`, `sahne_denetim.py`, `yuk.py`, `magaza.py`, `hikaye_zincir.py`, `hikaye_dokunma.py`.
+
+## Aşama 4, adım 1: bölümlerde ışık ve atmosfer
+
+Yalnız kule modunun 300 bölümünde çalışır (`KU = S.saga && env.ay && S.kule`). Hikâye ve menü görüntüsü aynı kaldı.
+
+- **kuleler.js:** `SINE`, 15 hava durumunun her biri için ay/güneş, yer sisi, gölge ve ışık rengi, kenar ışığı. Ana ışık yandan gelir. Elin ışığı sahnenin ışığından renk alır. Kar zemini koyulaştırıldı.
+- **shaders.js:** katmanlı dağ, bulut, ay/güneş, kutup ışığı, kızıl bulut ve şimşek aynı gökte. Cisme yakınken keskin, uzaklaşınca yumuşak gölge (`uYum`). Yansıma sahnenin gök ve ufuk renginden (`uAyD.w`). Hedef ve engellerde kenar ışığı (`uKr`).
+- **render.js:** gölge haritasını ham okuyan örnekleyici (birim 15), sis tabakaları yalnız düzeneğin arkasında (`uSB`).
+- **tower.js:** ay/güneş ekranda her mesafede göstergelerin altında kalır.
+
+Fizik, hedef yerleri, engeller, zorluk ve kayıt değişmedi. Denetim: `test/tarayici/gorunum.py`.
+Sıradaki adım: malzemeler.
