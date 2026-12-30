@@ -20,7 +20,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | `kurtarma.html` | Kurtarma Operasyonu modu: çizim, dokunma, ses, kayıt |
 | `js/kurtarma-cekirdek.js`, `kurtarma-bolum.js` | Kurtarma fiziği ve kuralları, 50 bölüm |
 | `assets/k/` | Kurtarma karakterleri, ortamları ve eşyaları (hazır resim) |
-| `tools/kurtarma/` | Bu resimleri üreten araçlar; oyun sırasında kullanılmaz |
+| `tools/kurtarma/` | Bu resimleri üreten araçlar (`ortam.py` sahneler, `ciz.py` karakterler ve eşyalar; clang gerekir); oyun sırasında kullanılmaz |
 | `css/ui.css`, `css/yeni.css` | Arayüz ve ana ekran stilleri |
 | `css/yazi.woff` | Roboto Condensed yazı tipi (SIL OFL), Türkçe harflerle küçültülmüş |
 | `js/math.js`, `physics.js`, `rigid.js` | Matematik, kart uçuşu, katı cisim fiziği |

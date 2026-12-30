@@ -40,21 +40,24 @@ def kareler(t):
 if __name__=='__main__':
     a=sys.argv[1:];den='--deneme' in a;T=[int(x) for x in a[1:] if x.isdigit()] or list(range(9));os.makedirs(HED,exist_ok=True)
     if a[0]=='dost':
-        c=Ciz('dost.glsl');W,H=(128,160) if den else (256,320)
+        import subprocess;from cevir import derle_dost
+        os.makedirs('/tmp/oc',exist_ok=True);prg=derle_dost();W,H=(192,240) if den else (384,480)
         for t in T:
-            K=kareler(t);S=Image.new('RGBA',(W*6,H*4))
-            for i,k in enumerate(K):S.paste(c.al(W,H,poz(t,**json.loads(json.dumps(k)))),(i%6*W,i//6*H))
-            S.save(f'/tmp/dost{t}.png' if den else os.path.join(HED,f'd{t}.webp'),**({} if den else dict(quality=84,method=6)));print(t,flush=True)
-        c.son()
+            K=kareler(t);K=[K[i] for i in(0,6,12,20)] if den else K;f=f'/tmp/oc/d{t}'
+            with open(f+'.txt','w') as g:
+                for k in K:q=poz(t,**json.loads(json.dumps(k)));g.write(' '.join(map(str,[t,*q['uBas'],*q['uGoz'],*q['uYuz'],*q['uGov'],*q['uElL'],*q['uElR'],*q['uAyL'],*q['uAyR']]))+'\n')
+            subprocess.run([prg,str(W),str(H),f+'.txt',f+'.raw'],check=True);D=open(f+'.raw','rb').read();n=W*H*4;S=Image.new('RGBA',(W*(len(K) if den else 6),H*(1 if den else 4)))
+            for i in range(len(K)):S.paste(Image.frombytes('RGBA',(W,H),D[i*n:i*n+n]),((i if den else i%6)*W,0 if den else i//6*H))
+            S.save(f'/tmp/dost{t}.png' if den else os.path.join(HED,f'd{t}.webp'),**({} if den else dict(quality=82,method=6)));print(t,flush=True)
     if a[0]=='esya':
         # ad: tür, genişlik, yükseklik, dünya yüksekliği, renk türü
         L=dict(kafesA=(0,300,320,2.3,0),kafesO=(1,300,320,2.3,0),kapi=(2,180,256,1.76,0),kilit=(3,96,120,2.0,0),kilitA=(4,112,128,2.3,0),halka=(5,48,80,1.74,0),halkaY=(6,36,80,1.74,0),agirlik=(7,96,96,1.95,0),sandik=(8,112,112,2.05,0),
           elma=(9,80,80,1.75,0),kemik=(10,96,80,1.5,0),havuc=(11,80,112,2.15,0),muz=(12,96,72,1.55,0),balik=(13,104,72,1.25,0),dugme=(14,96,96,2.0,0),dugmeB=(15,96,96,2.0,0),altin=(16,112,112,2.0,0),varil=(17,88,120,2.3,0),fener=(18,64,112,2.3,0),tampon=(19,112,112,2.0,0),disli=(20,120,120,2.0,0),
           pervane=(21,128,128,2.0,0),makara=(27,80,80,2.0,0),yildiz=(28,128,128,2.0,0),para=(29,72,72,2.0,0),kalp=(30,72,72,2.0,0),gecit=(31,60,128,2.05,0),kart0=(33,84,116,1.9,0),kart1=(33,84,116,1.9,1),kart2=(33,84,116,1.9,2),kart3=(33,84,116,1.9,3),kart4=(33,84,116,1.9,4),tas=(22,128,128,4.,0),ahsap=(23,128,128,4.,0),metal=(24,128,128,4.,0),buz=(25,128,128,4.,0))
-        c=Ciz('esya.glsl');W=1024;x=y=sat=0;Y={};R=[]
+        c=Ciz('esya.glsl');W=1024;Q=1.5;x=y=sat=0;Y={};R=[]
         for ad,(t,w,h,b,v) in sorted(L.items(),key=lambda q:-q[1][2]):
             if x+w+2>W:x=0;y+=sat+2;sat=0
-            R.append((c.al(w,h,dict(uTur=t,uBoy=[b],uV=[v])),x,y));Y[ad]=[x,y,w,h];x+=w+2;sat=max(sat,h)
-        S=Image.new('RGBA',(W,y+sat))
-        for i,X,Z in R:S.paste(i,(X,Z))
+            R.append((c.al(int(w*Q),int(h*Q),dict(uTur=t,uBoy=[b],uV=[v])),x,y));Y[ad]=[x,y,w,h];x+=w+2;sat=max(sat,h)
+        S=Image.new('RGBA',(int(W*Q),int((y+sat)*Q)))
+        for i,X,Z in R:S.paste(i,(int(X*Q),int(Z*Q)))
         S.save(os.path.join(HED,'esya.webp'),quality=88,method=6);json.dump(Y,open('/tmp/esya.json','w'));G=Image.new('RGBA',S.size,(70,90,110,255));G.alpha_composite(S);G.convert('RGB').save('/tmp/esya.png');print(S.size,json.dumps(Y));c.son()

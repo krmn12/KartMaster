@@ -176,3 +176,12 @@ Denetim: `test/tarayici/goruntu.py`.
 - 50 bölümün sayısı, amaç sırası ve ödül kuralları aynıdır; yerleşimler yeniden tasarlandı. 3 yıldız sınırı çözücünün bulduğu en az kart sayısıdır.
 - Kayıt anahtarı `kmk` ve alanları aynıdır; yalnız `yen` (yenilgi sayısı) ve `ses` eklendi.
 - Düzeltilen hata: tuval, alttaki kart şeridi dolmadan ölçülüyordu; dokunma noktası kayıyordu.
+
+### Kurtarma: ikinci tur (30 Aralık 2026, akşam)
+
+- Sekiz ortam baştan çizildi (`tools/kurtarma/ortam.glsl`): yumuşak gölge, sis içi ışık, su yansıması, ıslak zemin. Karakterlere gerçek tüy tabakası eklendi. Resimler 1,5 kat büyük.
+- Çizim çözünürlüğü telefona göre ayarlanır (en çok 2,6 kat); kare hızı düşerse kendiliğinden azalır.
+- Parmağın çizdiği yol ekranda gösterilmez. İlk bölümdeki hareketli parmak izi de kaldırıldı.
+- Mod kart vermez. Kart listesi ve resimleri ana oyundan gelir (`kurKart`, ui.js). Bir bölümdeki atış hakkı Bölümler'deki `HAK` kuralıdır; oyuncunun en düşük nadirlikteki kartı sınırsızdır.
+- Zincir Nadir veya üstünü, altın mekanizma Efsanevi veya Destansı kartı ister. Oyuncuda yoksa bölüm başlamaz, ekran sandıklara yönlendirir. Kart isteyen bölümler: 9, 14, 19, 22, 28, 29, 32, 33, 41, 46, 47 (Nadir) ve 27, 38, 43, 50 (Efsanevi).
+- Bölüm ödülü olarak daha önce kazanılan tek kullanımlık kartlar (`inv`) korunur ve kullanılabilir.

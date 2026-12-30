@@ -129,17 +129,30 @@ vec3 renk(vec3 p,float id,out float ru,out float sp,out float ss_){
  return c;}
 float golge(vec3 p,vec3 l){float r=1.,t=.03;for(int i=0;i<26;i++){float d=map(p+l*t).d;r=min(r,9.*d/t);t+=clamp(d,.02,.12);if(r<.01||t>2.2)break;}return clamp(r,0.,1.);}
 float aoo(vec3 p,vec3 n){float a=0.,w=1.;for(int i=1;i<6;i++){float h=.035*float(i);a+=(h-map(p+n*h).d)*w;w*=.75;}return clamp(1.-a*2.6,0.,1.);}
+/* tek ışık hesabı: yüzey ve tüy aynı yerden alır */
+struct IS{vec3 L,L2,L3;};
+vec3 isikla(vec3 p,vec3 n,vec3 al,vec3 v,float id,bool po,float ru,float sp,float se,float ao,float sh,IS q){float nl=dot(n,q.L),wr=po?.42:se*.5;float df=clamp((nl+wr)/(1.+wr),0.,1.);
+ vec3 c=al*(vec3(2.05,1.74,1.38)*df*mix(.22,1.,sh)+vec3(.30,.40,.62)*(.55+.45*n.y)*ao+vec3(.40,.30,.22)*(.5-.5*n.y)*ao+vec3(.22,.20,.20)*clamp(dot(n,q.L3),0.,1.)*ao);
+ c+=al*vec3(.9,.25,.12)*se*.25*(1.-abs(nl))*ao;float fr=pow(1.-clamp(dot(n,v),0.,1.),3.);
+ c+=(po?al*.9+.07:vec3(.35))*vec3(.55,.85,1.35)*(clamp(dot(n,q.L2)+.15,0.,1.))*(.35+2.2*fr)*(po?1.:.45)*ao;if(po)c+=al*vec3(1.25,1.05,.8)*fr*.55*sh;
+ vec3 hh=normalize(q.L+v);float a=max(ru*ru,.002);float nh=max(dot(n,hh),0.),D=a*a/(PI*pow(nh*nh*(a*a-1.)+1.,2.));c+=vec3(1.,.95,.86)*min(D,60.)*sp*.10*sh*max(nl,0.);
+ if(sp>.4){vec3 rf=reflect(-v,n);float e=ss(.1,.9,rf.y);c+=mix(vec3(.10,.09,.10),vec3(.65,.80,1.),e)*sp*.12*(.3+fr)*ao;}return c;}
+/* ağız ve göz çevresinde tüy kısalır */
+float kisa(vec3 p){vec3 q=bas(p);if(q.z<.05)return 1.;float m=ss(.09,.36,length((q.xy-vec2(0,agizY()+.03))*vec2(1.,.95)));for(int i=0;i<2;i++){vec3 g=gozM(i==0?-1.:1.);m=min(m,ss(gozRr()*.95,gozRr()*1.7,length(q.xy-g.xy)));}return mix(.16,1.,m);}
+float tuyB(float id){float l=uTur==1||uTur==6?.040:uTur==5||uTur==4?.062:uTur==3?.050:.054;return id==4.?.004:id==9.?l*.42:id==23.?l*.8:l;}
+vec3 ton(vec3 c){c=c*(1.+c*.10)/(1.+c*.66);c=pow(max(c,0.),vec3(1./2.05));float g_=dot(c,vec3(.3,.59,.11));return clamp(mix(vec3(g_),c,1.20),0.,1.);}
 vec4 ciz(vec2 uv){vec3 ro=vec3(0,1.32,7.5),ta=vec3(0,1.12,0),f=normalize(ta-ro),r=normalize(cross(f,vec3(0,1,0))),u=cross(r,f);vec3 rd=normalize(f*6.1+r*uv.x+u*uv.y);
- float gy=uGov.x;mat2 T=R2(gy);ro.xz=T*ro.xz;rd.xz=T*rd.xz;float t=5.6,d=1.;int i=0;for(;i<190;i++){d=mapd(ro+rd*t);if(d<.0012||t>9.6)break;t+=d*.62;}
- if(t>9.6||d>.006)return vec4(0);vec3 p=ro+rd*t;float id=map(p).id;bool po=postlu(id);vec3 n=nor(p,po?.0045:.0016);if(id==3.){vec3 q=bas(p);}
- float ru,sp,se;vec3 al=renk(p,id,ru,sp,se);if(po){float k=post(p,id);al*=.62+.75*k;}al=pow(max(al,0.),vec3(1.9));
- vec3 v=-rd,L=normalize(vec3(-.52,.74,.62)),L2=normalize(vec3(.95,.35,-.42)),L3=normalize(vec3(.35,.05,.95));L.xz=T*L.xz;L2.xz=T*L2.xz;L3.xz=T*L3.xz;
- float ao=aoo(p,nor(p,.02)),sh=golge(p+n*.02,L);float nl=dot(n,L),wr=po?.35:se*.5;float df=clamp((nl+wr)/(1.+wr),0.,1.);
- vec3 c=al*(vec3(2.15,1.92,1.64)*df*mix(.30,1.,sh)+vec3(.42,.52,.72)*(.55+.45*n.y)*ao+vec3(.42,.34,.28)*(.5-.5*n.y)*ao+vec3(.40,.36,.34)*clamp(dot(n,L3),0.,1.)*ao);
- c+=al*vec3(.9,.25,.12)*se*.25*(1.-abs(nl))*ao;
- float fr=pow(1.-clamp(dot(n,v),0.,1.),3.);c+=(po?al+.10:vec3(.35))*vec3(.55,.80,1.25)*(clamp(dot(n,L2)+.15,0.,1.))*(.35+1.9*fr)*(po?1.:.45)*ao;if(po)c+=al*vec3(1.2,1.05,.85)*fr*.55*sh;
- vec3 hh=normalize(L+v);float a=max(ru*ru,.002);float nh=max(dot(n,hh),0.),D=a*a/(PI*pow(nh*nh*(a*a-1.)+1.,2.));c+=vec3(1.,.95,.86)*min(D,60.)*sp*.10*sh*max(nl,0.);
- if(sp>.4){vec3 rf=reflect(-v,n);float e=ss(.1,.9,rf.y);c+=mix(vec3(.10,.09,.10),vec3(.65,.80,1.),e)*sp*.12*(.3+fr)*ao;}
- if(id==3.){/* iki parlak yansıma */vec3 q=bas(p);vec3 e=normalize(q-gozM(sign(q.x)));float h1=ss(.24,.17,length(e.xy-vec2(-.26,.36))),h2=ss(.12,.07,length(e.xy-vec2(.24,-.26)));c=mix(c,vec3(1.35),max(h1,h2*.75));c*=mix(.45,1.,ss(.95,.35,e.y));}
- c=c*(1.+c*.12)/(1.+c*.62);c=pow(max(c,0.),vec3(1./2.05));float g_=dot(c,vec3(.3,.59,.11));c=mix(vec3(g_),c,1.16);return vec4(clamp(c,0.,1.),1.);}
-void main(){vec4 s=vec4(0);for(int i=0;i<3;i++)for(int j=0;j<3;j++){vec2 o=(vec2(i,j)+.5)/3.;vec2 uv=((floor(gl_FragCoord.xy)+o)/uRes-.5)*vec2(uRes.x/uRes.y,1.)*2.08;vec4 c=ciz(uv);s.rgb+=c.rgb*c.a;s.a+=c.a;}O=vec4(s.rgb/max(s.a,1.),s.a/9.);}
+ float gy=uGov.x;mat2 T=R2(gy);ro.xz=T*ro.xz;rd.xz=T*rd.xz;IS q;q.L=normalize(vec3(-.52,.74,.62));q.L2=normalize(vec3(.95,.35,-.42));q.L3=normalize(vec3(.35,.05,.95));q.L.xz=T*q.L.xz;q.L2.xz=T*q.L2.xz;q.L3.xz=T*q.L3.xz;vec3 v=-rd;
+ float t=5.6;vec3 col=vec3(0);float alp=0.;bool isi=false;vec3 n=vec3(0,0,1),al=vec3(0);float ao=1.,sh=1.,ru=.7,sp=0.,se=0.,oid=-1.;int say=0;
+ for(int i=0;i<420;i++){vec3 p=ro+rd*t;H h=map(p);bool po=postlu(h.id);float L=po?tuyB(h.id):0.;if(po&&h.d<.08&&(h.id==2.||h.id==23.))L*=kisa(p);
+  if(h.d<.0012){/* deri ya da sert yüzey */float id=h.id;n=nor(p,.0022);vec3 a2=renk(p,id,ru,sp,se);if(po)a2*=h.id==2.||h.id==4.||h.id==23.?mix(.97,.50,h.id==4.?0.:kisa(p)):.5;a2=pow(max(a2,0.),vec3(1.9));ao=aoo(p,nor(p,.02));sh=golge(p+n*.02,q.L);vec3 c=isikla(p,n,a2,v,id,po,ru,po?0.:sp,se,ao,sh,q);
+   if(id==3.){vec3 b=bas(p);vec3 e=normalize(b-gozM(sign(b.x)));float h1=ss(.24,.17,length(e.xy-vec2(-.26,.36))),h2=ss(.12,.07,length(e.xy-vec2(.24,-.26)));c=mix(c,vec3(1.9),max(h1,h2*.75));c*=mix(.45,1.,ss(.95,.35,e.y));}
+   col+=(1.-alp)*ton(c);alp=1.;break;}
+  if(po&&h.d<L){float y=h.d/L;if(!isi||(say%7)==0||oid!=h.id){n=nor(p,.020);al=pow(max(renk(p,h.id,ru,sp,se),0.),vec3(1.9));if(!isi){ao=aoo(p,n);sh=golge(p+n*.045,q.L);}isi=true;oid=h.id;}say++;
+   /* tutam: kök yönüne taranmış ince teller */vec3 k=p-n*h.d*.75;k.y+=h.d*.9;vec3 b=h.id==2.||h.id==4.||h.id==23.?bas(k):k;float ince=ns(b*vec3(112.,26.,112.)+ns(b*9.)*3.),orta=ns(b*vec3(26.,9.,26.)+7.);float g=ince*.62+orta*.38;float de=ss(y*.62+.16,y*.62+.36,g);
+   if(de>.02){vec3 tn=normalize(n+vec3(ince-.5,orta-.62,ince-.5)*.75);vec3 c=isikla(p,tn,al*(.80+.55*orta)*(.86+.34*ince),v,h.id,true,.6,.0,0.,ao*mix(.42,1.,y),sh*mix(.55,1.,y),q);float a=de*.42;col+=(1.-alp)*a*ton(c);alp+=(1.-alp)*a;if(alp>.985){col/=alp;alp=1.;break;}}
+   t+=.0042;}
+  else t+=max((h.d-(h.d<.09?tuyB(1.)*0.+(po?L:0.):0.))*.62,.0025);
+  if(t>9.6)break;}
+ return vec4(alp>0.?col/alp:col,alp);}
+void main(){vec4 s=vec4(0);for(int i=0;i<3;i++)for(int j=0;j<3;j++){vec2 o=(vec2(i,j)+.5)/3.;vec2 uv=((floor(gl_FragCoord.xy)+o)/uRes-.5)*vec2(uRes.x/uRes.y,1.)*2.08;vec4 c=ciz(uv);s.rgb+=c.rgb*c.a;s.a+=c.a;}O=vec4(s.rgb/max(s.a,1e-3),s.a/9.);}

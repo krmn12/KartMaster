@@ -7,7 +7,9 @@ def b(ad,x,ek=''):
     global ok,n;n+=1;ok+=bool(x);print(' ok  ' if x else 'KALDI',ad,str(ek)[:300],flush=True)
 J=o.J
 def kay(d):
-    pg.goto(TEK);J(f"localStorage.setItem('kmk',JSON.stringify({json.dumps(d)}))");pg.goto(TEK);pg.wait_for_function("window.KM&&document.querySelectorAll('#grid button').length==50");W(300)
+    pg.goto(TEK);J(f"localStorage.setItem('kmk',JSON.stringify({json.dumps(d)}))");pg.goto(TEK);pg.wait_for_function("window.KM&&document.querySelectorAll('#grid button').length==50");W(300);kol(range(5))
+HEP=[dict(id=i,ad=a,r=q,lv=1) for i,a,q in(('k001','Çelik Bıçak',0),('k041','Buz Oku',1),('k071','Fırtına Kartı',2),('k086','Anka Kartı',3),('k096','Ejderha Kralı',4))]
+def kol(R):J(f"KM.kol({json.dumps([c for c in HEP if c['r'] in R])},'')")
 KY="JSON.parse(localStorage.kmk)"
 # 1 kaynak
 E=re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]')
@@ -45,12 +47,20 @@ b('50 bölüm sayfada bitirildi; altın, yıldız, kilit, envanter kuralları',n
 J("KM.dur=false");J("KM.start(1)");J("KM.ilerle(.4)")
 c0=d['coin'];q=S['1'][0]['P'];ciz(q);J("KM.ilerle(14)");d2=J(KY);b('tekrar oynanışta 5+5 altın, yıldız düşmez',d2['coin']==c0+10 and d2['stars']['1']==3,d2['coin']-c0)
 # 6 envanter kartı harcanır, yenilgi ve yardım
-kay(dict(coin=5,stars={'1':3},inv=[0,1,0,0,0],open=5));J("KM.start(1)");J("KM.sec(1)");J("KM.firlat(KURT.yolYap(Array.from({length:40},(_,i)=>[200-i*4,600-i*5])))");d=J(KY);b('özel kart envanterden düşer',d['inv'][1]==0)
+kay(dict(coin=5,stars={'1':3},inv=[0,1,0,0,0],open=5));kol([0]);J("KM.start(1)");J("KM.sec(1)");J("KM.firlat(KURT.yolYap(Array.from({length:40},(_,i)=>[200-i*4,600-i*5])))");d=J(KY);b('kazanılmış tek kullanımlık kart düşer',d['inv'][1]==0)
 for t in range(2):
     J("KM.start(1)")
     for _ in range(9):J("KM.sec(0)");J("KM.firlat(KURT.yolYap(Array.from({length:40},(_,i)=>[200-i*4,600-i*2])))");J("KM.ilerle(3)")
     b(f'kart bitince yenilgi ekranı {t+1}',J("KM.mod")=='sonuc' and J("!!document.getElementById('again')&&!document.getElementById('next')"))
 d=J(KY);b('yenilgi altın ve ilerlemeyi bozmaz',d['coin']==5 and d['open']==5 and d['stars']=={'1':3});pg.locator('#again').click();b('iki yenilgiden sonra +1 kart',J("KM.left")==5,J("KM.left"))
+# 6b kendi kartları
+kay(dict(coin=0,stars={},inv=[0]*5,open=50));kol([0]);J("KM.start(9)");b('Nadir kartı olmayan zincirli bölümü oynayamaz',J("KM.mod")=='eksik' and 'Nadir' in J("document.querySelector('#panel h2').textContent") and not J("KM.firlat(KURT.yolYap([[200,600],[200,500],[200,300]]))"))
+kol([0,1]);b('kart gelince aynı bölüm açılır',J("KM.mod")=='oyun' and J("KM.kal.join()")=='99,4,0,0,0',J("KM.kal"))
+kol([0,1,2]);J("KM.start(27)");b('altın mekanizma Efsanevi ister',J("KM.mod")=='eksik');kol([0,4]);J("KM.start(27)");b('Destansı da açar',J("KM.mod")=='oyun');kol([1]);J("KM.start(1)");b('tek kart varsa o sınırsız atılır, olmayan verilmez',J("KM.kal.join()")=='0,99,0,0,0',J("KM.kal"))
+kol([0]);J("KM.start(1)");J("[...document.querySelectorAll('#cards button')][1].click()");b('olmayan kart seçilemez, nedeni yazar','kartın yok' in J("document.getElementById('ad').textContent") and J("document.querySelector('#cards .on').getAttribute('aria-label')").startswith('Sıradan'),J("document.querySelector('#cards .on').getAttribute('aria-label')"));kol(range(5))
+# 6c çizerken ekranda çizgi yok: parmak gezerken tuval, çizmeden önceki hâlinden yalnız kart çevresinde farklı
+J("KM.dur=true;KM.start(2)");W(400)
+J("window.ALAN=()=>{const c=document.getElementById('c'),g=KM.G();return c.getContext('2d').getImageData(g.ox+40*g.s,g.oy+300*g.s,60*g.s,120*g.s).data};window.AA=ALAN()");ciz([(200,600),(70,360),(60,200)],False);W(200);f=J("(()=>{const b=ALAN();let m=0;for(let i=0;i<b.length;i+=4)if(Math.abs(b[i]-AA[i])+Math.abs(b[i+1]-AA[i+1])+Math.abs(b[i+2]-AA[i+2])>120)m++;return m/(b.length/4)})()");C.send('Input.dispatchTouchEvent',dict(type='touchCancel',touchPoints=[]));b('çizilen yol ekranda görünmez',f<.004,f);J("KM.dur=false;0")
 # 7 kurtuluş sahnesi kare kare
 J("KM.start(2)");J("KM.ilerle(.4)");J("KM.firlat(KURT.yolYap(%s.flatMap((p,i,a)=>i?Array.from({length:20},(_,j)=>[a[i-1][0]+(p[0]-a[i-1][0])*(j+1)/20,a[i-1][1]+(p[1]-a[i-1][1])*(j+1)/20]):[p])))"%json.dumps(S['2'][0]['P']));KR=set()
 for _ in range(160):J("KM.ilerle(.05)");J("KM.ciz()");KR.add(J("KM.sahne?KM.kare:-1"))
@@ -60,10 +70,11 @@ J("KM.start(1)");SU=[]
 for i in range(1,51):
     J(f"KM.start({i})");W(25);SU.append(J("(()=>{KM.ciz();const t=performance.now();for(let i=0;i<10;i++)KM.ciz();return(performance.now()-t)/10})()"))
 b('çizim komutları kare başına kısa',max(SU)<16,f'en çok {max(SU):.1f} ms, ort {sum(SU)/50:.1f} ms (işlemcide, bu bilgisayar)')
-YK=sum(os.path.getsize(os.path.join(KOK,'assets/k',f)) for f in os.listdir(os.path.join(KOK,'assets/k')));b('görsellerin toplamı 2,5 MB altında',YK<2.5e6,f'{YK/1e6:.2f} MB')
+YK=sum(os.path.getsize(os.path.join(KOK,'assets/k',f)) for f in os.listdir(os.path.join(KOK,'assets/k')));b('görsellerin toplamı 5 MB altında',YK<5e6,f'{YK/1e6:.2f} MB')
 # 9 oyun içinden: açılış, altın bağı, kapanış
 for e,(w,h) in enumerate(((320,568),(393,739),(430,932),(844,390))):
     pg.set_viewport_size(dict(width=w,height=h));W(250);T=J("(()=>{const g=KM.G(),r=document.getElementById('cards').getBoundingClientRect();return[g.ox>=-1,g.oy+g.s*60>=-1,g.oy+640*g.s<=g.h+1,r.bottom<=innerHeight+1,document.documentElement.scrollWidth<=innerWidth]})()");b(f'ekran {w}×{h}',all(T),T)
-pg.set_viewport_size(dict(width=393,height=739));o.ac(False);J("SAVE.reset();localStorage.removeItem('kmk');DO('rescue')");W(1800);J("(()=>{const w=document.getElementById('rescue').contentWindow;w.KM.save().coin=33;w.document.getElementById('ses').onclick()})()");W(200)
+pg.set_viewport_size(dict(width=393,height=739));o.ac(False);J("SAVE.reset();localStorage.removeItem('kmk');DO('rescue')");W(1800);kk=J("document.getElementById('rescue').contentWindow.KM.kal.join()");b('oyun içinde yalnız koleksiyondaki kartlar gelir',kk=='0,99,0,0,0',kk);b('kart resmi oyundan gelir',J("!!document.getElementById('rescue').contentWindow.document.querySelector('#cards img')"))
+J("(()=>{const w=document.getElementById('rescue').contentWindow;w.KM.save().coin=33;w.document.getElementById('ses').onclick()})()");W(200)
 J("document.getElementById('rescue').contentWindow.document.getElementById('out').onclick()");W(300);b('çıkış ana menüye döner',J("document.getElementById('rescue').hidden"))
 b('hata yok',not o.hata,o.hata[:3]);print(f'{ok}/{n}');o.kapat();sys.exit(ok!=n)

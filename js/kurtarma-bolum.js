@@ -8,7 +8,7 @@ const KURTB=(()=>{const g=1,ip=(x,y,L,yuk,o)=>({t:'ip',x,y,L,yuk,...o}),zn=(x,y,
  const B=[
  /* ---- orman ---- */
  ['İlk Lokma','Parmağını karttan ipe doğru sürükle, bırak',ip(200,90,120,yem)],
- ['İki Halat','İki ipi tek çizgiyle kesebilirsin',ip(120,110,110,agi,G),ip(280,110,110,agi,G)],
+ ['İki Halat','İki ipi tek atışta kesebilirsin',ip(120,110,110,agi,G),ip(280,110,110,agi,G)],
  ['Kütük Köprü','Kütüğün yanından dolaştırarak çiz',dg(200,170,null,G),dv(120,270,160,18,A)],
  ['Ağaç Ev','',ip(90,80,120,san,G),dg(310,170,null,G),dv(230,230,150,16,A),dv(150,80,16,130,A)],
  ['Düşen Ağırlık','Ağırlık plakaya düşünce kilit açılır',ip(200,70,90,agi),pl(200,320,null,G),dv(140,320,120,18,A)],

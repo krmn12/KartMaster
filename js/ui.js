@@ -232,10 +232,14 @@ ACT.duel=()=>open('duel','Düello',body(`<div class="row fr" style="--b:#ff3a30"
  <button class="btn red fr" data-a="start:duel:0">Düelloyu başlat</button>
  <p class="soft">Uzaktaki oyunculara karşı çevrimiçi eşleşme henüz yok. Bunun için oyuna bir sunucu eklenmesi gerekiyor.</p>`));
 /* ---- kurtarma ---- */
-ACT.rescue=()=>{const f=$('rescue');f.hidden=false;if(!f.getAttribute('src'))f.src='kurtarma.html';CM.hide(true)};
+ACT.rescue=()=>{const f=$('rescue');f.hidden=false;if(!f.getAttribute('src'))f.src='kurtarma.html';else kurKart();CM.hide(true)};
+/* kurtarma modu oyuncunun kendi kartlarıyla oynanır: liste ve kart resimleri buradan gider */
+const kurKart=()=>$('rescue').contentWindow.postMessage({km:'kartlar',el:d().card,L:CARDS.filter(c=>d().cards[c.id]).map(c=>({id:c.id,ad:c.ad,r:c.r,lv:d().cards[c.id]}))},'*');
 addEventListener('message',e=>{if(e.source!=$('rescue').contentWindow||!e.data)return;const m=e.data;
  if(m.km=='coin'&&isFinite(m.v)){const x=m.v-d().kmk;d().kmk=m.v;if(x>0&&x<2000)gain(x,0,x/10);else SAVE.put()}
- if(m.km=='out'){$('rescue').hidden=true;CM.hide(false);showHome()}});
+ if(m.km=='kart?')kurKart();
+ if(m.km=='resim?'&&CARDS.some(c=>c.id==m.id&&d().cards[c.id])){let u='';try{u=CARDART.thumb(m.id).toDataURL('image/png')}catch(x){}if(u)e.source.postMessage({km:'resim',id:m.id,u},'*')}
+ if(m.km=='out'){$('rescue').hidden=true;CM.hide(false);showHome();if(m.git=='sandik')ACT.sandik()}});
 
 /* ---- kartlar ---- */
 const price=c=>c.odul?'':c.elmas?`${G}${c.elmas}`:`${C}${fmt(c.fiyat)}`;
