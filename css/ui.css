@@ -187,7 +187,7 @@ input{font:700 17px "Roboto Condensed",sans-serif;color:#fff;background:#0008;bo
 /* hikâyede kayıt bildirimi üst çubuğun ve ipucunun altında durur */
 #play.sg:not([hidden])~#toast,#stage:has(#play.sg:not([hidden])) #toast{top:auto;bottom:47%;padding:7px 14px;font-size:15px}
 /* kısa ekranlar: başla düğmesi hep görünsün */
-.hkd .gb{position:sticky;bottom:10px;z-index:2}
+.hkd .gb{position:sticky;bottom:0;z-index:2;width:calc(100% + 5cqw);margin:0 -2.5cqw;padding:5cqw 0 2.2cqw;background:linear-gradient(#0b0d1c00,#0b0d1cf2 30%);animation:none}.hkd .gb img{width:52cqw;animation:go 1.8s infinite}
 @media (min-aspect-ratio:1/2){.sahne{aspect-ratio:2.9}}
 
 /* ---- kule yıkımı menüsü ---- */

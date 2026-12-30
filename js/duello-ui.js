@@ -6,11 +6,11 @@ const q=s=>pl.querySelector(s),kim=()=>({ad:d().ad,av:+d().av||0,sv:SAVE.level()
 /* ---- giriş ekranı ---- */
 ACT.duel=()=>{birakAg();KMUI.geri=null;const dd=d().duello||{};
  open('duel','Düello',body(`<div class="dlk fr">${av(kim())}<div><b>${esc(d().ad)}</b><span>Seviye ${SAVE.level()}</span></div><div class="dlp"><b>${dd.puan||1000}</b><span>Derece</span></div></div>
- <div class="row fr dlr" style="--b:#ffcf4a"><div><b>Çevrimiçi düello</b><span id="dldr">Sunucu aranıyor…</span></div><button class="btn red fr" data-a="dlAra" ${durum?'':'disabled'}>Rakip bul</button></div>
+ <div class="row fr dlr" style="--b:#ffcf4a"><div><b>Çevrimiçi düello</b><span id="dldr">Bakılıyor…</span></div><button class="btn red fr" data-a="dlAra" ${durum?'':'disabled'}>Rakip bul</button></div>
  <div class="row fr" style="--b:#3a8bff"><div><b>Antrenman</b><span>Rakip bottur. Derece ve ödül vermez.</span></div><button class="btn fr" data-a="dlAnt">Başla</button></div>
  <div class="row fr"><div><b>Aynı telefonda iki oyuncu</b><span>Sırayla beşer kart atarsınız.</span></div><button class="btn fr" data-a="start:duel:0">Başla</button></div>
  <div class="dlh fr"><b>Nasıl oynanır</b><p>İki oyuncu aynı hedeflere aynı anda atar. 5 atış, çok puan alan kazanır; eşitlikte ek atış yapılır. Kendi elinden başkasını görmezsin.</p><p>${DUEL.HALKA.map(h=>h[1]).join(', ')} puan halkalar, ${DUEL.CAN} puan altın çan. Rüzgâr kartı iter; direğin yanından yay çizerek dolaş.</p></div>`));
- DAG.yokla().then(r=>{durum=r;if(KMUI.cur!='duel')return;const e=document.getElementById('dldr'),b=scr.querySelector('[data-a=dlAra]');if(!e)return;e.textContent=r?`Sunucu açık. Şu an ${r.cevrim} oyuncu bağlı.`:'Çevrimiçi sunucu henüz bağlı değil. Gerçek rakiple oynamak için sunucunun açılması gerekir.';if(b)b.disabled=!r})};
+ DAG.yokla().then(r=>{durum=r;if(KMUI.cur!='duel')return;const e=document.getElementById('dldr'),b=scr.querySelector('[data-a=dlAra]');if(!e)return;e.textContent=r?`Sunucu açık. Şu an ${r.cevrim} oyuncu bağlı.`:'Gerçek rakiple maç şu an kapalı. O zamana kadar antrenmanla çalışabilirsin.';if(b){b.disabled=!r;b.hidden=!r;const s=b.closest('.row');if(!r&&s)s.parentNode.insertBefore(s,s.parentNode.querySelector('.dlh'))}})};
 const birakAg=()=>{clearInterval(zam);zam=null;if(ag){ag.kapat();ag=null}mac=tur=null};
 /* ---- rakip arama ---- */
 ACT.dlAra=()=>{birakAg();aranan=performance.now();modal(`<h2>Rakip aranıyor</h2><div class="dlara"><i></i><i></i><i></i></div><p id="dlsn">0:00</p><p class="soft">Derecesi sana yakın bir oyuncu bekleniyor.</p><button class="btn fr" data-a="dlVaz">Vazgeç</button>`);ag=DAG.Uzak(kim(),al);zam=setInterval(()=>{const e=document.getElementById('dlsn');if(e)e.textContent=sn(performance.now()-aranan)},500)};

@@ -1,18 +1,19 @@
 /* ---------- OYUNCU REHBERİ: uygulamalı ilk bölüm, hedef işareti, duruma göre ipucu. Kart atışını hiçbir zaman engellemez ---------- */
 const makeRehber=c=>{ /* c: {pl, TW, project, kI, acik} */
  const EL='<svg viewBox="0 0 64 78" aria-hidden="true"><path d="M22 6c4 0 7 3 7 7v20l3-1c3-1 6 0 7 3 3-2 7-1 8 2 4-1 8 1 9 6 2 8 1 14-1 20-2 7-7 12-15 12H31c-6 0-9-3-12-8L6 48c-2-4-1-7 2-9 3-1 6 0 8 2l-1-28c0-4 3-7 7-7z" fill="#fff6e6" stroke="#2a1408" stroke-width="3" stroke-linejoin="round"/><path d="M31 34v11M40 36v9M48 39v7" stroke="#2a1408" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
- let n=0,ad='',t=0,tB=0,bos=0,raf=0,kat=null,son=0,yaz='',oa0=0,k0=0,at0=0,yk=0,on=false;
+ let n=0,ad='',t=0,tB=0,bos=0,raf=0,kat=null,son=0,yaz='',oa0=0,k0=0,at0=0,isk=0,yk=0,on=false;
  const ekran=()=>{const T=c.TW();return T.on?T.kalan().map(p=>c.project(p)).filter(q=>isFinite(q[0])):[]};
  const de=(h,s)=>{const e=c.pl.querySelector('.tut');if(!e)return;if(!h){e.hidden=true;yaz='';return}if(yaz==h)return;yaz=h;e.innerHTML=h;e.hidden=false;e.classList.remove('gir');void e.offsetWidth;e.classList.add('gir');e.classList.toggle('iyi',!!s)};
  const el=(x,y,b,a=1)=>{const e=kat.firstElementChild;e.style.opacity=a;if(!a)return;e.style.transform=`translate(${x}px,${y}px) scale(${b?.86:1})`;e.classList.toggle('bas',!!b)};
  const hal=(L)=>{const H=[...kat.querySelectorAll('.hl')];H.forEach((h,i)=>{const p=L[i];h.style.opacity=p?1:0;if(p)h.style.transform=`translate(${p[0]}px,${p[1]}px)`})};
  let on1=null;
  const bit=(m)=>{ad='son';tB=0;if(m)de(m,1);el(0,0,0,0);hal([])};
- function kare(z){if(!on)return;raf=requestAnimationFrame(kare);const dt=Math.min(.1,(z-son)/1000||0);son=z;const T=c.TW();if(!T.on||T.over||T.paused||!kat.isConnected){if(kat.isConnected){el(0,0,0,0);hal([])}return}
+ function kare(z){if(!on)return;raf=requestAnimationFrame(kare);const dt=Math.min(.1,(z-son)/1000||0);son=z;const T=c.TW();if(!T.on||T.over||T.paused||!kat.isConnected){if(kat.isConnected){el(0,0,0,0);hal([]);if(T.on&&T.over&&ad=='at'){if(T.G.isabet)bit('<b>Harika atış!</b> Kart çizdiğin yoldan gider.');else de('')}}return}
   t+=dt;tB+=dt;const w=c.pl.clientWidth,h=c.pl.clientHeight,atti=T.G.atis>at0,ni=!!T.cizimde;
   const k=T.kartYer,iz=(A,v)=>{const q=A[Math.min(A.length-1,Math.max(0,Math.round(v*(A.length-1))))];return q},ciz=(A,m,ta)=>{/* el, gösterilen yolu karttan hedefe çizer */const u=(t%2.6)/2.6,v=Math.min(1,Math.max(0,(u-.16)/.56)),q=iz(A,v);el(q[0],q[1],u>.12&&u<.76,u<.88?1:0);de(m)};
-  if(ad=='at'){/* düz çizgi */if(atti){bit('<b>Harika atış!</b> Kart çizdiğin yoldan gider.');return}
-   if(!ni){if(T.st!='ready')return;const p=ekran()[0]||[w/2,h*.4];hal([p]);ciz([k,[(k[0]+p[0])/2,(k[1]+p[1])/2],p].flatMap((a,i,L)=>i<2?[0,1,2,3,4,5].map(j=>[a[0]+(L[i+1][0]-a[0])*j/6,a[1]+(L[i+1][1]-a[1])*j/6]):[a]),'Parmağını karta koy, hedefe kadar <b>çiz</b> ve <b>bırak</b>.')}
+  if(ad=='at'){/* düz çizgi */if(T.G.isabet){bit('<b>Harika atış!</b> Kart çizdiğin yoldan gider.');return}
+   if(atti){/* kart havada: sonuç belli olana kadar bir şey denmez */el(0,0,0,0);hal([]);if(T.st=='ready'){at0=T.G.atis;isk=1;t=0}else de('');return}
+   if(!ni){if(T.st!='ready')return;const p=ekran()[0]||[w/2,h*.4];hal([p]);ciz([k,[(k[0]+p[0])/2,(k[1]+p[1])/2],p].flatMap((a,i,L)=>i<2?[0,1,2,3,4,5].map(j=>[a[0]+(L[i+1][0]-a[0])*j/6,a[1]+(L[i+1][1]-a[1])*j/6]):[a]),isk?'<b>Iskaladın.</b> Parmağını <b>tam hedefin üstünde</b> bırak.':'Parmağını karta koy, hedefe kadar <b>çiz</b> ve <b>bırak</b>.')}
    else{el(0,0,0,0);hal([]);de('Parmağını <b>hedefe kadar</b> götür ve <b>bırak</b>.')}}
   else if(ad=='bak'){if(Math.abs(T.oa-oa0)>.14){bit('<b>Güzel.</b> Kuleye her yandan bakabilirsin.');return}if(atti||ni){bit();return}de('Üstte boş yere dokunup <b>yana sürükle</b>, kuleye başka açıdan bak.');const u=(t%2.6)/2.6,s=Math.sin(Math.min(1,u/.8)*Math.PI*2);el(w*(.5+.24*s),h*.30,u<.8,u<.8?1:0)}
   else if(ad=='degis'){if(c.kI()!=k0){c.degisti();bit('<b>Tamam.</b> Her kartın işi farklı: kesen, yakan, sarsan.');return}if(atti||ni){bit();return}const e=c.pl.querySelectorAll('.kdk button')[1];if(!e){bit();return}const q=e.getBoundingClientRect(),s=c.pl.getBoundingClientRect(),u=(t%1.6)/1.6;de('Alttan <b>başka bir karta dokun</b>, elindeki kart değişsin.');el(q.left-s.left+q.width*.5,q.top-s.top+q.height*.35+(u<.4?18*(1-u/.4):0),u>.4&&u<.75,1)}
@@ -21,7 +22,7 @@ const makeRehber=c=>{ /* c: {pl, TW, project, kI, acik} */
    else{el(0,0,0,0);de('Engelin yanından geç, <b>hedefin üstünde bırak</b>.')}}
   else{ /* rehber bitti: oyuncu duraklarsa kalan hedefler ışıldar. İlerledikçe daha geç belirir */
    if(ad=='son'&&tB>2.6&&yaz)de('');if(ni||T.st!='ready'||T.G.atis!=at0){bos=0;if(T.G.atis!=at0){at0=T.G.atis;if(ad=='yazi')de('')}}else bos+=dt;hal(n<=80&&bos>5+n*.22&&(bos%7)<4.5?ekran().slice(0,3):[]);}}
- return{basla(no,metin,yeni){this.dur();n=no;t=tB=bos=0;yaz='';yk=0;son=performance.now();kat=document.createElement('div');kat.className='rhb';kat.innerHTML=`<div class="elr">${EL}</div><i class="hl"></i><i class="hl"></i><i class="hl"></i>`;c.pl.append(kat);kat.firstElementChild.style.opacity=0;oa0=c.TW().oa;k0=c.kI();at0=0;
+ return{basla(no,metin,yeni){this.dur();n=no;t=tB=bos=0;yaz='';yk=0;son=performance.now();kat=document.createElement('div');kat.className='rhb';kat.innerHTML=`<div class="elr">${EL}</div><i class="hl"></i><i class="hl"></i><i class="hl"></i>`;c.pl.append(kat);kat.firstElementChild.style.opacity=0;oa0=c.TW().oa;k0=c.kI();at0=0;isk=0;
    ad=!c.acik()?'yok':yeni&&({1:'at',2:'yan',3:'bak'}[no]||(no>3&&c.kart2()?'degis':''))||'yazi';if(ad=='yazi'&&metin)de(metin);if(ad=='yok'){de('');return}on=true;raf=requestAnimationFrame(kare)},
   dur(){on=false;cancelAnimationFrame(raf);on1=null;kat&&kat.remove();kat=null},get ad(){return ad},
   /* neden kaybettin, bir dahakine ne yapmalı */

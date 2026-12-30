@@ -25,7 +25,7 @@ header{padding:8px 10px;text-shadow:0 1px 4px #000}
 canvas{border:2px solid #f0b94a;box-shadow:0 0 22px #ff5a1866}
 button{border:1px solid #f0b94a;background:linear-gradient(#d23a1c,#7c0f10);color:#fff6e6;min-height:44px;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
 footer button{background:linear-gradient(#2a2140,#120c20);color:#fff6e6}footer button.on{background:linear-gradient(#ffd35c,#c07a18);color:#1a0d06}
-#panel{background:#0b0814f0}#panel button{padding:10px 18px}#grid button{padding:2px;background:linear-gradient(#2a2140,#120c20)}
+#panel{background:#0b0814f0;justify-content:flex-start}#panel::before,#panel::after{content:'';margin:auto}#panel h2{margin:8px 0 0}#panel button{padding:10px 18px}#grid button{padding:2px;background:linear-gradient(#2a2140,#120c20)}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&display=swap"></head><body>
 <header><button id="out" aria-label="Ana menü">‹ Menü</button><button id="menu">Bölümler</button><span id="info"></span><span id="coin"></span></header>
 <div id="wrap"><canvas id="c" width="400" height="640"></canvas><div id="panel"></div></div>
@@ -104,7 +104,7 @@ function hud(){
  });
 }
 function panel(html){const p=$('panel');p.innerHTML=html;p.style.display='flex'}
-function menu(){
+function menu(){  $('panel').scrollTop=0;
  panel('<h2>Kurtarma bölümleri</h2><div id="grid"></div>');
  for(let n=1;n<=50;n++){const b=document.createElement('button');
   b.innerHTML=n+'<br>'+'★'.repeat(save.stars[n]||0);b.disabled=n>save.open;b.onclick=()=>start(n);$('grid').append(b)}
@@ -134,7 +134,7 @@ cv.onpointerup=()=>{
  hud();
 };
 function burst(px,py,col){for(let i=0;i<14;i++)parts.push({x:px,y:py,vx:(Math.random()-.5)*220,vy:-Math.random()*200,l:1,col})}
-function text(s,px,py,size){x.font=size+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#1d2a52';x.fillText(s,px,py)}
+function text(s,px,py,size,renk){x.font=size+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle=renk||'#1d2a52';x.fillText(s,px,py)}
 function line(a,b,c,d,col,w){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()}
 function tick(){
  if(card){
@@ -193,7 +193,7 @@ function draw(){
  }
  if(!card&&left||card){const c=card||{x:200,y:580,a:0};x.save();x.translate(c.x,c.y);x.rotate(c.a);
   x.fillStyle=CARDS[card?card.k:sel][1];x.strokeStyle='#1d2a52';x.lineWidth=2;x.fillRect(-11,-16,22,32);x.strokeRect(-11,-16,22,32);text('♠',0,0,15);x.restore()}
- if(L.n==1&&!used)text('Parmağını aşağı çek ve bırak',200,610,15);
+ if(L.n<4&&!used)text('Parmağını aşağı çek ve bırak',200,625,17,'#ffe9b0');
 }
 let last=0,acc=0;
 const kapali=()=>{try{return !!(frameElement&&frameElement.hidden)}catch(e){return false}};
