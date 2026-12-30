@@ -68,6 +68,7 @@ const SES={at:()=>{hisir(.22,2400,.8,.35)},kes:()=>{hisir(.09,3800,1.2,.6);ton(5
 /* ---- oyuncunun kendi kartları: ana oyundaki koleksiyondan gelir, bu mod kart dağıtmaz ----
    Nadirlik aynıdır (0 Sıradan ... 4 Destansı). Sahip olunan kart harcanmaz ama güçlü kartın bir bölümdeki atış hakkı azdır (Bölümler'deki kural).
    save.inv: bölüm ödülü olarak kazanılmış tek kullanımlık kartlar. */
+let ALTIN=null;/* ana oyundaki gerçek altın; üstte bu yazar */
 const HAK=[99,4,3,2,1],RIM={};let KOL=[],ELDE='',hakK=[0,0,0,0,0];
 const sahip=k=>KOL.filter(c=>c.r==k),enAz=()=>KOL.length?Math.min(...KOL.map(c=>c.r)):-1;
 const kartim=k=>{const S=sahip(k);return S.find(c=>c.id==(save.kart||{})[k])||S.find(c=>c.id==ELDE)||S.sort((a,b)=>b.lv-a.lv)[0]||null};
@@ -76,7 +77,7 @@ const hakKur=()=>{const z=enAz();hakK=HAK.map((h,k)=>sahip(k).length?(k==z?99:h)
 const kal=k=>hakK[k]>98?99:hakK[k]+save.inv[k],has=k=>kal(k)>0;
 const yapan=e=>[0,1,2,3,4].some(k=>has(k)&&K.yapar(k,e));/* bu parçayı açabilecek kart var mı */
 const eksik=()=>{let m=0;if(L.n==37)return 0;/* bu bölümde zinciri patlama da koparır */for(const e of W.E)if(K.gerek(e)&&!e.done&&(e.t!='ip'||e.kes<0)&&!yapan(e))m=Math.max(m,K.gerek(e));return m};
-addEventListener('message',e=>{if(e.source!=parent||e.source==self||!e.data)return;const m=e.data;if(m.km=='kartlar'&&Array.isArray(m.L))kolKur(m.L,m.el);if(m.km=='resim'&&RIM[m.id]&&/^data:image\//.test(m.u)){RIM[m.id].onload=()=>{if(L)hud()};RIM[m.id].src=m.u}});
+addEventListener('message',e=>{if(e.source!=parent||e.source==self||!e.data)return;const m=e.data;if(m.km=='altin'&&isFinite(m.v)){ALTIN=m.v;if(L)hud()}if(m.km=='kartlar'&&Array.isArray(m.L))kolKur(m.L,m.el);if(m.km=='resim'&&RIM[m.id]&&/^data:image\//.test(m.u)){RIM[m.id].onload=()=>{if(L)hud()};RIM[m.id].src=m.u}});
 function kolKur(A,el){const once=KOL.map(c=>c.id).join();KOL=A.filter(c=>c&&c.r>=0&&c.r<5).map(c=>({id:''+c.id,ad:''+c.ad,r:c.r|0,lv:c.lv|0}));ELDE=el||'';if(once==KOL.map(c=>c.id).join())return;if(!L)return;if(!used)hakKur();if(!has(sel))sel=Math.max(0,[0,1,2,3,4].findIndex(has));if(mod=='menu')menu();else if(mod=='eksik')start(L.n);hud()}
 /* ---- durum ---- */
 let L,W,sel=0,used,left,hak,ciz=null,parts=[],orb=[],kilitler=[],sahne=null,over=false,winT=0,sars=0,korku=0,ipT=0,acik=0,duvarT={},AR=null,OZ={},ilk=true,gorevT=0,mod='menu',izT=0,bas0=0,KP={i:0,o:0,t:1};
@@ -93,7 +94,7 @@ function eksikPanel(k){mod='eksik';const C=CARDS[k];SES.olmaz();
 function kartSec(k){const S=sahip(k),e=mod;mod='sec';panel(`<h2>${CARDS[k][0]} kartların</h2><div class="ks"></div><button id="kapa">Kapat</button>`);const g=document.querySelector('.ks'),kapa=()=>{$('panel').style.display='none';mod=e;hud()};for(const c of S){const b=document.createElement('button'),i=resimAl(c.id),v=new Image();b.append(v);const koy=()=>{if(i.src)v.src=i.src;else if(b.isConnected)setTimeout(koy,80)};setTimeout(koy,0);const t=document.createElement('span');t.textContent=c.ad;b.append(t);if(kartim(k)==c)b.className='on';b.onclick=()=>{save.kart={...(save.kart||{}),[k]:c.id};store();SES.cik();kapa()};g.append(b)}$('kapa').onclick=kapa}
 const kartRes=(k,X,Z,w,a=0)=>{const c=kartim(k),i=c&&resimAl(c.id);if(!i||!hazir(i))return res('kart'+k,X,Z,w,0,a);const h=w*i.naturalHeight/i.naturalWidth;x.save();x.translate(X,Z);x.rotate(a);x.drawImage(i,-w/2,-h/2,w,h);x.restore()};
 function hud(){
- $('info').innerHTML=`Bölüm ${L.n}<small>Atış ${left} · Görev ${K.kalan(W)}</small>`;$('coin').innerHTML=ser('para',17,'vertical-align:-3px')+' '+save.coin;$('ses').innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${save.ses?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
+ $('info').innerHTML=`Bölüm ${L.n}<small>Atış ${left} · Görev ${K.kalan(W)}</small>`;$('coin').innerHTML=ser('para',17,'vertical-align:-3px')+' '+(ALTIN==null?save.coin:ALTIN);$('ses').innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="display:block"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${save.ses?'<path d="M16.5 8.5a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`;
  const f=$('cards');f.innerHTML='';CARDS.forEach(([ad],k)=>{const b=document.createElement('button');const c=kartim(k),i=c&&resimAl(c.id),n=kal(k);b.innerHTML=(i&&hazir(i)?`<img alt="" src="${i.src}">`:ser('kart'+k,25))+`<span>${ad}${n>98?'':n?' ×'+n:''}</span>`;b.classList.toggle('yok',!n);b.setAttribute('aria-label',`${ad} kart`+(c?`, ${c.ad}`:', sende yok'));if(k==sel&&n)b.classList.add('on');b.onclick=()=>{sesAc();if(!has(k)){SES.olmaz();uyar(c?`${ad} kartın bu bölümdeki hakkı bitti`:`${ad} kartın yok. Sandıklardan çıkar.`);return}SES.cik();if(sel==k&&c&&sahip(k).length>1&&mod=='oyun'&&!W.kart)return kartSec(k);sel=k;hud()};f.append(b)});
 }
 function panel(html,c=''){$('ad').style.opacity=0;const p=$('panel');p.className=c;p.innerHTML=html;p.style.display='flex';p.scrollTop=0}
@@ -103,7 +104,7 @@ function menu(){mod='menu';
   const b=document.createElement('button'),kap=n>save.open,s=save.stars[n]||0;b.innerHTML=n+(kap?ser('kilit',13):`<span>${[0,1,2].map(i=>ser('yildiz',14,i<s?'':'filter:grayscale(1) brightness(.35)')).join('')}</span>`);b.disabled=kap;{const g=kap||n==37?0:Math.max(0,...q.E.map(K.gerek));if(g){b.insertAdjacentHTML('beforeend',`<em style="background:${CARDS[g][1]}"></em>`)}}if(n==save.open&&!s)b.className='yeni';b.setAttribute('aria-label',`Bölüm ${n}`+(kap?', kilitli':s?`, ${s} yıldız`:''));b.onclick=()=>{sesAc();SES.cik();start(n)};g.append(b)}
  const y=g.querySelector('.yeni');if(y&&save.open>10)y.scrollIntoView({block:'center'});
 }
-$('menu').onclick=()=>{sesAc();menu()};$('out').onclick=()=>tell({km:'out'});$('ses').onclick=()=>{save.ses=save.ses?0:1;store();sesAc();hud();if(save.ses)SES.cik()};tell({km:'coin',v:save.coin});
+$('menu').onclick=()=>{sesAc();menu()};$('out').onclick=()=>tell({km:'out'});$('ses').onclick=()=>{save.ses=save.ses?0:1;store();sesAc();hud();if(save.ses)SES.cik()};tell({km:'coin',v:save.coin,ilk:1});
 /* ---- bölüm sonu ---- */
 const say=(e,v)=>{const t0=performance.now(),f=()=>{if(!e.isConnected)return;const k=Math.min(1,(performance.now()-t0)/800);e.textContent='+'+Math.round(v*k);if(k<1){if(Math.random()<.4)SES.para();requestAnimationFrame(f)}};f()};
 function finish(win){

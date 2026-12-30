@@ -71,7 +71,7 @@ const CM=(()=>{
   /* hikâyede el atıştan dönüp geldiği için ekranın altına kadar inmez, desteye yandan ve kısa yoldan yaklaşır */DRAWH=[[0,.36,.06,.004,-.118,.020,.25,.10],...DRAW.slice(1)],cekis=()=>S.saga&&!S.kule?DRAWH:DRAW;
  const ANIM=makeAnim(calm);let ozEl=null,desteL=null,desteK='',desteZ=1,kutuMesh=null;
  /* beklerken arada yapılan küçük hareketler */
- let nextG=3.2;
+ let nextG=3.2,sonB='';const BEKLE=['bak','ritim','oyna','parmak','tart','esne','sil'];
  /* hikâyeden çıkınca ortak sahne eski haline döner */
  function leave(){siseBit();if(!S.saga)return;MOD.stop();S.kule=false;S.mir=false;S.camlar=null;COL.length=0;COL.push(...SCOL);Object.assign(ROOM,SROOM);S.env=SALON;S.static=S.static0;SFX.music(null);parts.length=0}
  function gesture(dt){
@@ -80,7 +80,7 @@ const CM=(()=>{
   if(mA)return;
   if(state!='ready'||calm){nextG=Math.max(nextG,S.time+2.5);return}
   if(ANIM.nis>.02||ANIM.klip){nextG=Math.max(nextG,S.time+2.6);return}
-  if(S.time>nextG&&!S.menu){const q=Math.random();if(S.har&&S.kule==1&&q<.34){hareket(S.har);nextG=S.time+9}else{if(ozEl&&q<.62)ANIM.iste('ozel',{el:ozEl});else ANIM.iste(['bak','ritim','oyna','parmak','parmak'][Math.random()*5|0]);nextG=S.time+4.2+Math.random()*3.5}}
+  if(S.time>nextG&&!S.menu){const q=Math.random();if(S.har&&S.kule==1&&q<.34){hareket(S.har);nextG=S.time+9}else{if(ozEl&&q<.62)ANIM.iste('ozel',{el:ozEl});else{/* aynı hareket üst üste gelmez */let k;do k=BEKLE[Math.random()*BEKLE.length|0];while(k==sonB);sonB=k;ANIM.iste(k)}nextG=S.time+4.2+Math.random()*3.5}}
  }
  /* ---- kart hareketi: elin pozunu ve kartların yerini geçici olarak devralır ---- */
  let AN=null;S.ekstra=[];
@@ -286,7 +286,7 @@ const CM=(()=>{
   const rate=mix(.72,1,sstep(.05,.6,tsNow)),o=(at,gain,x={})=>({at,cam:S.cam,gain,rate,...x});
   if(e.type=='glass'&&e.b.vur){SFX.play('metal',o(e.hit,.7,{rate:1.5}));return}
   if(e.type=='glass'){const T=e.b.T,mt=T.mal=='metal',po=T.mal=='porselen';SFX.play(mt?'metal':'glass',o(e.hit,1.5,{rate:rate*(mt?1.35:po?.70:T.kr?1.22:T.buz?.9:T.H>.3?.95:1)}));if(po)SFX.play('stone',o(e.hit,.5,{rate:1.7}));SFX.play('good',{gain:.16,rate:[.75,.84,.89,1,1.12][Math.min(4,S.bottles.filter(bitik).length)],flat:1});const moving=e.b.g.fn&&!e.b.awake,axis=qrot(e.b.q,[0,1,0]),o1=V.sub(e.hit,e.b.p),dir=e.card?V.norm([e.v[0],0,e.v[2]]):null,lat=dir?Math.abs(V.dot(V.sub(o1,V.mul(axis,V.dot(o1,axis))),V.norm(V.cross(dir,[0,1,0])))):9;
-   L.got++;L.hits++;cb.stat&&cb.stat('broken');award(e.zin?'chain':moving?'move':lat<.010?'bull':'hit',e.hit,e.zin?'Zincirleme':moving?'Hareketli hedef':lat<.010?'Tam isabet':'İsabet');if(L.got==2&&!e.zin)award('chain',V.add(e.hit,[0,.12,0]),'Zincirleme');if(e.card&&card.fx)burst(card.fx,e.hit,2.2);
+   L.got++;L.hits++;SFX.play('isabet',{gain:.22,rate:[1,1.122,1.26,1.335,1.498,1.682][Math.min(5,L.got+(L.sr||0)-1)],flat:1});cb.stat&&cb.stat('broken');award(e.zin?'chain':moving?'move':lat<.010?'bull':'hit',e.hit,e.zin?'Zincirleme':moving?'Hareketli hedef':lat<.010?'Tam isabet':'İsabet');if(L.got==2&&!e.zin)award('chain',V.add(e.hit,[0,.12,0]),'Zincirleme');if(e.card&&card.fx)burst(card.fx,e.hit,2.2);
    if(e.b.h.zn)for(const q of S.bottles)if(q!=e.b&&q.h.zn==e.b.h.zn&&!bitik(q)&&!L.zin.some(z=>z.b==q)&&!e.zin)L.zin.push({b:q,t:.11*Math.abs(q.h.zi-e.b.h.zi),d:Math.sign(q.com[0]-e.b.com[0])});
    kirIsik(e,T,mt,po)}
   else if(e.type=='graze')SFX.play('bottle',o(e.hit,.7));
@@ -367,7 +367,7 @@ const CM=(()=>{
   if(bek&&((bek.t-=dt)<0||state=='ready')){const z=bek;bek=null;if(z.t>0)cizAt(z.Y,z.dok)}
   for(const g of S.shards)if(g.awake){upload(g);if(g.list.every(s=>s.sleep))g.awake=false}
   if(state=='fly'){fly.age+=dt;if(fly.loose&&slow<=0)after+=dt;
-   if((after>(hitPoint?1.15:.9)&&!L.zin.length&&!S.bottles.some(b=>b.awake&&!bitik(b)&&fly.age<5))||fly.rest||fly.age>6){state='return';tm=Math.max(tm,.85);after=0;camBlend=1}}
+   if((after>(hitPoint?1.15:.9)&&!L.zin.length&&!S.bottles.some(b=>b.awake&&!bitik(b)&&fly.age<5))||fly.rest||fly.age>6){state='return';tm=Math.max(tm,.85);after=0;camBlend=1;/* ıska sönük bir sesle söylenir, art arda isabet sayılır */if(L.got)L.sr=(L.sr||0)+1;else{L.sr=0;SFX.play('iska',{gain:.40,flat:1})}}}
   else if(state=='return'){camBlend=Math.max(0,camBlend-dt/(hizli?.14:.55));if(camBlend<=0){hizli=false;old.push(fly);if(old.length>8)old.shift();fly=null;state='draw';tm=0;held=true;SFX.play('slide',{gain:.28})}}
   else if(state=='draw'&&tm>DRAWT){tm=0;state='ready';if(!L.got)L.miss++;
    if(cfg.duel){L.left[L.turn]--;if(!leftB()){fillBottles();stepPlats(0);S.shards.forEach(s=>R3D.free(s.mesh));S.shards=[]}
@@ -406,8 +406,8 @@ wantP[1]=Math.max(wantP[1],.35);camPos=clear(V.mix(camPos,clear(wantP),r));camLo
  layout();addEventListener('resize',layout);if(self.ResizeObserver)new ResizeObserver(layout).observe(cv);
  /* döngü ve otomatik çözünürlük */
  let last=0,avg=16,cnt=0,manual=false,oto=false,iyi=0,cik=0;
- function loop(t){if(manual)return;/* yazı ekranlarının arkasında ve duraklatınca saniyede yaklaşık on kare yeter: telefon ısınmaz */const sey=S.menu&&S.menu.view=='none'||S.saga&&MOD&&MOD.paused;if(sey&&t-last<95){requestAnimationFrame(loop);return}const ms=Math.min(100,t-last);last=t;if(!hidden&&!(S.menu&&S.menu.view=='home')){/* ana ekran çizim üstünde: 3B sahne orada boşuna çizilmez */canli(t);update(sey?Math.min(.1,ms/1000):Math.min(.05,ms/1000));ciz();if(!sey){
-  avg=mix(avg,ms,.05);if(++cnt>(ms>=100?12:70)){const ust=quality==2?24:36;if(avg>ust){/* yavaş telefonda önce yansıma, sonra ek efektler, en son çözünürlük düşer */if(S.fxq>0)S.fxq--;else if(scale>.5){scale=Math.max(.5,scale*.85);layout()}cnt=0;avg=16;iyi=-600}
+ function loop(t){if(manual)return;/* pil tasarrufu: saniyede otuz kare */if(S.pil&&t-last<30){requestAnimationFrame(loop);return}/* yazı ekranlarının arkasında ve duraklatınca saniyede yaklaşık on kare yeter: telefon ısınmaz */const sey=S.menu&&S.menu.view=='none'||S.saga&&MOD&&MOD.paused;if(sey&&t-last<95){requestAnimationFrame(loop);return}const ms=Math.min(100,t-last);last=t;if(!hidden&&!(S.menu&&S.menu.view=='home')){/* ana ekran çizim üstünde: 3B sahne orada boşuna çizilmez */canli(t);update(sey?Math.min(.1,ms/1000):Math.min(.05,ms/1000));ciz();if(!sey){
+  avg=mix(avg,ms,.05);if(++cnt>(ms>=100?12:70)){const ust=S.pil?46:quality==2?24:36;if(avg>ust){/* yavaş telefonda önce yansıma, sonra ek efektler, en son çözünürlük düşer */if(S.fxq>0)S.fxq--;else if(scale>.5){scale=Math.max(.5,scale*.85);layout()}cnt=0;avg=16;iyi=-600}
    /* otomatik ayarda uzun süre akıcı giderse kalite bir basamak geri yükselir; en çok iki deneme */else if(oto&&avg<18.5){if(++iyi>900&&cik<2&&(scale<1||S.fxq<quality)){cik++;iyi=0;cnt=0;if(scale<1){scale=Math.min(1,scale/.85);layout()}else S.fxq++}}else iyi=Math.max(iyi-2,-600)}}}requestAnimationFrame(loop)}
  /* ilk açılışta kısa ölçüm: aynı kare birkaç kez çizilir, süresi kaliteyi seçer */
  function otoSec(){oto=true;iyi=cik=0;quality=2;scale=1;S.fxq=2;layout();const px=new Uint8Array(4),R=[];try{for(let i=0;i<5;i++){const a=performance.now();update(.016);ciz();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);R.push(performance.now()-a);if(R[i]>160&&i)break}}catch(e){}const m=R.slice(1).sort((a,b)=>a-b)[(R.length-1)>>1]||16,az=navigator.deviceMemory&&navigator.deviceMemory<3||(navigator.hardwareConcurrency||8)<4;
@@ -418,6 +418,6 @@ wantP[1]=Math.max(wantP[1],.35);camPos=clear(V.mix(camPos,clear(wantP),r));camLo
  function izd(){const w=W(),h=HH(),v=M.mul(M.persp(S.fov,w/h,.05,64),M.inv(S.cam));return p=>{const x=v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12],y=v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13],q=v[3]*p[0]+v[7]*p[1]+v[11]*p[2]+v[15];return[(x/q+1)/2*w,(1-y/q)/2*h]}}
  function project(p){const v=M.mul(M.persp(S.fov,W()/HH(),.05,64),M.inv(S.cam)),q=[0,1,3].map(i=>v[i]*p[0]+v[4+i]*p[1]+v[8+i]*p[2]+v[12+i]);return[(q[0]/q[2]+1)/2*W(),(1-q[1]/q[2])/2*HH()]}
  return{sandik,sandikVur:r=>SND.odul(r),sandikGec:()=>SND.git(),get sandikT(){return SND.T},hareket,anDur,get AN(){return AN},ANIM,fotoKart:()=>S.ekstra,canli,S,SAGA,TOWER,DUELLO,duello(u,o){anDur();siseBit();S.yalniz=false;paused=true;cfg=null;if(S.saga)leave();MOD=DUELLO;S.saga=true;S.kule=1;S.mir=false;layout();DUELLO.start(u,o||{});layout()},kule(n,u,o){anDur();siseBit();S.yalniz=false;paused=true;cfg=null;if(S.saga&&MOD==SAGA)leave();MOD=TOWER;S.saga=true;S.kule=o&&o.bak?2:1;S.mir=S.kule==2;layout();TOWER.start(n,u,o||{});layout()},story(n,cp,u,lv){anDur();siseBit();S.yalniz=false;paused=true;cfg=null;if(S.saga&&MOD!=SAGA)leave();MOD=SAGA;SAGA.setCard(lv);S.saga=true;layout();SAGA.start(n,cp,u);layout()},leave,update,tap,layout,equip,play,menu,preview,project,run(){requestAnimationFrame(t=>{last=t;loop(t)})},render:()=>ciz(),stop(){manual=true},on(o){cb={...cb,...o}},
-  pause(v){paused=v},hide(v){hidden=v},retry(){reset();paused=false;update(0)},opt(o){if(o.follow!=null){follow=o.follow;S.izle=follow}if(o.q!=null){oto=false;quality=o.q;scale=1;S.fxq=o.q;layout()}},oto:otoSec,get kalite(){return quality},
+  pause(v){paused=v},hide(v){hidden=v},retry(){reset();paused=false;update(0)},opt(o){if(o.pil!=null)S.pil=!!o.pil;if(o.follow!=null){follow=o.follow;S.izle=follow}if(o.q!=null){oto=false;quality=o.q;scale=1;S.fxq=o.q;layout()}},oto:otoSec,get kalite(){return quality},
   get cfg(){return cfg},cizAt,pick,CIZ,get simT(){return simT},get state(){return{state,shots,broken:S.bottles.filter(bitik).length,fly,scale,avg,L,parts:parts.length}}};
 })();

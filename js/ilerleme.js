@@ -6,7 +6,7 @@ const YUVA={eldiven:['Eldiven','Eldivenler'],bilek:['Bileklik','Bileklikler'],yu
 const ETKI={eldiven:['Vuruş gücü',1.2],bilek:['Kart hızı',1],yuzuk:['Altın kazancı',1],aks:['Deneyim kazancı',2]};
 const ESYA=[...SUITS.filter(s=>s.id!='ciplak').map(s=>Object.assign(s,{yuva:'eldiven'})),...EKIP,...TARZ.filter(t=>t.id!='oz').map(t=>Object.assign(t,{yuva:'tarz'})),...IZLER.filter(t=>t.id!='oz').map(t=>Object.assign(t,{yuva:'iz'})),...HAREKET.map(t=>Object.assign(t,{yuva:'har'}))];
 /* sandık: ilk eşya sandığın kendi nadirliğinde (g) garantidir, kalanlar w oranlarıyla çekilir. Kayıt anahtarları eski sürümle aynıdır (gumus: Sıradan, altin: Nadir) */
-const SANDIK={gumus:{ad:'Sıradan Sandık',r:0,g:0,altin:900,elmas:0,satir:1,w:[55,33,10,1.7,.3],para:[300,600]},altin:{ad:'Nadir Sandık',r:1,g:1,altin:2400,elmas:0,satir:2,w:[45,38,14,2.5,.5],para:[700,1400]},epik:{ad:'Epik Sandık',r:2,g:1,altin:0,elmas:60,satir:2,w:[0,50,38,10,2],para:[1200,2400]},efsane:{ad:'Efsanevi Sandık',r:3,g:1,altin:0,elmas:120,satir:3,w:[0,30,45,21,4],para:[2000,4000]},destan:{ad:'Destansı Sandık',r:4,g:1,altin:0,elmas:200,satir:3,w:[0,0,50,38,12],para:[3000,6000]}};
+const SANDIK={gumus:{ad:'Sıradan Sandık',r:0,g:0,altin:900,elmas:0,satir:1,w:[55,33,10,1.7,.3],para:[300,600]},altin:{ad:'Nadir Sandık',r:1,g:1,altin:2400,elmas:0,satir:2,w:[45,38,14,2.5,.5],para:[700,1400]},epik:{ad:'Epik Sandık',r:2,g:1,altin:0,elmas:60,satir:2,w:[0,50,38,10,2],para:[1200,2400]},efsane:{ad:'Efsanevi Sandık',r:3,g:1,altin:0,elmas:120,satir:3,w:[0,34,45,18,3],para:[2000,4000]},destan:{ad:'Destansı Sandık',r:4,g:1,altin:0,elmas:200,satir:3,w:[0,0,56,35,9],para:[3000,6000]}};
 /* bir eşyadan çıkan parça. Tek sandık bir kartı baştan açmaz: kart 10 parça ister */
 const ADET=[[5,8],[4,6],[3,5],[2,3],[1,2]];
 /* görev havuzu: [kimlik, yazı, sayaç, hedef, ödül{c altın, g elmas, s sandık}] */
@@ -14,7 +14,7 @@ const GOREVLER=[['at','40 kart fırlat','throws',40,{c:600}],['isabet','25 isabe
 /* görünüm ürünlerinin altın bedeli, nadirliğe göre. Güç vermezler; el animasyonlarının bedeli elmastır (hareket.js) */
 const KOZFIYAT=[6000,15000,35000,75000,150000];for(const e of ESYA)if(e.yuva=='tarz'||e.yuva=='iz')e.altin=KOZFIYAT[e.r];
 /* sandıktan tam kart çıkma olasılığı (yüzde) ve sıradaki bölüm kartına garantili parça [Sıradan..Destansı kart] */
-Object.entries({gumus:4,altin:8,epik:12,efsane:16,destan:22}).forEach(([k,v])=>SANDIK[k].tam=v);
+Object.entries({gumus:3,altin:6,epik:9,efsane:12,destan:16}).forEach(([k,v])=>SANDIK[k].tam=v);
 const HEDEFP={gumus:[8,6,3,1,1],altin:[16,14,6,2,1],epik:[16,14,8,3,1],efsane:[24,20,14,6,2],destan:[30,30,20,10,4]};
 const ILER=(()=>{const koz=o=>o.yuva=='har'||o.yuva=='tarz'||o.yuva=='iz';const D=()=>SAVE.d,kart=o=>!o.yuva,lv=o=>kart(o)?D().cards[o.id]||0:D().esya[o.id]||0,par=o=>(kart(o)?D().parcaK:D().parcaE)[o.id]||0,/* eşya kimliği '@' ile başlar: kart ve eldiven adları çakışmasın */bul=id=>id[0]=='@'?ESYA.find(e=>e.id==id.slice(1)):CARDS.find(c=>c.id==id),kim=o=>(o.yuva?'@':'')+o.id;
  const gerek=o=>lv(o)>4?0:GEREK[lv(o)],ucret=o=>lv(o)>4?0:YUKALTIN[o.r][lv(o)],hazir=o=>!koz(o)&&lv(o)<5&&par(o)>=gerek(o);

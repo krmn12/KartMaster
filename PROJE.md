@@ -40,6 +40,8 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 ## Denetimler
 
     node test/kurtarma_coz.js     # kurtarma: 50 bölümün çözümü ve en az kart sayısı
+    python3 test/tarayici/kalite.py 8590          # isabet/ıska ayrımı, altın köprüsü, ekran davranışı
+    python3 test/tarayici/uzun_oturum.py 8580     # 60 bölümlük oturumda bellek ve kare hesabı
     node test/duzen.js            # 300 düzenek kendiliğinden bozuluyor mu, tekrar var mı
     node test/kartlar.js          # yetenekli 60 kartın fizik etkisi
     node test/kartlar-ozel.js     # hareketli zemin, mıknatıs, kalkan gibi özel düzenek isteyen kartlar
@@ -50,4 +52,4 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 ## Bilinen sınırlar
 
 - İlerleme tarayıcıda (localStorage) saklanır, hesapla eşitlenmez.
-- Düello aynı cihazda iki kişiliktir; çevrim içi değildir.
+- Çevrimiçi düellonun sunucusu `sunucu/` klasöründedir ama bir yere kurulmadı. Kurulana kadar oyunda yalnız antrenman botu ve aynı telefonda iki oyuncu vardır; oyun bunu oyuncuya söyler.

@@ -185,3 +185,18 @@ Denetim: `test/tarayici/goruntu.py`.
 - Mod kart vermez. Kart listesi ve resimleri ana oyundan gelir (`kurKart`, ui.js). Bir bölümdeki atış hakkı Bölümler'deki `HAK` kuralıdır; oyuncunun en düşük nadirlikteki kartı sınırsızdır.
 - Zincir Nadir veya üstünü, altın mekanizma Efsanevi veya Destansı kartı ister. Oyuncuda yoksa bölüm başlamaz, ekran sandıklara yönlendirir. Kart isteyen bölümler: 9, 14, 19, 22, 28, 29, 32, 33, 41, 46, 47 (Nadir) ve 27, 38, 43, 50 (Efsanevi).
 - Bölüm ödülü olarak daha önce kazanılan tek kullanımlık kartlar (`inv`) korunur ve kullanılabilir.
+
+## Kalite turu (30 Aralık 2026, gece)
+
+- İsabet ve ıska ayrıldı (bölümler, Şişe Atışı, düello): isabette perdesi yükselen çınlama, halka ve kısa duraksama; ıskada sönük ses, gri toz, solan görüntü ve anında "Iska" yazısı. Her düşen hedef kısa bir notayla sayılır; çoklu düşüş ve seri yazıyla söylenir.
+- Üç yeni bekleme hareketi: tartma, bileği esnetme, kartı yoklama. Aynı hareket üst üste gelmez.
+- On engel, ilk göründüğü bölümde adı ve kısa açıklamasıyla tanıtılır (`ENGOGR`, ui.js).
+- Sandıkta tam kart çıkma olasılığı ve üst nadirlik oranları düşürüldü. Bölüm kartının garantili parçası değişmedi.
+- Kart ekranında kart boşluğa sığan en büyük boyda; Koleksiyon'da her grubun kendi simgesi var. Düğmeler yaylanır, geri dönüşte ekran ters yönden gelir, ayar değişince ekran yerinde kalır.
+- Ayarlar'a Pil tasarrufu (30 kare) eklendi.
+
+Düzeltilen hatalar:
+- Kurtarma açılırken iki kaydın altın sayacı farklıysa ana kayda karşılıksız altın ekleniyordu.
+- Kurtarma'nın üst çubuğu gerçek altın yerine yalnız o modda kazanılanı yazıyordu.
+- Kaideye ya da kalkana çarpan kart isabet sayılıyordu (isabet oranı ve seri yanlış çıkıyordu).
+- Kullanılmayan ikinci düello ekranı silindi.

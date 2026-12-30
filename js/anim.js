@@ -2,7 +2,7 @@
    Oyun modları yalnızca ister (iste); hangi klibin oynayacağına öncelik karar verir. Bütün kanallar (bilek 2, parmak 20, el 7,
    kart 7) tek bir dizide toplanır; klip değişince aradaki fark sönümlenir, böylece hiçbir geçişte sıçrama olmaz. */
 const KLIP={ /* öncelik, süre (sn), ad */
- bosta:[0,0,'Kartı tutma'],bak:[10,1.7,'Karta ışıkta bakma'],ritim:[10,1.7,'Parmak ritmi'],oyna:[10,1.7,'Kartı parmakta oynatma'],parmak:[12,1.5,'Parmak arasında çevirme'],
+ bosta:[0,0,'Kartı tutma'],bak:[10,1.7,'Karta ışıkta bakma'],ritim:[10,1.7,'Parmak ritmi'],oyna:[10,1.7,'Kartı parmakta oynatma'],parmak:[12,1.5,'Parmak arasında çevirme'],tart:[10,1.35,'Kartı elinde tartma'],esne:[10,2.1,'Bileği esnetme'],sil:[10,1.6,'Kartın yüzünü baş parmakla yoklama'],
  ozel:[18,1.7,'Karta özel hareket'],gosteri:[20,0,'Satın alınan el animasyonu'],iyi:[34,1.05,'Başarılı atış'],kotu:[34,1.15,'Başarısız atış'],uzan:[35,.85,'Uzanma'],yakala:[36,1.05,'Havada yakalama'],zafer:[40,1.7,'Zafer'],
  nisan:[60,0,'Atışa hazırlama'],cek:[70,0,'Desteden çekme'],at:[100,0,'Fırlatma']};
 const makeAnim=calm=>{
@@ -20,6 +20,12 @@ const makeAnim=calm=>{
   case'oyna':{const s=Math.sin(u*Math.PI*4);return{el:(i,j)=>!i&&j?e*.16*Math.sin(u*Math.PI*4+.6):0,k:[0,e*.05,0,0,0,0,0],kart:{twist:e*.20*s,slip:e*.12}}}
   /* kart uzun ekseninde bir tur atar; işaret ve orta parmak sırayla iter, baş parmak yakalar */
   case'parmak':{const q=E(.16,.74,u),h=Math.sin(Math.PI*q);return{el:(i,j)=>i==1?[0,-.16,.30,.22][j]*dar(.10,.46,u):i==2?[0,.24,.26,.18][j]*dar(.34,.76,u):!i?[.06,.14,.10,.06][j]*dar(.46,.92,u):j?.07*h:0,k:[-.10*h,.05*Math.sin(u*PI2),0,.004*h,0,0,.12*h],kart:{cevir:q*PI2,yuksel:.10*h}}}
+  /* el iki kez hafifçe çöker ve kalkar, kart parmaklardan bir parmak boyu ayrılıp geri oturur */
+  case'tart':{const h=(a,b)=>dar(a,b,u),y=h(.20,.50)+.7*h(.56,.82),d=h(.06,.24)+.7*h(.46,.62);return{el:(i,j)=>i==1||i==2?[0,-.05,-.09,-.05][j]*y:!i&&j?.07*y:0,k:[.10*d-.09*y,0,0,0,-.012*d+.010*y,0,0],kart:{hop:.024*y}}}
+  /* bilek geniş bir çember çizer, boştaki parmaklar sırayla açılıp kapanır */
+  case'esne':{const a=u*PI2,w=E(0,.22,u)*(1-E(.76,1,u));return{el:(i,j)=>i>2?-[0,.24,.30,.16][j]*dar(i==3?.12:.22,i==3?.62:.74,u):0,k:[.17*Math.sin(a)*w,.10*Math.sin(a+1.57)*w-.10*w*.2,.10*Math.cos(a)*w,.006*Math.sin(a)*w,.006*w,0,.14*w],kart:null}}
+  /* baş parmak kartın yüzünde kayar, kart ışığa doğru yavaşça yatar */
+  case'sil':{const s=Math.sin(E(.16,.80,u)*PI2)*e;return{el:(i,j)=>!i?[.05,.13,.12,.07][j]*(.5+.5*s)*e:i==1&&j?.03*e:0,k:[-.08*e,.03*s,0,0,.004*e,0,.22*e],kart:{slip:.10*s,twist:.05*s}}}
   case'yakala':{ /* bilek kurar, kart fırlar, döner, iki parmağın arasına düşer */
    const at=dar(0,.24,u),tut=dar(.78,1,u),q=clamp((u-.17)/.64,0,1),h=4*q*(1-q);return{el:(i,j)=>(i==1||i==2)?[(i==1?-.10:.06),-.12,-.20,-.10][j]*E(.12,.20,u)*(1-E(.74,.82,u))+(j?.10*tut:0):j?.16*(at+tut):0,k:[.24*at-.16*dar(.16,.40,u)+.16*tut,0,0,0,-.016*at+.014*dar(.14,.42,u)-.016*tut,0,0],kart:{hop:h*.115,takla:-q*PI2*2,yuksel:0,serbest:E(.12,.17,u)*(1-E(.80,.84,u))}}}
   /* etkileşim: el nesneye uzanır, boştaki parmaklar açılıp nesneyi kavrar */

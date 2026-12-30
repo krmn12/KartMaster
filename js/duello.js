@@ -48,7 +48,7 @@ function makeDuello(E){
   else if(r.tip=='can'){can=T;sfx('can',p,1);sfx('metal',p,.6);E.burst('altin',p,3);dyn.push([p,3.4,[1,.8,.3],.4,.4]);shake=.012;sek(c,[0,0,1],.42)}
   else if(r.tip=='engel'){sfx('wood',p,1);shake=.008;at(16,1,()=>({c:[.7,.2,.12],s:.010+Math.random()*.016,w:rnd()*26,L:.7,a:1,g:7,d:.5}));at(6,0,()=>({c:[.24,.20,.18],s:.07,L:.7,a:.35,g:0,d:2,gr:.2}));sek(c,[Math.abs(r.v?r.v[0]:0)>9?1:rnd()*.4,.05,1],.30)}
   else{sfx(p[1]<.05?'stone':'wood',p,.7);at(5,0,()=>({c:[.22,.21,.24],s:.06,L:.7,a:.35,g:0,d:2,gr:.2}));sek(c,p[1]<.05?[0,1,0]:[0,0,1],.35)}
-  ui.vur&&ui.vur(r,p)}
+  /* isabet ve ıska bölümlerdekiyle aynı dili konuşur */sfx(r.puan>0?'isabet':'iska',null,r.puan>0?.28:.40,r.puan>0?[1,1.122,1.26,1.498][r.puan>=100?3:r.puan>=70?2:r.puan>=45?1:0]:1.0001);ui.vur&&ui.vur(r,p)}
  /* sekme: çarpma yönünden geri savrulur, düzlüğünü yitirip takla atar, yerde kayıp durur */
  function sek(c,n,e){n=V.norm(n);const v=c.r.v||c.v,vn=V.dot(v,n);c.v=V.mul(V.mad(v,n,-vn*(1+e)),.55);c.v[1]+=1.1;c.p=V.mad(c.p,n,.03);c.near=[];loosen(c,9,n);c.spin*=.5;c.sek=1;c.t=0}
  function ucus(dt){const c=kart;if(!c)return;if(!c.bit){/* uçuş hakemin adımlarıyla aynı aralıkla ilerler */const son=Math.min(saat(),c.r.t),t1=c.t0+DUEL.BIRAK;let n=0;while(t1+(c.uct+1)/480<=son&&n++<240){DUEL.adim(c,tur.ruz,1/480);c.uct++;c.t+=1/480;c.a+=c.spin/480;ucusDurus(c,1/480)}c.yol.push(c.p.slice());if(c.yol.length>22)c.yol.shift();if(c.glow&&!E.calm&&Math.random()<.7)E.fx(c.fx||'altin',c.p,.8);if(saat()>=c.r.t)carp(c)}else{if(c.yol.length)c.yol.shift();if(c.sek&&!c.rest){let k=Math.min(24,Math.round(dt*480));while(k--&&!c.rest)stepCard(c,[],1/480)}}}

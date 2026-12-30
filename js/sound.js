@@ -20,6 +20,9 @@ const SFX=(()=>{
   throw:[3,.42,(b,sr)=>{let l=0,h=0;for(let i=0;i<b.length;i++){const t=i/b.length,f=500+2600*Math.exp(-Math.pow((t-.33)/.16,2));l+=((R()*2-1)-l)*(1-Math.exp(-6.283*f/sr));h+=(l-h)*(1-Math.exp(-6.283*f*.35/sr));b[i]+=(l-h)*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.02)),2.2)}noise(b,sr,.115,.008,1500,9000,.55,dec(4))}],
   slide:[2,.4,(b,sr)=>{noise(b,sr,0,.13,2200,8000,.5,bell(1,1));noise(b,sr,.16,.07,2600,9000,.45,bell(.6,1.4));noise(b,sr,.25,.01,1200,9000,1,dec(4));modes(b,sr,.25,[[1450,.25,.008]])}],
   good:[1,1.6,(b,sr)=>modes(b,sr,0,[[1318.5,.6,.30],[2637,.25,.18],[3990,.12,.08]])],
+  /* isabet: kısa, tok ve parlak bir çınlama; art arda isabette perdesi yükselir. ıska: alçalan hava sesi ve sönük bir tok */
+  isabet:[1,.75,(b,sr)=>{modes(b,sr,0,[[1046.5,.55,.16],[1568,.42,.13],[2093,.30,.10],[3136,.16,.06],[132,.9,.045]]);noise(b,sr,0,.010,2500,11000,.55,dec(5))}],
+  iska:[2,.5,(b,sr)=>{let l=0,h=0;for(let i=0;i<b.length;i++){const t=i/b.length,f=1500*Math.exp(-t*3.2)+130;l+=((R()*2-1)-l)*(1-Math.exp(-6.283*f/sr));h+=(l-h)*(1-Math.exp(-6.283*f*.35/sr));b[i]+=(l-h)*Math.pow(1-t,1.6)*Math.min(1,t*30)*1.5}modes(b,sr,.03,[[92,.5,.05],[139,.3,.035]])}],
   win:[1,3.2,(b,sr)=>[[0,659.3],[.13,987.8],[.26,1318.5],[.42,1975.5]].forEach(([t,f])=>modes(b,sr,t,[[f,.6,.55],[f*2.003,.28,.32],[f*3.01,.14,.16],[f*4.17,.07,.07]]))],
   koto:[1,1.9,(b,sr)=>{ /* çekilmiş tel (Karplus-Strong), 220 Hz */const N=Math.round(sr/220),d=new Float32Array(N);for(let i=0;i<N;i++)d[i]=(R()*2-1)*(i<N*.5?1:.6);let k=0,p=0;for(let i=0;i<b.length;i++){const v=d[k],w=(v+p)*.5*.9965;p=v;d[k]=w;b[i]=v*Math.exp(-i/sr*1.1);k=(k+1)%N}}],
   flut:[1,2.2,(b,sr)=>{let ph=0,l=0;for(let i=0;i<b.length;i++){const t=i/sr,f=440*(1+.006*Math.sin(t*31)*Math.min(1,t*2)),e=Math.min(1,t*9)*Math.min(1,(2.2-t)*2);ph+=6.28319*f/sr;l+=((R()*2-1)-l)*.3;b[i]=(Math.sin(ph)+.28*Math.sin(ph*2)+.08*Math.sin(ph*3)+l*.16)*e}}],

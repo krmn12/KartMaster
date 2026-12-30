@@ -258,3 +258,18 @@ Bütün testler otomatiktir. Gerçek iPhone/Safari, gerçek oyuncu ve internete 
 | `tur.py`, `denetim.py`, `yeni_oyuncu.py`, `goruntu.py` | 31/31, 38/38, 23/23, 20/20 |
 
 Bilinen sınırlar: karakterler kare kare resimdir, her açıdan dönmez. 47, 48 ve 50. bölümlerde zamanlama önemlidir; zorluk gerçek oyuncuyla ölçülmedi. iPhone'daki kare hızı ve ses ölçülmedi.
+
+# Kalite turu testleri (30 Aralık 2026, gece)
+
+> **Gerçek iPhone testi YAPILMADI.** Sonuçlar bilgisayardaki Chrome'dandır.
+
+| Test | Sonuç |
+| --- | --- |
+| kalite 18/18, uzun_oturum 5/5 (60 bölümde bellek 42,7 → 43,5 MB, ekran kartı nesnesi artmadı) | geçti |
+| tur 31/31, denetim 38/38, yeni_oyuncu 23/23, magaza 21/21, goruntu 20/20, hikaye_dokunma 10/10 | geçti |
+| kurtarma 36/36, şişe 31/31, ekonomi 19/19, düello 16/16, düello sunucusu 29/29, akis 23/23 | geçti |
+| g300: 26 bölüm otomatik oyuncuyla kazanıldı (25'i ilk, 277. bölüm ikinci denemede) | geçti |
+| kart (60 yetenek), engel geçirgenliği (2990 atış, 0 geçiş), 300 düzenek | geçti |
+| el sürekliliği: 12 klip, atış ve çekme | ölçüldü, sıçrama yok |
+
+Bu turda 300 bölümün tamamı yeniden oynatılmadı. iPhone'da kare hızı, ses ve ısınma ölçülmedi.

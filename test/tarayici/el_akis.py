@@ -11,7 +11,7 @@ window.ANLZ=(A,ad)=>{const L=['bilek','bas','isaret','orta','yuzuk','serce'],R={
 # hikâye
 o.J("DO('story')");o.J("DO('sg:4')");o.J("DO('sgo:0')")
 print('hikaye atis+cekis',o.J(r"""(()=>{const G=CM.SAGA;for(let i=0;i<20;i++)G.update(1/60);while(G.cine)G.skip();for(let i=0;i<150;i++)G.update(1/60);const A=[];for(let i=0;i<5;i++){G.update(1/60);A.push(ORN())}G.throwAt(195,330);let cik=null;for(let i=0;i<110;i++){const n0=G.cards.length,c0=CM.S.hand.cardM.slice();G.update(1/60);A.push(ORN());if(G.cards.length>n0){const k=CM.S.cards.find(x=>!x.held),m=k.m,h=CM.S.hand.cardM;cik={yer_cm:+(V.len(V.sub([m[12],m[13],m[14]],[c0[12],c0[13],c0[14]]))*100).toFixed(1),aci:+(Math.acos(clamp(V.dot(V.norm([m[8],m[9],m[10]]),V.norm([c0[8],c0[9],c0[10]])),-1,1))*57.3).toFixed(1)}}}return JSON.stringify([ANLZ(A),{cikis:cik}])})()"""))
-for ad in ('bak','ritim','oyna','parmak','yakala','iyi','kotu','zafer','uzan'):
+for ad in ('bak','ritim','oyna','parmak','tart','esne','sil','yakala','iyi','kotu','zafer','uzan'):
     print('  klip',ad,o.J(f"(()=>{{const G=CM.SAGA,A=[];for(let i=0;i<60;i++)G.update(1/60);CM.ANIM.iste('{ad}');for(let i=0;i<125;i++){{G.update(1/60);A.push(ORN())}}return JSON.stringify(ANLZ(A))}})()"))
 o.J("DO('sgd')");o.J("DO('sgq')")
 # kule
