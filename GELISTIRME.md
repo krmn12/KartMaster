@@ -166,3 +166,13 @@ Denetim: `test/tarayici/goruntu.py`.
 - Bölümlerin dokunma dinleyicisi (`ui.js` `kBag`) ortaklaştırıldı; Şişe Atışı aynı dinleyiciyi `CM.CIZ` üzerinden kullanır. Hikâye Modu'nda çizim yoktur (yürüme çubuğu ve dokunuş), örnek alınan sistem Bölümler'dir.
 - Kesme açısı: çizginin son bölümünün doğrultusu (en çok 75 derece). Kart uçuşta bu düzleme yatar.
 - `physics.js` `kesIki`: cam ve porselen kart düzleminden iki katı parçaya ayrılır; sert çarpan yarı ufalanır. Teneke ezilir.
+
+## Kurtarma modu yenilemesi (30 Aralık 2026)
+
+- Karakterler: 8 hayvan ve kâşif, her biri 24 kare (göz kırpma, bakma, korku, bekleme, yürüme, sevinme, teşekkür). `tools/kurtarma` ile bir kez üretilir, oyunda hazır resim çizilir. Oyun sırasında 3B model yoktur.
+- Sekiz ortam, kafes, kapı, kilit, zincir, ip, makara, düğme ve engeller aynı yolla üretildi; ışık, gölge ve parçacıklar oyun sırasında eklenir.
+- Kart parmağın çizdiği yolu izler (`KURT.yolYap`). Kısa veya yarıda kesilen çizim kart harcamaz.
+- Mekanizmalar: ip, zincir, düğme, süreli düğme, basınç plakası, kapak, buz, sandık, fıçı, tampon, pervane, çark, altın mekanizma, asma kilit.
+- 50 bölümün sayısı, amaç sırası ve ödül kuralları aynıdır; yerleşimler yeniden tasarlandı. 3 yıldız sınırı çözücünün bulduğu en az kart sayısıdır.
+- Kayıt anahtarı `kmk` ve alanları aynıdır; yalnız `yen` (yenilgi sayısı) ve `ses` eklendi.
+- Düzeltilen hata: tuval, alttaki kart şeridi dolmadan ölçülüyordu; dokunma noktası kayıyordu.

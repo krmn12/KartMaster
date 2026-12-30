@@ -246,3 +246,15 @@ Bütün testler otomatiktir. Gerçek iPhone/Safari, gerçek oyuncu ve internete 
 - Yazılımsal çizimde koşuldu; gerçek iPhone testi yapılmadı.
 
 - Kontrol ve kesme: `sise.py` 31/31 (gerçek dokunma olayları, kesme açısı en çok 8 derece fark), 40/40 bölüm bitirilebilir. Gerçek iPhone testi yapılmadı.
+
+# Kurtarma modu testleri (30 Aralık 2026)
+
+> **Gerçek iPhone testi YAPILMADI.** Sonuçlar bilgisayardaki Chrome'dandır (yazılımla çizim).
+
+| Test | Sonuç |
+| --- | --- |
+| `kurtarma_coz.js`: oyunun kendi fiziğiyle çözülen bölüm | 50/50 |
+| `kurtarma.py`: 50 bölüm sayfada bitirildi, altın, yıldız, envanter, kilit, dokunma, yenilgi, kurtuluş sahnesi, 4 ekran boyutu | 27/27 |
+| `tur.py`, `denetim.py`, `yeni_oyuncu.py`, `goruntu.py` | 31/31, 38/38, 23/23, 20/20 |
+
+Bilinen sınırlar: karakterler kare kare resimdir, her açıdan dönmez. 47, 48 ve 50. bölümlerde zamanlama önemlidir; zorluk gerçek oyuncuyla ölçülmedi. iPhone'daki kare hızı ve ses ölçülmedi.

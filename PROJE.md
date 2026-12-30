@@ -17,7 +17,10 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | Yol | İçerik |
 | --- | --- |
 | `index.html` | Ana oyun; betikler bu dosyadaki sırayla yüklenir |
-| `kurtarma.html` | Kurtarma Operasyonu modu |
+| `kurtarma.html` | Kurtarma Operasyonu modu: çizim, dokunma, ses, kayıt |
+| `js/kurtarma-cekirdek.js`, `kurtarma-bolum.js` | Kurtarma fiziği ve kuralları, 50 bölüm |
+| `assets/k/` | Kurtarma karakterleri, ortamları ve eşyaları (hazır resim) |
+| `tools/kurtarma/` | Bu resimleri üreten araçlar; oyun sırasında kullanılmaz |
 | `css/ui.css`, `css/yeni.css` | Arayüz ve ana ekran stilleri |
 | `css/yazi.woff` | Roboto Condensed yazı tipi (SIL OFL), Türkçe harflerle küçültülmüş |
 | `js/math.js`, `physics.js`, `rigid.js` | Matematik, kart uçuşu, katı cisim fiziği |
@@ -36,6 +39,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 
 ## Denetimler
 
+    node test/kurtarma_coz.js     # kurtarma: 50 bölümün çözümü ve en az kart sayısı
     node test/duzen.js            # 300 düzenek kendiliğinden bozuluyor mu, tekrar var mı
     node test/kartlar.js          # yetenekli 60 kartın fizik etkisi
     node test/kartlar-ozel.js     # hareketli zemin, mıknatıs, kalkan gibi özel düzenek isteyen kartlar
