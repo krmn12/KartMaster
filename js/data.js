@@ -46,24 +46,8 @@ const ACH=[['ilk','İlk Kan','İlk şişeni kır','broken',1,300,0],['s50','Cam 
 const PAY={hit:50,bull:100,move:150,chain:250,level:500,perfect:1000};
 const TINTS=[[.20,.52,.22],[.70,.36,.09],[.60,.80,.78],[.22,.38,.75],[.68,.20,.24]];
 
-/* ---------- BÖLÜM ÜRETİCİ: her numara hep aynı bölümü verir ---------- */
-function makeLevel(n,seed,q,extra={}){
- const R=rng(seed*7919+17),B=[],crates=[],plats=[],ang=[];
- /* gözden bakınca üst üste binmeyen yerler seç */
- const free=(x,y,z,w=0,box=0)=>{const ax=x/-z,ay=(y-1.52)/-z,hw=w/-z;return ang.every(a=>Math.abs(a[0]-ax)>.045+hw+a[2]||(Math.abs(a[1]-ay)>.092&&!(box&&a[3])))&&(ang.push([ax,ay,hw,box]),1)};
- if(q.b){ang.push([.0147,-.0137,.035,0]);q={...q,t:Math.min(3,q.t+q.k),k:0}} /* orta tahtanın önü açık kalsın */
- const tint=()=>TINTS[R()*TINTS.length|0];
- for(let i=0;i<q.t;i++)for(let k=0;k<60;k++){const x=(q.t==1?0:mix(-.45,.45,i/(q.t-1)))+(R()-.5)*(n<3?.03:.22),z=-3.6+(R()-.5)*.14;if(Math.abs(x)<.72&&free(x,1.12,z)){B.push({x,y:1,z,tint:tint()});break}}
- for(let i=0;i<q.k;i++)for(let k=0;k<90;k++){const z=-4.7-R()*(2.2+Math.min(1.2,n*.05)),x=(R()*2-1)*.165*-z,top=1.22+R()*.34;if(crates.some(c=>Math.hypot(c.x-x,c.z-z)<.85)||COL_STATIC_HIT(x,z,top)||!free(x,top+.12,z,top/4*1.3,1))continue;crates.push({x,z,s:top/4,ry:R()*1.2-.6});B.push({x,y:top,z,tint:tint()});break}
- for(let i=0;i<q.p;i++)for(let k=0;k<90;k++){const z=-4.6-R()*2.2,a=Math.min(.62,.26+n*.010+R()*.1)*(i>1?.5:1),x=(R()*2-1)*Math.max(.02,.17*-z-a),y=1.40+(.074+(i%2)*.097+R()*.006)*-z;if(plats.some(c=>Math.abs(c.z-z)<.45)||!free(x,y+.12,z,a))continue;plats.push({x,y,z,a,t:Math.max(3,5.6-n*.05-R()*.6),ph:R()*6.28});B.push({x,y,z,tint:tint(),plat:plats.length-1});break}
- return{n,bottles:B,crates,plats,bulls:q.b||0,cards:q.card,time:q.s||0,...extra};
-}
-const COL_STATIC_HIT=(x,z,top)=>[[-1.7,-9.2],[.15,-10.2],[1.9,-9],[1.9,-8.7],[2.6,-8]].some(c=>Math.hypot(c[0]-x,c[1]-z)<.9);
-const LEVELS=40;
-function levelCfg(n){const f=n<4?3:n<9?4:n<18?5:n<30?6:7,b=n%5==0?1+(n>20):0,p=n<6?0:n<16?1+(n%3==0):2,k=n<3?0:n<6?1:2,t=Math.max(1,f-p-k-(b?1:0)),tot=t+k+p+b;
- return makeLevel(n,n,{t,k,p,b,card:tot+(n<10?3:n<25?2:1),s:n%6==0?25+tot*7:0},{ad:'Bölüm '+n})}
-function dailyCfg(day){const R=rng(day),p=1+(R()*2|0);return makeLevel(16,day%99991,{t:2,k:2,p,b:1,card:7+p,s:70},{ad:'Günlük Mücadele',grade:[1.25,.92,.66]})}
-const duelCfg=r=>makeLevel(10,900+r,{t:3,k:2,p:2,b:0,card:10},{ad:'Düello',duel:true,grade:[.98,.86,1.18]});
+/* ---------- ŞİŞE ATIŞI BÖLÜMLERİ: kurulumlar sise.js'de; her numara hep aynı bölümü verir ---------- */
+const LEVELS=40,levelCfg=n=>SISE.bolum(n),dailyCfg=day=>SISE.gunluk(day),duelCfg=r=>SISE.ikili(r);
 
 /* ---------- KART ÇİZİMLERİ ---------- */
 const CARDART=(()=>{

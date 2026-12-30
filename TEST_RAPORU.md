@@ -237,3 +237,10 @@ Bütün testler otomatiktir. Gerçek iPhone/Safari, gerçek oyuncu ve internete 
 `g300.py` ve `hikaye.py` denetim düzeltmelerinden sonra, düello modülünden önce koştu.
 
 **Gerçek iPhone sonucu (kullanıcı, 30 Aralık):** bölümlerde sahne çizilmedi, düelloda bozuk çizildi. Güvenli görüntü eklendi; `goruntu.py` 20/20 (iPhone kimliği taklit edildi, gerçek Safari değil). Düzeltmenin gerçek iPhone sonucu bekleniyor.
+
+
+## 30 Aralık 2026: yeni oyuncu düzeltmeleri ve Şişe Atışı
+
+- `yeni_oyuncu.py` 23/23, `sise.py` 23/23, `sise.py 1 40`: 40/40 bölüm bitirilebilir.
+- `tur.py` 31/31, `denetim.py` 38/38, `olay.py` 14/14, `magaza.py` 21/21, `ekonomi.py` 19/19, `goruntu.py` 20/20, `duello.py` 16/16, `hikaye_dokunma.py` 10/10, `duello_sunucu.js` 29/29.
+- Yazılımsal çizimde koşuldu; gerçek iPhone testi yapılmadı.

@@ -256,15 +256,21 @@ void main(){vec3 n=normalize(N),v=normalize(uEye-P);if(dot(n,v)<0.)n=-n;vec3 q=(
  o=vec4(c+uRimC*pow(1.-e,3.)*.35,1.);if(uKapali>0.)o.rgb=mix(o.rgb*.05,vec3(dot(o.rgb,vec3(.3))),.02);}`,
 ekipS:`layout(location=0)in vec3 aP;layout(location=4)in float aB;uniform mat4 uVP,uM,uBone[17];void main(){gl_Position=uVP*uM*uBone[int(aB+.5)]*vec4(aP,1.);}`,
 /* cam: sahneyi kırarak gösterir */
-glassV:`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;uniform mat4 uVP,uM;out vec3 P,N;void main(){P=(uM*vec4(aP,1.)).xyz;N=mat3(uM)*aN;gl_Position=uVP*vec4(P,1.);}`,
-glassF:COMMON+`in vec3 P,N;uniform sampler2D uScene;uniform vec2 uRes;uniform vec3 uTint;uniform float uThick,uBack;uniform mat4 uV;out vec4 o;
-void main(){vec3 n=normalize(N),v=normalize(uEye-P);float e=dot(n,v);if(e<0.){n=-n;e=-e;}
- vec3 vn=mat3(uV)*n;float edge=pow(1.-e,2.2);vec2 uv=gl_FragCoord.xy/uRes-vn.xy*(.012+.05*edge)*uThick;vec3 bg=texture(uScene,clamp(uv,.002,.998)).rgb;
+glassV:`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;uniform mat4 uVP,uM;out vec3 P,N,Q;void main(){Q=aP;P=(uM*vec4(aP,1.)).xyz;N=mat3(uM)*aN;gl_Position=uVP*vec4(P,1.);}`,
+glassF:COMMON+`in vec3 P,N,Q;uniform vec4 uCam;uniform mat4 uM;uniform vec3 uAW;uniform sampler2D uScene;uniform vec2 uRes;uniform vec3 uTint;uniform float uThick,uBack;uniform mat4 uV;out vec4 o;
+void main(){vec3 n=normalize(N),v=normalize(uEye-P);
+ /* uCam: x buzlu yüzey, y desen (1 yiv, 2 elmas kesim), z kristal */
+ if(uCam.y>.5&&length(Q.xz)>.012){float a=atan(Q.z,Q.x);vec3 tg=normalize(mat3(uM)*vec3(-Q.z,0.,Q.x)),up=normalize(mat3(uM)[1]);float ks=smoothstep(.012,.03,Q.y)*smoothstep(.028,.034,length(Q.xz));if(uCam.y<1.5)n=normalize(n+tg*sin(a*18.)*.55*ks);else{float u=a*2.865,w=Q.y*44.;vec2 d=vec2(sin((u+w)*3.1416),sin((u-w)*3.1416));n=normalize(n+(tg*(d.x+d.y)+up*(d.x-d.y))*.30*ks);}}
+ float e=dot(n,v);if(e<0.){n=-n;e=-e;}
+ vec3 vn=mat3(uV)*n;float edge=pow(1.-e,2.2);vec2 uv=gl_FragCoord.xy/uRes-vn.xy*(.012+.05*edge)*uThick;vec3 bg;if(uCam.x>.5){/* buzlu: arkası dağılarak görünür */vec2 q=vec2(.010,.010*uRes.x/uRes.y);bg=vec3(0.);for(int i=0;i<6;i++){float a=float(i)*1.0472+.4,r=i<3?1.:.5;bg+=texture(uScene,clamp(uv+vec2(cos(a),sin(a))*q*r,.002,.998)).rgb;}bg/=6.;}else if(uCam.z>.5){vec2 k=vn.xy*(.004+.016*edge);bg=vec3(texture(uScene,clamp(uv-k,.002,.998)).r,texture(uScene,clamp(uv,.002,.998)).g,texture(uScene,clamp(uv+k,.002,.998)).b);}else bg=texture(uScene,clamp(uv,.002,.998)).rgb;
  vec3 ab=pow(uTint,vec3(uThick*(.35+2.6*edge)));float s=sunVis(P,vec3(0.));
  float f=.04+.96*pow(1.-e,5.);vec3 R=reflect(-v,n);vec3 c=bg*ab*(1.-f*.7);
  c+=uTint*uTint*(vec3(.05)+uSC*s*.05*kare(max(dot(-v,uSun),0.)))*edge*uThick*1.6; /* içten ışıma */
  c+=env(R,.03)*(f+.03)*(uBack>.5?.35:.95)+spec(n,v,uSun,.13,vec3(.05))*uSC*max(s,.12)*.8;vec3 ll;float li=lampAt(P,ll);c+=spec(n,v,ll,.16,vec3(.05))*LAMPC*li*3.+uTint*LAMPC*li*edge*.10*uThick;
  vec3 pp=pts(P,n,.4);c+=uTint*pp*edge*.35*uThick;
+ if(uCam.x>.5)c=mix(c,uTint*(uAW*.55+uSC*s*(.05+.10*max(dot(n,uSun),0.))+pp*.45),.42);
+ if(uCam.z>.5){/* her yüz ışığı başka yöne kırar */float fz=fract(dot(floor(n*7.),vec3(.37,.71,.53)));c=c*mix(.62,1.22,fz)+uTint*uTint*(.05+.16*fz*edge)*(uAW+uSC*s*.08);}
+ if(uCam.z>.5)c+=env(R,.02)*(.10+.5*edge)+spec(n,v,uSun,.05,vec3(.08))*uSC*max(s,.2);
  o=vec4(c,1.);}`,
 /* yerdeki ışık işaretleri, görüş alanı, dalga */
 flatV:`layout(location=0)in vec3 aP;layout(location=1)in float aA;uniform mat4 uVP,uM;out float A;out vec3 P;void main(){A=aA;P=aP;gl_Position=uVP*uM*vec4(aP,1.);}`,

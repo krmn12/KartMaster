@@ -67,10 +67,10 @@ ACT.sise=()=>{const n=nextLevel(),tot=Object.values(d().stars).reduce((a,b)=>a+b
  scr.querySelector('.cur0')?.scrollIntoView({block:'center'})};
 ACT.go=()=>ACT.levels();
 ACT.lvl=n=>brief('level',+n);
-const goalText=c=>[c.bottles.length+' şişeyi kır',c.bulls?c.bulls+' kez tahtanın karanlık halkasını vur':'',c.plats.length?c.plats.length+' hedef hareketli':'',`${c.cards} kart${c.time?', '+c.time+' saniye':''}`].filter(Boolean);
+const goalText=c=>[SISE.ORT[c.ortam].ad,c.hedef.length+' hedefi kır',c.bulls?c.bulls+' kez tahtanın karanlık halkasını vur':'',c.plats.length?c.plats.length+' hedef hareketli':'',c.engel?`${c.engel} engel var, kartı çevresinden dolaştır`:'',`${c.cards} kart${c.time?', '+c.time+' saniye':''}`].filter(Boolean);
 function brief(kind,n){
  const c=kind=='level'?levelCfg(n):dailyCfg(SAVE.day());
- modal(`<h2>${c.ad}</h2><p class="soft">${goalText(c).join('<br>')}</p><button class="btn red fr" data-a="start:${kind}:${n}">Başla</button><button class="btn fr" data-a="close">Vazgeç</button>`)}
+ modal(`<h2>${kind=='level'?n+'. ':''}${c.ad}</h2><p class="soft">${goalText(c).join('<br>')}</p><button class="btn red fr" data-a="start:${kind}:${n}">Başla</button><button class="btn fr" data-a="close">Vazgeç</button>`)}
 ACT.start=v=>{const[k,n]=v.split(':');close();run(k,+n)};
 
 
@@ -381,14 +381,16 @@ const close=()=>{sorF=null;mod.hidden=true;mod.className='';mod.innerHTML=''};AC
 /* ---- oyun içi ---- */
 let runK,runN,runD=0,hudH='';
 const mult=k=>{const e=ev(),cl=d().cards[d().card]||1;let x=1+(cl-1)*.03;if(SAVE.isVip())x*=1.25;if(e[2]=='coin')x*=e[3];if(e[2]==k)x*=e[3];return x};
+const siseEk=n=>{const y=d().yen['s'+n]|0;return y<2?0:Math.min(4,y-1)};
 function run(k,n){
  clearTimeout(toastT);$('toast').className='';
  runK=k;runN=n;runD=SAVE.day();home.hidden=scr.hidden=true;pl.hidden=false;pl.className='';hudH='';equip();
  const c=k=='level'?levelCfg(n):k=='daily'?dailyCfg(SAVE.day()):duelCfg(Math.random()*999|0);
+ /* aynı bölümde üst üste kaybeden oyuncuya ek kart */const ek=k=='level'?siseEk(n):0;c.cards+=ek;if(ek)setTimeout(()=>toast(`Yardım: +${ek} kart`),300);
  if(k=='duel')CM.equip({card:'ejder',tarz:'oz'});
  pl.innerHTML=`<div class="tp"><button class="btn2 fr" data-a="pause" aria-label="Duraklat"><i></i></button><div class="gl"></div><div class="rt"></div></div><div class="say"></div>`;
- CM.play(c,{hud,say:t=>{const e=pl.querySelector('.say');if(e){e.textContent=t;e.style.opacity=t?1:0}},pop,mult,end,stat,turn:i=>CM.equip({card:i?'buz':'ejder'})});
- const s=pl.querySelector('.say');s.textContent=k=='duel'?'Kırmızı oyuncu başlıyor':n==1&&k=='level'?'Şişeye dokun, kartı fırlat':c.ad}
+ CM.play(c,{hud,say:t=>{const e=pl.querySelector('.say');if(e){e.textContent=t;e.style.opacity=t?1:0}},iptal(v){const e=pl.querySelector('.say');if(!e||e.dataset.v==(v?1:0))return;e.dataset.v=v?1:0;e.textContent=v?'Bırakırsan atış iptal olur.':'';e.style.opacity=v?1:0},pop,mult,end,stat,turn:i=>CM.equip({card:i?'buz':'ejder'})});
+ const s=pl.querySelector('.say');s.textContent=k=='duel'?'Kırmızı oyuncu başlıyor':c.ipucu||c.ad;if(!c.ipucu)setTimeout(()=>{if(s.textContent==c.ad)s.style.opacity=0},1800)}
 function hud(h){const q=pl.querySelector('.gl');if(!q)return;const html=h.isDuel?`<div class="vs">${[0,1].map(i=>`<div class="fr ${h.turn==i?'on':''}">${i?'Mavi':'Kırmızı'}<big>${h.duel[i]}</big>${h.leftD[i]} kart</div>`).join('')}</div>`:`<div aria-label="Kalan şişe ${h.left}">${Array.from({length:h.total},(_,i)=>`<i class="s ${i<h.total-h.left?'x':''}"></i>`).join('')}</div>${h.need?`<div aria-label="Hedef tahtası ${h.bulls} / ${h.need}">${Array.from({length:h.need},(_,i)=>`<i class="t ${i<h.bulls?'x':''}"></i>`).join('')}</div>`:''}`,r=h.isDuel?'':`<big class="${h.cards<2?'az':''}">${h.cards}</big>kart${h.time||CM.cfg?.time?`<br><span class="${h.time<10?'az':''}">${Math.ceil(h.time)} sn</span>`:''}`;
  if(html+r==hudH)return;hudH=html+r;q.innerHTML=html;pl.querySelector('.rt').innerHTML=r}
 function pop(t,v,xy,k){const e=document.createElement('div'),w=$('stage').clientWidth,h=$('stage').clientHeight;const n=$('pops').children.length;e.innerHTML=`${t}<big>${v}</big>`;e.style.left=clamp(xy?xy[0]:w/2,80,w-80)+'px';e.style.top=clamp((xy?xy[1]:h*.4)-n*58,110,h-120)+'px';if(k=='chain')e.style.color='#8fe0ff';if(k=='hurt')e.style.color='#ff6a5a';if(k=='can')e.style.color='#8dff9a';if(!v)e.innerHTML=t;if(k=='hit')e.style.fontSize='16px';$('pops').append(e);setTimeout(()=>e.remove(),1250)}
@@ -400,9 +402,10 @@ function end(r){
  if(runK=='daily')s.gunluk++;if(r.win){s.best=Math.max(s.best,r.score);if(r.perfect){s.perfects++;note='Hiç ıskalamadın! '}
   if(runK=='level'){const old=d().stars[runN]||0;if(!old){s.levels++}else c=Math.round(c*.5);if(old)note+='Tekrar oynanan bölümde altın yarıya iner.';d().stars[runN]=Math.max(old,r.stars)}
   if(runK=='daily'){/* mücadele başladığı günün sayılır: gece yarısını aşmak yarının ödülünü almaz */const D=d().daily,t=runD;if(D.day<t){D.streak=D.day==SAVE.dun(t)?D.streak+1:1;D.day=t;D.score=0;c+=1500;g=20;sezon(4)}else c=Math.round(c*.3);if(D.day==t)D.score=Math.max(D.score,r.score);D.best=Math.max(D.best,r.score)}}
+ if(runK=='level'){const q='s'+runN;if(r.win)delete d().yen[q];else if(r.shots)d().yen[q]=(d().yen[q]|0)+1}
  gain(c,g,ev()[2]=='xp'?r.xp*ev()[3]:r.xp);
  const last=runK=='level'&&runN>=LEVELS;
- modal(`<h2>${r.win?'Tamamlandı!':'Olmadı'}</h2>${r.win?`<div class="yil" aria-label="${r.stars} yıldız">${[1,2,3].map(i=>i<=r.stars?'★':'<i>★</i>').join('')}</div>`:'<p>Kartların ya da süren bitti.</p>'}<div class="kz"><span>${C}+${fmt(c)}</span>${g?`<span>${G}+${g}</span>`:''}</div>${r.win?`<p>Puan ${fmt(r.score)}</p>`:''}${note?`<p class="soft">${note}</p>`:''}
+ modal(`<h2>${r.win?'Tamamlandı!':'Olmadı'}</h2>${r.win?`<div class="yil" aria-label="${r.stars} yıldız">${[1,2,3].map(i=>i<=r.stars?'★':'<i>★</i>').join('')}</div>`:`<p>Kartların ya da süren bitti.</p>${runK=='level'&&siseEk(runN)?`<p class="yrd">Sonraki denemede <b>+${siseEk(runN)} kart</b> yardım.</p>`:''}`}<div class="kz"><span>${C}+${fmt(c)}</span>${g?`<span>${G}+${g}</span>`:''}</div>${r.win?`<p>Puan ${fmt(r.score)}</p>`:''}${note?`<p class="soft">${note}</p>`:''}
  ${r.win&&runK!='daily'&&!last?'<button class="btn red fr" data-a="nextL">Sonraki</button>':''}<button class="btn ${r.win?'':'red'} fr" data-a="again">Tekrar oyna</button><button class="btn fr" data-a="quit">Menüye dön</button>`,r.win?null:'#7a6a8a')}
 ACT.nextL=()=>{close();brief(runK,runN+1);backTo=null};
 ACT.again=()=>{close();run(runK,runN)};

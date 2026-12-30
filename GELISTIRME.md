@@ -149,3 +149,14 @@ Gerçek iPhone'da bölümler beyaz, düello bozuk çizildi: el ve kart doğru, 4
 - Diğer cihazlarda her sahnenin üçüncü karesi okunur (`sinav`); çizilmemişse güvenli programa geçilir ve kaydedilir (`km.guvenli`).
 - Ayarlar > Görüntü testi: G güvenli, Y yeni, M yeni program eski malzeme, K yeni program eski ışık. Değerler boş %/geçersiz %/WebGL hatası.
 Denetim: `test/tarayici/goruntu.py`.
+
+
+## Şişe Atışı yenilemesi (30 Aralık 2026)
+
+- `js/sise.js` (yeni): 15 hedef tipi, 5 ortam (depo, Japon bahçesi, fabrika, su kenarı, gece poligonu), raf/tabla/sarkaç/pervane/pano/zincir kurucusu ve elle düzenlenmiş 40 bölüm. Renk ve başlangıç açıları seeded RNG ile seçilir, aynı numara hep aynı bölümü verir.
+- `js/physics.js`: hedefler tipe göre kütle, eylemsizlik, temas noktası ve kırılma yüzeyi alır; iri/orta/ince kırık dağılımı, kaideye inen parçalar, dönen kol çarpışması, suya düşme.
+- `js/game.js`: çizerek kavisli atış (CIZIM + YOL), kısa dokunuşla düz atış, hareketli hedefte varış hesabı, uzaklığa göre görüş açısı, kırılma ışığı/halkası, zincir dalgası.
+- `js/render.js`, `js/shaders.js`: dış ortam ışığı (`S.dis`), buzlu cam, yiv/elmas kesim, kristal kırılması, porselen kırıkları.
+- Yıldız kaydı (`stars`) ve 40 bölüm numarası değişmedi. Üst üste kaybedene ek kart: `yen['s'+n]`.
+- Denetim: `python3 test/tarayici/sise.py <port>` ve `... <port> 1 40` (bütün bölümleri gerçek çizim girdisiyle oynar).
+- iPhone'da ışık, güvenli görüntü programıyla çizilir. Gerçek iPhone'da denenmedi.
