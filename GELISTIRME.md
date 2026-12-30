@@ -160,3 +160,9 @@ Denetim: `test/tarayici/goruntu.py`.
 - Yıldız kaydı (`stars`) ve 40 bölüm numarası değişmedi. Üst üste kaybedene ek kart: `yen['s'+n]`.
 - Denetim: `python3 test/tarayici/sise.py <port>` ve `... <port> 1 40` (bütün bölümleri gerçek çizim girdisiyle oynar).
 - iPhone'da ışık, güvenli görüntü programıyla çizilir. Gerçek iPhone'da denenmedi.
+
+### Şişe Atışı kontrolü ve kesme (30 Aralık 2026)
+
+- Bölümlerin dokunma dinleyicisi (`ui.js` `kBag`) ortaklaştırıldı; Şişe Atışı aynı dinleyiciyi `CM.CIZ` üzerinden kullanır. Hikâye Modu'nda çizim yoktur (yürüme çubuğu ve dokunuş), örnek alınan sistem Bölümler'dir.
+- Kesme açısı: çizginin son bölümünün doğrultusu (en çok 75 derece). Kart uçuşta bu düzleme yatar.
+- `physics.js` `kesIki`: cam ve porselen kart düzleminden iki katı parçaya ayrılır; sert çarpan yarı ufalanır. Teneke ezilir.

@@ -47,7 +47,7 @@ function solveThrow(p0,q,n,spin,spd=CARD.speed,fal=0,fy=null){
  WIND=w0;return v0;
 }
 /* uçuş duruşu: kart kavise doğru yatar (uçak kanadı gibi), zayıf atış daha çok yalpalar, güçlü atış hemen kilitlenir */
-function ucusDurus(c,dt){const F=c.fal||0,fy=c.fy||[1,0,0],g=c.guc??1;c.yat=(c.yat||0)+(clamp(F*.013,-.48,.48)-(c.yat||0))*(1-Math.exp(-dt*16));
+function ucusDurus(c,dt){const F=c.fal||0,fy=c.fy||[1,0,0],g=c.guc??1;c.yat=(c.yat||0)+(clamp(F*.013*(1-(c.kk||0)),-.48,.48)-(c.yat||0))*(1-Math.exp(-dt*16));
  const w=mix(.17,.055,g)*Math.exp(-c.t*mix(1.8,3.6,g)),a=c.t*c.spin*.82,n=c.n0;c.n=V.norm([n[0]+w*Math.sin(a)+fy[0]*c.yat,n[1],n[2]+w*Math.cos(a)+fy[2]*c.yat])}
 function cardAxes(c){const r=V.norm(V.cross([0,0,-1],c.n)),f=V.cross(c.n,r),k=Math.cos(c.a),s=Math.sin(c.a);
  return[V.add(V.mul(r,k),V.mul(f,s)),V.add(V.mul(r,-s),V.mul(f,k)),c.n]}
@@ -110,7 +110,7 @@ function loosen(c,rate,n){c.rota=null;if(!c.loose){c.loose=true;c.rate=0;c.tumbl
 /* ŞİŞE: vurulana kadar uyuyan katı cisim. Sıyırınca devrilir, yuvarlanır; sert düşerse kırılır */
 const Z3=[0,0,0];
 function newBottle(x,z,tint=[.6,.8,.78],y=TABLE.y,T=SISE0){const b={T,com:[x,y+T.COM+.0003,z],q:[0,0,0,1],v:[0,0,0],w:[0,0,0],tint,broken:false,awake:false,still:0};pose(b);return b}
-function pose(b){b.p=V.sub(b.com,qrot(b.q,[0,b.T.COM,0]));b.m=M.basis(qrot(b.q,[1,0,0]),qrot(b.q,[0,1,0]),qrot(b.q,[0,0,1]),b.p)}
+function pose(b){b.p=V.sub(b.com,qrot(b.q,b.T.C0||[0,b.T.COM,0]));b.m=M.basis(qrot(b.q,[1,0,0]),qrot(b.q,[0,1,0]),qrot(b.q,[0,0,1]),b.p)}
 const toLocal=(b,p)=>qrot([-b.q[0],-b.q[1],-b.q[2],b.q[3]],V.sub(p,b.p)),toWorld=(b,p)=>V.add(b.p,qrot(b.q,p)),velAt=(b,p)=>V.add(b.v,V.cross(b.w,V.sub(p,b.com)));
 function invI(b,t){const a=qrot(b.q,[0,1,0]),k=V.dot(t,a);return V.add(V.mul(V.mad(t,a,-k),1/b.T.IT),V.mul(a,k/b.T.IA))}
 function impulse(b,at,j){b.awake=true;b.still=0;b.v=V.mad(b.v,j,1/b.T.m);b.w=V.add(b.w,invI(b,V.cross(V.sub(at,b.com),j)))}
@@ -125,7 +125,7 @@ function stepBottle(b,all,dt){
   for(const o of near){const e=-colDist(o,p);if(e>-.0004&&e>d&&e<.05){d=e;n=colNormal(o,p);ov=o.v||Z3}}
   if(d>-.0004)touch.push([p,n,d,ov]);if(d>push){push=d;N=n}}
  for(let it=0;it<4;it++)for(const[p,n,,ov]of touch){const v=V.sub(velAt(b,p),ov),vn=V.dot(v,n);if(vn>=0)continue;
-  if(it==0&&-vn>3.3&&!met){ev.push({type:'glass',b,hit:p,v:V.mul(b.v,.4)});return ev}
+  if(it==0&&-vn>(b.T.dus||3.3)&&!met){ev.push({type:'glass',b,hit:p,v:V.mul(b.v,.4)});return ev}
   if(it==0&&-vn>.3&&!ev.length)ev.push({type:'knock',at:p,speed:-vn});
   const rr=V.sub(p,b.com),k=1/BM+V.dot(V.cross(invI(b,V.cross(rr,n)),rr),n),j=-(1+(vn<-.4?met?.34:.18:0))*vn/k,t=V.mad(v,n,-vn),tl=V.len(t);
   let J=V.mul(n,j);if(tl>1e-5){const u=V.mul(t,1/tl),kt=1/BM+V.dot(V.cross(invI(b,V.cross(rr,u)),rr),u);J=V.mad(J,u,-Math.min(.42*j,tl/kt))}
@@ -183,6 +183,24 @@ function shatter(B,hitW,vW,R){ /* şişenin kendi uzayında kırılır, sonra d�
  for(const s of out){s.p=toWorld(B,s.p);s.v=V.add(qrot(B.q,s.v),V.mul(B.v,.5));s.w=qrot(B.q,s.w);s.q=B.q.slice()}
  return out;
 }
+/* KESME: hedefin yüzeyi kartın düzlemiyle ikiye ayrılır. A: hedefin [konum, normal] üçgenleri; at, n: dünyada düzlem.
+   Her yarı kendi kütle merkezi, eylemsizliği ve temas noktalarıyla katı cisimdir; ağı şişenin kendi uzayında kalır */
+function kesIki(B,A,at,n){const iq=[-B.q[0],-B.q[1],-B.q[2],B.q[3]],T=B.T,p0=toLocal(B,at),N=V.norm(qrot(iq,n)),et=T.et,out=[];
+ for(const s of[1,-1]){const G=[],kn=[],P=[],pu=(p,m)=>G.push(...p,...m),ic=q=>V.mad(q.p,q.n,-et),Nk=V.mul(N,-s);let alan=0,C=[0,0,0];
+  for(let i=0;i<A.length;i+=18){const V3=[0,6,12].map(k=>{const p=[A[i+k],A[i+k+1],A[i+k+2]];return{p,n:[A[i+k+3],A[i+k+4],A[i+k+5]],d:s*V.dot(V.sub(p,p0),N)}}),R=[],K=[];
+   for(let k=0;k<3;k++){const a=V3[k],b=V3[(k+1)%3];if(a.d>=0)R.push(a);if(a.d*b.d<0){const t=a.d/(a.d-b.d),q={p:V.mix(a.p,b.p,t),n:V.norm(V.mix(a.n,b.n,t)),d:0};R.push(q);K.push(q)}}
+   if(R.length<3)continue;for(let k=1;k<R.length-1;k++){const a=R[0],b=R[k],c=R[k+1],r=V.len(V.cross(V.sub(b.p,a.p),V.sub(c.p,a.p)))/2,o=V.mul(V.add(V.add(a.p,b.p),c.p),1/3);alan+=r;C=V.mad(C,o,r);for(const q of[a,b,c])pu(q.p,q.n);if(!T.dolu)for(const q of[a,c,b])pu(ic(q),V.mul(q.n,-1))}
+   for(const q of R)P.push(q.p);if(K.length==2)kn.push(K)}
+  if(alan<1e-5)return null;C=V.mul(C,1/alan);
+  /* kesik yüz: içi boş camda et kalınlığı kadar kenar, dolu kristalde tam yüz */if(T.dolu&&kn.length){let o=[0,0,0];for(const[a]of kn)o=V.add(o,a.p);o=V.mul(o,1/kn.length);for(const[a,b]of kn){pu(o,Nk);pu(a.p,Nk);pu(b.p,Nk)}}else for(const[a,b]of kn){const x=ic(a),z=ic(b);for(const q of[a.p,x,b.p,b.p,x,z])pu(q,Nk)}
+  /* temas noktaları: 26 yönde en uçtaki köşeler */const RG=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)if(x||y||z){let e=-1e9,b=null;for(const p of P){const v=p[0]*x+p[1]*y+p[2]*z;if(v>e){e=v;b=p}}if(b&&!RG.some(q=>V.len(V.sub(q,b))<.002))RG.push(b)}
+  const uz=Math.max(...RG.map(p=>V.len(V.sub(p,C)))),oran=Math.max(.12,Math.min(.88,alan/(T.alan||(T.alan=A.length/18&&(()=>{let t=0;for(let i=0;i<A.length;i+=18)t+=V.len(V.cross([A[i+6]-A[i],A[i+7]-A[i+1],A[i+8]-A[i+2]],[A[i+12]-A[i],A[i+13]-A[i+1],A[i+14]-A[i+2]]))/2;return t})())))),m=T.m*oran,I=m*uz*uz*.30;
+  out.push({s,p0,N,geo:new Float32Array(G),T:{...T,C0:C,RING:RG,m,IT:I,IA:I,uz:uz*1.5,dus:2.3},com:toWorld(B,C),q:B.q.slice(),v:[0,0,0],w:[0,0,0],awake:true,still:0,broken:false})}
+ return out}
+/* boyalı yüzey (13'lü köşe) aynı düzlemle kesilir: porselenin deseni yarılarda da kalır */
+function kesBoya(D,Y){const o=[],d=i=>Y.s*V.dot(V.sub([D[i],D[i+1],D[i+2]],Y.p0),Y.N);for(let i=0;i<D.length;i+=39){const I=[i,i+13,i+26],d3=I.map(d),R=[];for(let k=0;k<3;k++){const a=I[k],b=I[(k+1)%3],x=d3[k],z=d3[(k+1)%3];if(x>=0)R.push(D.subarray(a,a+13));if(x*z<0){const t=x/(x-z),q=new Float32Array(13);for(let j=0;j<13;j++)q[j]=j==12?D[a+j]:mix(D[a+j],D[b+j],t);R.push(q)}}for(let k=1;k<R.length-1;k++)o.push(...R[0],...R[k],...R[k+1])}return new Float32Array(o)}
+/* yarım parça sert çarpınca ufalanır: tam şişenin kırıklarından bu yarıda kalanlar */
+function yariKir(b,hit,v,R){const L=shatter({T:{...b.T,C0:null},p:b.p,q:b.q,v:b.v},hit,v,R),iq=[-b.q[0],-b.q[1],-b.q[2],b.q[3]];return L.filter((s,i)=>b.s*V.dot(V.sub(qrot(iq,V.sub(s.p,b.p)),b.p0),b.N)>0)}
 /* kırılan şişenin yakınındaki düz üst yüzeyler */
 const yanNear=p=>COL.filter(o=>!o.ent&&V.len(V.sub(o.c,p))<o.R+.7).slice(0,5);
 function supportsNear(p){return COL.filter(o=>!o.plat&&!o.ent&&!o.eng&&!o.rz&&(o.r||o.h[1]*2<1.6)&&Math.hypot(o.c[0]-p[0],o.c[2]-p[2])<1.3).map(o=>{if(o.r){const q=o.r*.78;return{x0:o.c[0]-q,x1:o.c[0]+q,z0:o.c[2]-q,z1:o.c[2]+q,y:o.c[1]+o.hy}}const x=Math.abs(o.h[0]*o.cs)+Math.abs(o.h[2]*o.sn),z=Math.abs(o.h[2]*o.cs)+Math.abs(o.h[0]*o.sn);return{x0:o.c[0]-x,x1:o.c[0]+x,z0:o.c[2]-z,z1:o.c[2]+z,y:o.c[1]+o.h[1]}})}

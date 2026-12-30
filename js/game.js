@@ -30,14 +30,14 @@ const CM=(()=>{
   if(o.thr)thr=THROWS.find(c=>c.id==o.thr)}
  /* ---- bölüm ---- */
  function reset(){
-  parts.length=0;S.shards.forEach(s=>R3D.free(s.mesh));S.shards=[];old.length=0;S.props=[];simT=0;S.crom=S.dof=0;parmak=null;bek=null;flas=0;hal.length=0;
+  parts.length=0;S.shards.forEach(s=>R3D.free(s.mesh));S.shards=[];yarimSil();old.length=0;S.props=[];simT=0;S.crom=S.dof=0;parmak=null;bek=null;oa=ob=pvx=elX=elK=0;hizli=false;flas=0;hal.length=0;
   S.bottles=[];
   if(cfg){kurSise();fillBottles();stepPlats(0)}
   shots=0;state='ready';tm=0;held=true;fly=null;slow=0;ANIM.sifir();nextG=S.time+3;
   L={zin:[],cards:cfg?cfg.cards:0,time:cfg&&cfg.time||0,bulls:0,coins:0,score:0,xp:0,hits:0,miss:0,ended:false,turn:0,duel:[0,0],left:[5,5],log:[]};hud()}
  /* ---- Şişe Atışı sahnesi: ortam, gövdeler (raf, tabla, engel) ve hedefler sise.js'den gelir ---- */
  let taban=SCOL,ORTM=null,modl=[],govK=null,kopan=[],flas=0,flasC=[1,1,1];const hal=[];
- function siseBit(){/* çıkarken ortak sahne eski haline döner, bölüm modelleri bellekten silinir */if(!ORTM)return;for(const q of modl)R3D.free(q.mesh);modl=[];govK=null;ORTM=null;kopan=[];S.bottles=[];S.props=[];S.flats=[];S.shards.forEach(q=>R3D.free(q.mesh));S.shards=[];SALON.pl.fill(0);S.crom=0;S.dof=0;AG.tak(null);COL.length=0;COL.push(...SCOL);Object.assign(ROOM,SROOM);if(S.dis){S.dis=false;S.env=SALON;S.static=S.static0;S.sky=null;S.sunC=null;SFX.music(null)}}
+ function siseBit(){/* çıkarken ortak sahne eski haline döner, bölüm modelleri bellekten silinir */if(!ORTM)return;for(const q of modl)R3D.free(q.mesh);modl=[];govK=null;ORTM=null;kopan=[];S.bottles=[];S.props=[];S.flats=[];S.shards.forEach(q=>R3D.free(q.mesh));S.shards=[];yarimSil();SALON.pl.fill(0);S.crom=0;S.dof=0;AG.tak(null);COL.length=0;COL.push(...SCOL);Object.assign(ROOM,SROOM);if(S.dis){S.dis=false;S.env=SALON;S.static=S.static0;S.sky=null;S.sunC=null;SFX.music(null)}}
  function kurSise(){const o=SISE.ortam(cfg.ortam),yeni=o!=ORTM;ORTM=o;COL.length=0;
   if(cfg.ortam){Object.assign(ROOM,{x:70,h:60,back:-90,wet:cfg.ortam==3?[-1.2,-60]:null});if(yeni){S.dis=true;AG.tak(o.cg);S.env=o.env;S.static={...S.static0,m:o.m,shadowN:o.n};S.sky=WORLDS.props().gok;S.sunC=[0,0,-6];S.kc=o.env.kc;S.amb=o.env.hand;S.hand.key=V.norm([-.55,.62,.35]);SFX.music(SISE.ORT[cfg.ortam].muz)}taban=[]}
   else{if(S.dis){S.dis=false;S.env=SALON;S.static=S.static0;S.sky=null;S.sunC=null;AG.tak(null);SFX.music(null)}Object.assign(ROOM,SROOM);taban=SCOL.concat(o.cols)}
@@ -91,7 +91,8 @@ const CM=(()=>{
  /* anahtar kareler arasında sürekli hız (Hermite): her karede durup kalkma olmaz, uçta aşma sınırlıdır */
  const track=(K,t)=>{const n=K.length;if(t<=K[0][0])return K[0].slice();if(t>=K[n-1][0])return K[n-1].slice();let i=1;while(t>K[i][0])i++;const a=K[i-1],b=K[i],h=b[0]-a[0],u=(t-a[0])/h,u2=u*u,u3=u2*u,z=K[i-2],q=K[i+1];return a.map((x,j)=>{const s=(b[j]-x)/h,m=(o,p)=>{if(o*p<=0)return 0;const r=(o+p)/2;return Math.sign(r)*Math.min(Math.abs(r),3*Math.abs(o),3*Math.abs(p))},m0=z?m((x-z[j])/(a[0]-z[0]),s):0,m1=q?m(s,(q[j]-b[j])/(q[0]-b[0])):0;return x*(2*u3-3*u2+1)+h*m0*(u3-2*u2+u)+b[j]*(3*u2-2*u3)+h*m1*(u3-u2)})};
  let shape;
- function camHome(){if(S.saga)return MOD.view();const t=S.time,b=(calm||!follow)?0:1;return M.look(V.add(EYE,[Math.sin(t*.7)*.0025*b,Math.sin(t*1.3)*.003*b,0]),V.add(LOOK,[Math.sin(t*.45)*.006*b,0,0]))}
+ /* boş yeri sürükleyince çevreye bakma: göz, hedeflerin çevresinde biraz döner */let oa=0,ob=0;const goz=()=>{const r=LOOK[2],s=Math.sin(oa),c=Math.cos(oa);return[-r*s+EYE[0],EYE[1]+ob*.9,r-r*c]};
+ function camHome(){if(S.saga)return MOD.view();const t=S.time,b=(calm||!follow)?0:1;return M.look(V.add(goz(),[Math.sin(t*.7)*.0025*b,Math.sin(t*1.3)*.003*b,0]),V.add(LOOK,[Math.sin(t*.45)*.006*b,0,0]))}
  const I4=M.tr([0,0,0]),MIR=new Float32Array([-1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
  /* elin tek hesap yeri: durum + klip + nişan + gösteri -> ANIM.yumusat -> kemikler ve kart */
  function poseHand(olc){
@@ -185,17 +186,28 @@ const CM=(()=>{
  function cizCoz(Y0,dok){const H=HH(),h=S.hand.cardM,s0=project([h[12],h[13],h[14]]);let Y=CIZIM.uc(Y0,H,dok);if(!Y||!isFinite(s0[0]+s0[1]))return null;Y=CIZIM.sade(CIZIM.bagla(Y,s0,H),Math.max(5,H*.007));if(!Y||Y.length<4)return null;const u=Y[Y.length-1];if(s0[1]-u[1]<H*.085)return null;
   const cam=camHome(),pr=izd(),hd=pick(u[0],u[1]),b=aimB;let p=M.pt(cam,cikis(S.fov));const ps=pr(p),B=CIZIM.bol(Y,Math.min(s0[1]-6,ps[1]));if(!B||B[1].length<3)return null;
   const y0=B[1][0],zz=Math.max(.3,V.dot(V.sub(p,[cam[12],cam[13],cam[14]]),[-cam[8],-cam[9],-cam[10]]))*2*Math.tan(S.fov/2)/H;p=V.mad(V.mad(p,[cam[0],cam[1],cam[2]],(y0[0]-ps[0])*zz),[cam[4],cam[5],cam[6]],-(y0[1]-ps[1])*zz);
-  const kur=sn=>CIZIM.dunya({Y:B[1],p,q:b?ileri(b,sn+REL):hd,cam,fov:S.fov,H,pr});let w=kur(V.len(V.sub(hd,p))/HIZ*1.05);if(!w)return null;if(b&&b.g.fn&&!b.awake){const k=YOL.kur(w,HIZ);if(k)w=kur(k.sure)||w}
+  const kur=sn=>CIZIM.dunya({Y:B[1],p,q:b?ileri(b,sn+REL/1.25):hd,cam,fov:S.fov,H,pr});let w=kur(V.len(V.sub(hd,p))/HIZ*1.05);if(!w)return null;if(b&&b.g.fn&&!b.awake){const k=YOL.kur(w,HIZ);if(k)w=kur(k.sure)||w}
   /* yan yardımı: çizgi engele az farkla değiyorsa yol o engelin yanında biraz açılır. Düz çizgiye yardım yok */
   const yn=CIZIM.yan(Y);if(cfg.engel&&Math.abs(yn)>H*.016){const n=w.length-1,X=V.norm([cam[0],0,cam[2]]),Z=[0];for(let i=1;i<=n;i++)Z.push(Z[i-1]+V.len(V.sub(w[i],w[i-1])));const E=COL.filter(o=>o.eng),vur=q=>{for(let i=1;i<=n;i++){const t=simT+REL+Z[i]/15;for(const o of E){const g=o.g,k=g.fn?SISE.yer(g,t):null,oc=k?{...o,c:k.c,rz:k.rz}:o;if(Math.abs(q[i][2]-oc.c[2])<.5&&colDist(oc,q[i])<.055)return i}}return 0};
    for(let tr=0,k=vur(w);k&&tr<2;tr++){let iyi=null;const f0=Z[k]/Z[n],g=Math.max(.10,.9/Z[n]);for(let d=.04;d<.42&&!iyi;d+=.04)for(const y of[Math.sign(yn),-Math.sign(yn)]){const q=w.map((v,i)=>{const f=Z[i]/Z[n],z=(f-f0)/g;return V.mad(v,X,y*d*Math.exp(-z*z)*sstep(0,.1,f)*(1-sstep(.86,.99,f)))}),a=vur(q);if(!a||a>k+n*.12){iyi=[q,a];break}}if(!iyi)break;[w,k]=iyi}}
-  const R=YOL.kur(w,HIZ);return R?{R,hd:b?ileri(b,R.sure+REL):hd}:null}
- function cizAt(Y,dok){if(!hazir())return false;if(state!='ready'){/* kart henüz ele gelmediyse çizim kısa süre bekletilir */bek={Y,dok,t:1.2};return true}const c=cizCoz(Y,dok);if(!c)return false;yol=c.R;target=c.hd;ANIM.guc=.6;SFX.play('kilic',{gain:.14,rate:.95,flat:1});basla_();return true}
+  const R=YOL.kur(w,HIZ);if(!R)return null;const f=kesAci(Y),X=[cam[0],cam[1],cam[2]],U=[cam[4],cam[5],cam[6]];return{R,el:B[0],kes:V.norm(V.add(V.mul(X,-Math.sin(f)),V.mul(U,Math.cos(f)))),hd:b?ileri(b,R.sure+REL/1.25):hd}}
+ function cizAt(Y,dok){if(!hazir())return false;if(state!='ready'){/* kart henüz ele gelmediyse çizim kısa süre bekletilir */bek={Y,dok,t:1.1};return true}const c=cizCoz(Y,dok);if(!c)return false;yol=c.R;yol.kes=c.kes;yol.el=c.el;target=c.hd;ANIM.guc=.6;SFX.play('kilic',{gain:.14,rate:.95,flat:1});basla_();return true}
+ /* ---- çizim denetimi: bölümlerle (tower.js) aynı arayüz. Dokunuşları ui.js'deki ortak dinleyici yollar ---- */
+ let pvx=0,elX=0,elK=0,hizli=false;
  const cizBit=()=>{parmak=null;ANIM.nisan(0);cb.iptal&&cb.iptal(false)};
- cv.addEventListener('pointerdown',e=>{const q=cv.getBoundingClientRect();if(S.saga)return;if(parmak&&!e.isPrimary){/* ikinci parmak çizimi iptal eder */cizBit();return}if(!e.isPrimary)return;SFX.start();if(S.menu){drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);return}if(!L||!cfg||!hazir())return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const x=e.clientX-q.left,y=e.clientY-q.top;parmak={id:e.pointerId,q,x,y,m:0,c:0,dok:e.pointerType!='mouse',Y:[{x,y,t:e.timeStamp}]}});
- cv.addEventListener('pointermove',e=>{if(!parmak||e.pointerId!=parmak.id)return;const K=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const z of K.length?K:[e]){const x=z.clientX-parmak.q.left,y=z.clientY-parmak.q.top;if(isFinite(x+y))parmak.Y.push({x,y,t:z.timeStamp})}if(parmak.Y.length>700)parmak.Y=parmak.Y.filter((_,i)=>i%2==0||i==parmak.Y.length-1);const a=parmak.Y[parmak.Y.length-1];parmak.m=Math.max(parmak.m,Math.hypot(a.x-parmak.x,a.y-parmak.y));
-  if(parmak.m>8){if(!parmak.c){parmak.c=1;ANIM.nisan(1);anBit()}const p=parmak.Y[Math.max(0,parmak.Y.length-4)];ANIM.yan=mix(ANIM.yan,clamp((a.x-p.x)/W()*9,-1,1),.25);cb.iptal&&cb.iptal(parmak.Y.length>6&&parmak.y-a.y<HH()*.085)}});
- const birak_=e=>{if(!parmak||e.pointerId!=parmak.id)return;const c=parmak;cizBit();if(e.type!='pointerup')return;if(c.c)cizAt(c.Y,c.dok);else tap(c.x,c.y)};for(const k of['pointerup','pointercancel'])cv.addEventListener(k,birak_);
+ const CIZ={get on(){return!!cfg&&!S.saga&&!S.menu&&!!L&&!L.ended},get over(){return!L||L.ended},get paused(){return paused},get kartYer(){const m=S.hand.cardM;return project([m[12],m[13],m[14]])},get cizimde(){return parmak},
+  cizBas(dok){if(!hazir()||bek)return false;parmak={Y:null,dok};ANIM.nisan(1);anBit();/* uçuş izlenirken çizime başlanırsa kamera hemen eve döner */if(state=='fly'&&fly.age>.12){state='return';tm=Math.max(tm,.85);after=0;camBlend=1;hizli=true}else if(state=='return')hizli=true;return true},
+  cizKay(Y){if(!parmak)return;parmak.Y=Y;const n=Y.length;if(n>1){const m=S.hand.cardM;if(state=='ready'&&cb.iptal)cb.iptal(n>6&&project([m[12],m[13],m[14]])[1]-Y[n-1].y<HH()*.085);pvx=mix(pvx,(Y[n-1].x-Y[n-2].x)/W()/Math.max(8,Y[n-1].t-Y[n-2].t)*1000,.4)}},
+  cizBirak(){if(!parmak)return false;const c=parmak;cizBit();return!!(c.Y&&c.Y.length>1)&&cizAt(c.Y,c.dok)},cizIptal(){if(parmak)cizBit()},throwAt:(x,y)=>tap(x,y),bak(dx,dy){oa=clamp(oa-dx*.36,-.17,.17);ob=clamp(ob+dy,-.35,.60)}};
+ /* parmağın hızı kartı elde yatırır; kart elden çıkana kadar el, çizginin ilk parçasını izler */
+ const parmakAdim=dt=>{pvx*=Math.exp(-dt*7);elX+=((parmak?clamp(pvx*.9,-1,1):0)-elX)*(1-Math.exp(-dt*14));if(!S.menu)ANIM.yan=elX};
+ function elYol(dt){const H=S.hand,m=H.cardM;if(state=='windup'&&yol&&yol.el){const s=project([m[12],m[13],m[14]]),Y=yol.el;let x=Y[0][0];if(s[1]<Y[0][1]){x=Y[Y.length-1][0];for(let i=1;i<Y.length;i++)if(Y[i][1]<=s[1]){const a=Y[i-1],b=Y[i],f=a[1]==b[1]?1:clamp((a[1]-s[1])/(a[1]-b[1]),0,1);x=a[0]+(b[0]-a[0])*f;break}}
+   const c=S.cam,z=Math.max(.2,V.dot(V.sub([m[12],m[13],m[14]],[c[12],c[13],c[14]]),[-c[8],-c[9],-c[10]]))*2*Math.tan(S.fov/2)/HH();elK=clamp((x-s[0])*z,-.14,.14)*sstep(.04,.17,tm)}else elK*=Math.exp(-dt*13);
+  if(Math.abs(elK)<1e-4){elK=0;return}const c=S.cam;H.m=Float32Array.from(H.m);H.cardM=Float32Array.from(H.cardM);for(let j=0;j<3;j++){H.m[12+j]+=c[j]*elK;H.cardM[12+j]+=c[j]*elK}}
+ /* kesme açısı: parmağın hedefe girerken gittiği doğrultu. Kart uçuşun ortasından sonra bu düzleme yatar, hedefi o çizgiden keser */
+ const kesAci=Y=>{const u=Y[Y.length-1],en=HH()*.10;let a=Y[0];for(let i=Y.length-2;i>=0;i--)if(Math.hypot(u[0]-Y[i][0],u[1]-Y[i][1])>=en){a=Y[i];break}let x=u[0]-a[0],y=a[1]-u[1];if(Math.hypot(x,y)<4)return 0;if(x<0){x=-x;y=-y}return clamp(Math.atan2(y,x),-1.31,1.31)},
+  kesDon=c=>{if(!c.kes||!c.rota)return;const k=c.kk=sstep(.22,.72,c.ys/c.rota.L),v=V.norm(c.v),n=V.norm(V.mad(c.kes,v,-V.dot(c.kes,v)));c.n0=V.norm(V.mix(c.nn,n,k))};
+ cv.addEventListener('pointerdown',e=>{if(S.saga||!S.menu||!e.isPrimary)return;SFX.start();drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
  let drag=null,rot=[.35,-.12],rv=.5;
  cv.addEventListener('pointermove',e=>{if(!drag)return;rot[0]+=(e.clientX-drag[0])*.011;rot[1]=clamp(rot[1]+(e.clientY-drag[1])*.007,-.9,.9);drag=[e.clientX,e.clientY];rv=0});
  for(const k of['pointerup','pointercancel'])cv.addEventListener(k,()=>drag=null);
@@ -204,12 +216,26 @@ const CM=(()=>{
  function release(){
   poseHand();const m=S.hand.cardM,p=[m[12],m[13],m[14]],n0=V.norm([-.20,.95,.24]),spin=thr.don;
   const ort={n:n0,n0,spin,a:2.2,t:0,loose:false,rate:0,rest:false,from:m,age:0};
-  if(yol){const y=yol;yol=null;const nn=V.norm([-.08,.97,.20]);fly={...ort,p:y.P[0].slice(),n:nn,n0:nn,spin:48,dist:y.L,v:V.mul(y.T[0],y.S[0]),rota:y,ys:0,guc:1,kay:V.sub(p,y.P[0])}}
+  if(yol){const y=yol;yol=null;const nn=V.norm([-.08,.97,.20]);fly={...ort,p:y.P[0].slice(),n:nn,n0:nn,spin:48,dist:y.L,v:V.mul(y.T[0],y.S[0]),rota:y,ys:0,guc:1,nn,kes:y.kes,kay:V.sub(p,y.P[0])}}
   else{/* kısa dokunuş: düz atış. Hareketli hedefte varış anındaki yere gider */if(aimB&&!bitik(aimB)&&aimX){target=ileri(aimB,V.len(V.sub(target,p))/(HIZ*.93));target=ileri(aimB,V.len(V.sub(target,p))/(HIZ*.93))}fly={...ort,p,dist:V.len(V.sub(target,p)),v:solveThrow(p,target,n0,spin,HIZ)}}
   if(fly.dist>5)SFX.play('gecis',{gain:.26,flat:1});held=false;hitPoint=null;stuckAt=false}
+ S.yarim=[];const OPAK=[[1.0,.99,.95],[.88,.96,.93],[1.0,.93,.86]],yarimSil=()=>{for(const y of S.yarim)yarimFree(y);S.yarim=[]},yarimFree=y=>{R3D.free(y.mesh);if(y.boya)R3D.free(y.boya)};
+ /* kart keserek geçer: kartın düzlemi hedefi iki yarıya böler. Yarılar ayrılıp düşer, sert çarpan ufalanır. Kesik boyunca ince kıymık dökülür */
+ function kes(e){const b=e.b,c=e.card;if(!c)return false;const n=V.dot(c.n,qrot(b.q,[0,1,0]))<0?V.mul(c.n,-1):c.n,Y=kesIki(b,SISE.ucgen(b.h.t),V.mad(c.p,n,V.dot(V.sub(e.hit,c.p),n)),n);if(!Y)return false;
+  const yon=V.norm(e.v),hz=Math.min(16,V.len(e.v)),yan=V.norm(V.cross(yon,n));
+  for(const y of Y){const ust=y.s>0,g=ust?1:.30;y.mesh=R3D.mesh(y.geo,[3,3]);y.geo=null;y.b0=b;y.tint=b.tint;y.cm=b.cm;y.kr=b.T.kr;y.opak=b.cam?null:OPAK[b.h.vr%3];
+   y.v=V.add(V.add(V.mul(yon,hz*(ust?.125:.030)),V.mul(n,y.s*(ust?.75:.32))),V.mul(b.v,.6));y.w=V.add(V.mul(yan,-y.s*(2.6+Math.random()*2.2)*g),V.mul(n,(1.5+Math.random()*2)*g));if(b.om&&b.om.veri){const D=kesBoya(b.om.veri,y);if(D.length)y.boya=R3D.mesh(D,[3,3,2,4,1])}pose(y);S.yarim.push(y)}
+  S.kesN=n;SFX.play('kilic',{at:e.hit,cam:S.cam,gain:.55,rate:1.15});if(!calm){for(let i=-7;i<=7;i++)add({k:2,p:V.mad(e.hit,yan,i*.016),v:V.add(V.mul(yan,i*.16),V.mul(yon,.5)),c:[5,4.4,3.2],s:.020,L:.18,a:1,g:0,d:1,r:0})}
+  return n}
  function breakBottle(e){
-  e.b.broken=true;const o=e.b;if(o.om&&o.cam){/* kavanozun kapağı fırlar */const k={mesh:o.om,m:o.m,p:o.p.slice(),v:V.add(V.mul(e.v,.16),[rnd()*.8,1.6,rnd()*.5]),q:o.q.slice(),w:[rnd()*14,rnd()*9,rnd()*14]};kopan.push(k)}if(o.om)propKur();const list=shatter(e.b,e.hit,e.v,rng(seed++*97+13)),n=list.reduce((s,x)=>s+x.geo.length,0);
-  const yan=yanNear(e.b.com);for(const s of list)if(s.ext>.012)s.yan=yan;const g={sup:supportsNear(e.b.p),opak:e.b.cam?null:[[1.0,.99,.95],[.88,.96,.93],[1.0,.93,.86]][e.b.h.vr%3],cm:e.b.cam?e.b.cm.map((x,i)=>i==1?0:x):null,kal:e.b.T.kr?1.1:.55,list,data:new Float32Array(n),n:n/6,tint:e.b.tint,awake:true};g.mesh=R3D.mesh(g.data,[3,3],null,true);upload(g);S.shards.push(g);hud()}
+  e.b.broken=true;const o=e.b;if(o.om&&o.cam){/* kavanozun kapağı fırlar */const k={mesh:o.om,m:o.m,p:o.p.slice(),v:V.add(V.mul(e.v,.16),[rnd()*.8,1.6,rnd()*.5]),q:o.q.slice(),w:[rnd()*14,rnd()*9,rnd()*14]};kopan.push(k)}if(o.om)propKur();let list=shatter(e.b,e.hit,e.v,rng(seed++*97+13));const kn=kes(e);if(kn)list=list.filter(s=>s.ext<.013&&Math.abs(V.dot(V.sub(s.p,e.hit),kn))<.016);kirikEkle(e.b,list);hud()}
+ function kirikEkle(b,list){const n=list.reduce((s,x)=>s+x.geo.length,0);if(!n)return;
+  const yan=yanNear(b.com);for(const s of list)if(s.ext>.012)s.yan=yan;const g={sup:supportsNear(b.p),opak:b.cam?null:OPAK[b.h.vr%3],cm:b.cam?b.cm.map((x,i)=>i==1?0:x):null,kal:b.T.kr?1.1:.55,list,data:new Float32Array(n),n:n/6,tint:b.tint,awake:true};g.mesh=R3D.mesh(g.data,[3,3],null,true);upload(g);S.shards.push(g)}
+ /* yarım parçaların fiziği: düşer, yuvarlanır; sert çarpınca kırıklara ayrılır */
+ function yarimAdim(){for(const y of S.yarim){if(y.broken||!y.awake)continue;for(const e of stepBottle(y,[],H)){if(e.type=='knock')SFX.play('bottle',{at:e.at,cam:S.cam,gain:clamp(e.speed*.3,.08,.6)});
+    if(e.type=='glass'){y.broken=true;const p=y.b0,b={...p,com:y.com,p:y.p};kirikEkle(b,yariKir(y,e.hit,V.mul(y.v,.5),rng(seed++*97+13)));SFX.play('glass',{at:e.hit,cam:S.cam,gain:.8,rate:p.T.mal=='porselen'?.8:1.12});for(let i=0;i<8&&!calm;i++)add({k:p.cam?5:1,p:e.hit.slice(),v:[rnd()*1.8,Math.random()*1.4,rnd()*1.8],c:p.cam?p.tint.map(x=>1+x*2.6):[.9,.87,.82],s:.010,L:.5,a:1,g:5,d:.6,w:rnd()*9})}}
+   if(y.com[1]<-.6)y.broken=true;/* uzun süre sallanan parça yavaşlatılıp durdurulur */if((y.yas=(y.yas||0)+H)>2.2){y.w=V.mul(y.w,1-4*H);if(y.yas>4&&V.len(y.v)<.25&&V.len(y.w)<1.5)y.awake=false}}
+  if(S.yarim.some(y=>y.broken))S.yarim=S.yarim.filter(y=>!y.broken||(yarimFree(y),false))}
  function upload(g){let o=0;const d=g.data;for(const s of g.list){const[x,y,z,w]=s.q,a=1-2*(y*y+z*z),b=2*(x*y-z*w),c=2*(x*z+y*w),e=2*(x*y+z*w),f=1-2*(x*x+z*z),h=2*(y*z-x*w),i=2*(x*z-y*w),j=2*(y*z+x*w),k=1-2*(x*x+y*y),G=s.geo;
    for(let q=0;q<G.length;q+=6){const u=G[q],v=G[q+1],t=G[q+2],l=G[q+3],m=G[q+4],n=G[q+5];d[o]=a*u+b*v+c*t+s.p[0];d[o+1]=e*u+f*v+h*t+s.p[1];d[o+2]=i*u+j*v+k*t+s.p[2];d[o+3]=a*l+b*m+c*n;d[o+4]=e*l+f*m+h*n;d[o+5]=i*l+j*m+k*n;o+=6}}
   R3D.sub(g.mesh,d,d.length)}
@@ -322,16 +348,16 @@ const CM=(()=>{
   haloCiz();stepParts(dt);SFX.frame(1,0,0,0)}
  function update(dt){
   if(S.saga){MOD.update(dt);return}S.time+=dt;if(S.menu){tm+=dt;updateMenu(dt);return}
-  if(paused||!cfg)return;tm+=dt;
+  if(paused||!cfg)return;tm+=dt*(state=='draw'?1.22:1.25);parmakAdim(dt);if(parmak&&L.cards<=0)cizBit();
   if(cfg.time&&!L.ended&&state!='done'){const a=Math.ceil(L.time);L.time=Math.max(0,L.time-dt);if(Math.ceil(L.time)!=a)hud()}
   if(state=='windup'&&tm>=REL){release();state='fly'}
   /* zaman ölçeği: uçuş yavaş, isabet anı çok yavaş */
   let ts=1;if(state=='fly'&&fly){if(slow>0){slow-=dt;ts=mix(.07,.5,sstep(.75,0,slow))}else if(!fly.loose)ts=mix(1,clamp(.30+fly.dist*.045,.42,.8),sstep(0,.12,fly.age))}
   acc+=dt*ts;let n=0;
   while(acc>=H&&n++<60){acc-=H;
-   for(const c of fly?[...old,fly]:old)if(!c.rest)for(const e of stepCard(c,S.bottles,H))onHit(e);
+   if(fly)kesDon(fly);for(const c of fly?[...old,fly]:old)if(!c.rest)for(const e of stepCard(c,S.bottles,H))onHit(e);
    for(const b of S.bottles)if(b.awake&&!b.broken)for(const e of stepBottle(b,S.bottles,H))onHit(e);
-   if(L.zin.length||ROOM.wet)zincirAdim(H);if(kopan.length)kopAdim(H);
+   if(S.yarim.length)yarimAdim();if(L.zin.length||ROOM.wet)zincirAdim(H);if(kopan.length)kopAdim(H);
    if(++sk%4==0)for(const g of S.shards)if(g.awake)for(const s of g.list){const k=stepShard(s,H*4,g.sup);if(k)SFX.play('tink',{at:s.p,cam:S.cam,gain:clamp(k*.16*Math.min(1,s.ext/.014),.02,.4),rate:mix(.72,1,sstep(.05,.6,ts))})}
    if(!S.dis)stepLamps(H);stepPlats(H)}
   matPlats();
@@ -342,7 +368,7 @@ const CM=(()=>{
   for(const g of S.shards)if(g.awake){upload(g);if(g.list.every(s=>s.sleep))g.awake=false}
   if(state=='fly'){fly.age+=dt;if(fly.loose&&slow<=0)after+=dt;
    if((after>(hitPoint?1.15:.9)&&!L.zin.length&&!S.bottles.some(b=>b.awake&&!bitik(b)&&fly.age<5))||fly.rest||fly.age>6){state='return';tm=Math.max(tm,.85);after=0;camBlend=1}}
-  else if(state=='return'){camBlend=Math.max(0,camBlend-dt/.55);if(camBlend<=0){old.push(fly);if(old.length>8)old.shift();fly=null;state='draw';tm=0;held=true;SFX.play('slide',{gain:.28})}}
+  else if(state=='return'){camBlend=Math.max(0,camBlend-dt/(hizli?.14:.55));if(camBlend<=0){hizli=false;old.push(fly);if(old.length>8)old.shift();fly=null;state='draw';tm=0;held=true;SFX.play('slide',{gain:.28})}}
   else if(state=='draw'&&tm>DRAWT){tm=0;state='ready';if(!L.got)L.miss++;
    if(cfg.duel){L.left[L.turn]--;if(!leftB()){fillBottles();stepPlats(0);S.shards.forEach(s=>R3D.free(s.mesh));S.shards=[]}
     L.turn^=1;if(L.left[0]+L.left[1]<=0)finish(true);else{say((L.turn?'Mavi':'Kırmızı')+' oyuncunun sırası');cb.turn&&cb.turn(L.turn)}}
@@ -357,17 +383,17 @@ const CM=(()=>{
   if(state=='fly'&&!calm&&follow){
    const f=V.norm([fly.v[0],0,fly.v[2]]),k=sstep(0,.32,fly.age);let wantP,wantL;
    if(!fly.loose){ /* kartın arkasından yayla takip; uzun atışta biraz geri çekilir */
-    const back=.40+Math.min(.16,fly.dist*.015);wantP=clear(V.add(V.mad(fly.p,f,-back),[.05,.15,0]));wantL=V.mad(fly.p,f,.6);camPos=V.mix(EYE,wantP,k);camLook=V.mix(LOOK,wantL,k)}
+    const back=.40+Math.min(.16,fly.dist*.015);wantP=clear(V.add(V.mad(fly.p,f,-back),[.05,.15,0]));wantL=V.mad(fly.p,f,.6);camPos=V.mix(goz(),wantP,k);camLook=V.mix(LOOK,wantL,k)}
    else{ /* isabet kamerası: çarpma noktasının önünde, duvardan uzak yanda */
     const a=hitPoint||fly.p,sd=a[0]>1.2?-1:1,r=1-Math.exp(-dt*(hitPoint?2.4:6)),far=stuckAt?.42:.62;
     wantP=V.add(a,[.16*sd,.13,far]);
-    if(!hitPoint){const h=V.sub(EYE,a),l=V.len(h);wantP=V.add(a,V.mul(h,Math.min(1,1.15/l)));wantP[1]=Math.max(wantP[1],a[1]+.45)} /* sekmede kartı oyuncu tarafından izle */
+    if(!hitPoint){const h=V.sub(goz(),a),l=V.len(h);wantP=V.add(a,V.mul(h,Math.min(1,1.15/l)));wantP[1]=Math.max(wantP[1],a[1]+.45)} /* sekmede kartı oyuncu tarafından izle */
 wantP[1]=Math.max(wantP[1],.35);camPos=clear(V.mix(camPos,clear(wantP),r));camLook=V.mix(camLook,V.add(a,[0,hitPoint&&!stuckAt?-.05:0,0]),r)}
    shake*=Math.exp(-dt*7);const u=S.time*70;camPos=V.add(camPos,[Math.sin(u)*shake*.3,Math.cos(u*1.3)*shake*.3,0]);
    S.cam=M.look(camPos,camLook)}
   else if(state=='return'&&!calm&&follow){const k=sstep(0,1,camBlend);S.cam=M.look(V.mix([home[12],home[13],home[14]],camPos,k),V.mix(LOOK,camLook,k))}
   else S.cam=home;
-  S.rim=S.suit.a.map(x=>x*.10);poseHand();aura(dt*ts,state=='ready'?26:14,.85);
+  S.rim=S.suit.a.map(x=>x*.10);poseHand();elYol(dt);aura(dt*ts,state=='ready'?26:14,.85);
   if(fly&&(card.fx||S.iz)&&state=='fly'&&!fly.rest&&!fly.stuck&&!calm){fxA+=dt*ts*150;while(fxA>1){fxA-=S.iz?2.4:1;S.iz?IZCIZ(S.iz,add,fly.p,fly.v,.9,fly.age):fx(card.fx,fly.p,1.1,V.mul(fly.v,.10))}}
   S.hand.show=!(state=='return'||state=='fly'&&tm>.8);
   if(fly&&fly.kay){const k=Math.exp(-fly.age*14);fly.gp=k>.02?V.mul(fly.kay,k):null}
@@ -393,5 +419,5 @@ wantP[1]=Math.max(wantP[1],.35);camPos=clear(V.mix(camPos,clear(wantP),r));camLo
  function project(p){const v=M.mul(M.persp(S.fov,W()/HH(),.05,64),M.inv(S.cam)),q=[0,1,3].map(i=>v[i]*p[0]+v[4+i]*p[1]+v[8+i]*p[2]+v[12+i]);return[(q[0]/q[2]+1)/2*W(),(1-q[1]/q[2])/2*HH()]}
  return{sandik,sandikVur:r=>SND.odul(r),sandikGec:()=>SND.git(),get sandikT(){return SND.T},hareket,anDur,get AN(){return AN},ANIM,fotoKart:()=>S.ekstra,canli,S,SAGA,TOWER,DUELLO,duello(u,o){anDur();siseBit();S.yalniz=false;paused=true;cfg=null;if(S.saga)leave();MOD=DUELLO;S.saga=true;S.kule=1;S.mir=false;layout();DUELLO.start(u,o||{});layout()},kule(n,u,o){anDur();siseBit();S.yalniz=false;paused=true;cfg=null;if(S.saga&&MOD==SAGA)leave();MOD=TOWER;S.saga=true;S.kule=o&&o.bak?2:1;S.mir=S.kule==2;layout();TOWER.start(n,u,o||{});layout()},story(n,cp,u,lv){anDur();siseBit();S.yalniz=false;paused=true;cfg=null;if(S.saga&&MOD!=SAGA)leave();MOD=SAGA;SAGA.setCard(lv);S.saga=true;layout();SAGA.start(n,cp,u);layout()},leave,update,tap,layout,equip,play,menu,preview,project,run(){requestAnimationFrame(t=>{last=t;loop(t)})},render:()=>ciz(),stop(){manual=true},on(o){cb={...cb,...o}},
   pause(v){paused=v},hide(v){hidden=v},retry(){reset();paused=false;update(0)},opt(o){if(o.follow!=null){follow=o.follow;S.izle=follow}if(o.q!=null){oto=false;quality=o.q;scale=1;S.fxq=o.q;layout()}},oto:otoSec,get kalite(){return quality},
-  get cfg(){return cfg},cizAt,pick,get simT(){return simT},get state(){return{state,shots,broken:S.bottles.filter(bitik).length,fly,scale,avg,L,parts:parts.length}}};
+  get cfg(){return cfg},cizAt,pick,CIZ,get simT(){return simT},get state(){return{state,shots,broken:S.bottles.filter(bitik).length,fly,scale,avg,L,parts:parts.length}}};
 })();

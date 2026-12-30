@@ -244,3 +244,5 @@ Bütün testler otomatiktir. Gerçek iPhone/Safari, gerçek oyuncu ve internete 
 - `yeni_oyuncu.py` 23/23, `sise.py` 23/23, `sise.py 1 40`: 40/40 bölüm bitirilebilir.
 - `tur.py` 31/31, `denetim.py` 38/38, `olay.py` 14/14, `magaza.py` 21/21, `ekonomi.py` 19/19, `goruntu.py` 20/20, `duello.py` 16/16, `hikaye_dokunma.py` 10/10, `duello_sunucu.js` 29/29.
 - Yazılımsal çizimde koşuldu; gerçek iPhone testi yapılmadı.
+
+- Kontrol ve kesme: `sise.py` 31/31 (gerçek dokunma olayları, kesme açısı en çok 8 derece fark), 40/40 bölüm bitirilebilir. Gerçek iPhone testi yapılmadı.

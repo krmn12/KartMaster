@@ -18,8 +18,8 @@ const SISE=(()=>{
   v:hedefTip([[.030,0],[.033,.006],[.029,.022],[.047,.075],[.056,.125],[.050,.168],[.028,.205],[.023,.228],[.036,.250]],{m:.44,mal:'porselen',sert:2.6,et:.0042,iri:1.35,toz:26}),
   p:hedefTip([[.024,0],[.026,.005],[.022,.016],[.045,.045],[.058,.075],[.060,.092],[.056,.094]],{m:.30,mal:'porselen',sert:2.4,et:.0040,iri:1.4,toz:24}),
   m:hedefTip([[.029,0],[.033,.004],[.0335,.012],[.0335,.108],[.032,.114],[.030,.118],[0,.1185]],{m:.12,mal:'metal',sert:1.4}),
-  c:hedefTip([[.030,0],[.040,.045],[.038,.10],[0,.205]],{m:.50,sert:3.4,et:.011,iri:1.35,yuz:6,kr:1}),
-  o:hedefTip([[.026,0],[.026,.010],[.014,.016],[.030,.028],[.046,.048],[.054,.078],[.046,.108],[.030,.126],[0,.134]],{m:.55,sert:3.4,et:.009,iri:1.3,yuz:10,kr:1})};
+  c:hedefTip([[.030,0],[.040,.045],[.038,.10],[0,.205]],{m:.50,sert:3.4,et:.011,iri:1.35,yuz:6,kr:1,dolu:1}),
+  o:hedefTip([[.026,0],[.026,.010],[.014,.016],[.030,.028],[.046,.048],[.054,.078],[.046,.108],[.030,.126],[0,.134]],{m:.55,sert:3.4,et:.009,iri:1.3,yuz:10,kr:1,dolu:1})};
  const AD={k:'şişe',u:'uzun şişe',s:'kısa şişe',i:'ince şişe',g:'geniş sürahi',r:'kristal sürahi',b:'buzlu cam',d:'elmas kesim şişe',y:'yivli şişe',j:'cam kavanoz',v:'porselen vazo',p:'porselen kâse',m:'metal kutu',c:'kristal',o:'kristal küre'};
  for(const t in TIP)TIP[t].ad=t;
  const RENK={k:[[.20,.52,.22],[.70,.36,.09],[.22,.38,.75]],u:[[.20,.45,.30],[.62,.14,.16],[.60,.80,.78]],s:[[.74,.42,.10],[.24,.42,.20]],i:[[.50,.62,.86],[.84,.46,.62],[.36,.74,.72]],g:[[.46,.74,.72],[.80,.58,.34]],r:[[.70,.80,.94],[.95,.76,.50]],b:[[.62,.86,.94],[.90,.74,.80],[.72,.90,.74]],d:[[.30,.44,.86],[.80,.26,.24],[.30,.70,.52]],y:[[.85,.60,.22],[.42,.68,.80]],j:[[.62,.80,.78]],c:[[.34,.70,.98],[.80,.42,.96],[.98,.60,.34]],o:[[.62,.78,.98],[.90,.66,.98]]};
@@ -27,7 +27,8 @@ const SISE=(()=>{
  const ag={};function camAg(t){if(ag[t])return ag[t];const T=TIP[t],p=T.P,A=[],f=T.yuz,S=f||32,nr=p.map((_,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[1]-a[1])/l,-(b[0]-a[0])/l]}),q=(i,j)=>{const a=-j/S*6.28319,r=p[i][0]*(f?1.03:1);return[Math.cos(a)*r,p[i][1],Math.sin(a)*r]};
   for(let i=1;i<p.length;i++)for(let j=0;j<S;j++){const P=[q(i-1,j),q(i-1,j+1),q(i,j+1),q(i,j)];let N;if(f){const m=-(j+.5)/S*6.28319,l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])||1,nn=V.norm([Math.cos(m)*(p[i][1]-p[i-1][1])/l,-(p[i][0]-p[i-1][0])/l,Math.sin(m)*(p[i][1]-p[i-1][1])/l]);N=[nn,nn,nn,nn]}else N=[[i-1,j],[i-1,j+1],[i,j+1],[i,j]].map(([a,b])=>{const t=-b/S*6.28319;return[Math.cos(t)*nr[a][0],nr[a][1],Math.sin(t)*nr[a][0]]});for(const z of[0,1,2,0,2,3])A.push(...P[z],...N[z])}
   if(p[0][0]>.005)for(let j=0;j<S;j++)for(const z of[j+1,j,-1]){const a=-z/S*6.28319;A.push(z<0?0:Math.cos(a)*p[0][0],z<0?.006:0,z<0?0:Math.sin(a)*p[0][0],0,-1,0)}
-  return ag[t]=R3D.mesh(new Float32Array(A),[3,3])}
+  T.ucg=new Float32Array(A);return ag[t]=R3D.mesh(T.ucg,[3,3])}
+ const ucgen=t=>{if(!TIP[t].ucg)camAg(t);return TIP[t].ucg};
  /* opak hedefler: porselen, teneke; vr: renk çeşidi */
  let K=null;const kit=()=>K||(K=WORLDS.kit(311)),op={};
  function opak(t,vr=0,ezik=0){const key=t+vr+ezik;if(op[key])return op[key];const Q=kit(),P=TIP[t].P;
@@ -38,7 +39,7 @@ const SISE=(()=>{
   else{const ic=[[1.0,.99,.95],[.88,.96,.93],[1.0,.93,.86]][vr%3],mv=[[.08,.20,.75],[.10,.45,.40],[.80,.16,.12]][vr%3];Q.lathe([0,0,0],[...P,[P[P.length-1][0]*.88,P[P.length-1][1]],[P[P.length-1][0]*.70,P[P.length-1][1]*.86]],BOYA,.4,ic,30);const r=TIP[t].r,H=TIP[t].H;
    for(const y of t=='v'?[.10,.42,.60,.94]:[.30,.62,.92]){const R=r(H*y)+.0004;Q.lathe([0,H*y,0],[[R,-.0022],[R+.0006,0],[R,.0022]],BOYA,.4,mv,30)}
    const y0=H*(t=='v'?.51:.76),n=t=='v'?7:9;for(let i=0;i<n;i++)Q.at(0,0,i/n*6.283,()=>{const R=r(y0);Q.box([0,y0,R],[.0062,.0062,.0010],BOYA,.4,mv,{rz:.785});Q.box([0,y0,R+.0008],[.0026,.0026,.0008],BOYA,.4,[1.0,.80,.35],{rz:.785})})}
-  return op[key]=Q.take().m}
+  return op[key]=Q.take(0,0,t=='v'||t=='p').m}
  /* ---- ORTAMLAR ---- */
  const ds=[.36,.27,.23],DIR=d=>V.norm(d);
  const ORT=[
@@ -199,4 +200,4 @@ const SISE=(()=>{
    else if(g.k=='zincir')for(let i=1;i<g.P.length;i++){const a=g.P[i-1],b=g.P[i],L=V.len(V.sub(b,a)),n=Math.ceil(L/.045);for(let j=0;j<=n;j++){const t=j/n,p=V.mix(a,b,t);p[1]-=.10*4*t*(1-t);Q.box(p,[.024,j%2?.004:.011,j%2?.011:.004],3,.3,[1.35,1.0,.42],{ry:-Math.atan2(b[2]-a[2],b[0]-a[0]),rz:Math.atan2(b[1]-a[1],L)-.4*(1-2*t)})}}});
   const L=[{mesh:Q.take().m,m:I4}];for(const[g,f]of hr){f();L.push({mesh:Q.take().m,m:I4,g})}return L}
  const mat4=(g,y)=>{let m=M.tr(y.c);if(y.ry)m=M.mul(m,M.axis([0,1,0],y.ry));if(y.rz)m=M.mul(m,M.axis([0,0,1],y.rz));if(y.a)m=M.mul(m,M.axis([0,0,1],y.a));return m};
- return{TIP,AD,ORT,B,camAg,opak,ortam,bolum,gunluk,ikili,yer,hedefYer,model,mat4,ORTAM,BOLUM_SAY:B.length}})();
+ return{TIP,AD,ORT,B,camAg,ucgen,opak,ortam,bolum,gunluk,ikili,yer,hedefYer,model,mat4,ORTAM,BOLUM_SAY:B.length}})();
