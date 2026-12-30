@@ -1,0 +1,20 @@
+# Render kurulumu: oyun + düello sunucusu tek adreste. Ücretsiz planla başlar.
+# Ücretsiz planda disk yoktur: sunucu uyuyunca düello dereceleri sıfırlanır (oyundaki ilerleme telefonda kalır).
+services:
+  - type: web
+    name: kartmaster
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: kartmaster-v731
+    buildCommand: node --check sunucu/sunucu.js
+    startCommand: node sunucu/sunucu.js
+    healthCheckPath: /duello/durum
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: KM_SIR
+        generateValue: true
+      - key: KM_VEKIL
+        value: "1"
