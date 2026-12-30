@@ -200,3 +200,13 @@ Düzeltilen hatalar:
 - Kurtarma'nın üst çubuğu gerçek altın yerine yalnız o modda kazanılanı yazıyordu.
 - Kaideye ya da kalkana çarpan kart isabet sayılıyordu (isabet oranı ve seri yanlış çıkıyordu).
 - Kullanılmayan ikinci düello ekranı silindi.
+
+## Uzak manzaralar (30-31 Aralık 2026)
+
+- **Yöntem:** `tools/manzara/manzara.glsl` altı sahneyi ışın yürütmeyle çizer: 0 orman vadisi, 1 kristal mağara, 2 ulu ağaç, 3 göl kıyısı, 4 bahçe, 5 şelale kanyonu. Resimde ışık yoktur; renk, yüzey yönü, örtülme, sağ ve sol ışığın gölgesi, ışıyan yerler ve uzaklık üç dosyada saklanır (`N-a/b/c.webp`). `js/manzara.js` bunları bölümün güneşi, gecesi, sisi ve dünyanın renkleriyle aydınlatır. Bu yüzden altı sahne 15 dünyanın renklerine uyar; kar dünyasında ağaçlar karlıdır.
+- **Yerleşim:** Kavisli bir duvara giydirilir, düzeneğin 8-40 m arkasındadır. Kaide, hedefler, engeller, yol ve yakın eşyalar 3B kalır. Hangi mekânın hangi manzarayı aldığı `kuleler.js` içindeki `MZ_` tablosundadır.
+- **Su:** Göl ve liman bölümlerinde karşı kıyı suya yansır, şelale akar.
+- **Yakın kayalar:** `kaya` ve `dagK` artık kutu değil, çatlaklı ve basamaklı kaya (`yumru`). Rastgele sayı sırası değişmedi, düzenekler aynı kaldı.
+- **Yeşil dünya:** pus yoğunluğu .015'ten .0095'e indi, rengi daha az doygun. Şişe Atışı'nda bahçe ve göl güneşi kısıldı.
+- **Bellek:** Aynı anda yalnız bir manzara durur, değişince eskisi silinir. Tek program her iki görüntü yolunda (tam ve iPhone'daki güvenli yol) çalışır. Resim gelmezse bölüm manzarasız oynanır.
+- **Sınır:** Manzara düz bir duvardır; kamera çok yana dönerse ağaçlar arasında derinlik kayması olmaz.

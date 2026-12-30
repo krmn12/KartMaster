@@ -273,3 +273,20 @@ Bilinen sınırlar: karakterler kare kare resimdir, her açıdan dönmez. 47, 48
 | el sürekliliği: 12 klip, atış ve çekme | ölçüldü, sıçrama yok |
 
 Bu turda 300 bölümün tamamı yeniden oynatılmadı. iPhone'da kare hızı, ses ve ısınma ölçülmedi.
+
+# Uzak manzara testleri (31 Aralık 2026)
+
+Bilgisayardaki tarayıcıda, yazılımla çizimle. Gerçek iPhone'da denenmedi.
+
+| Denetim | Sonuç |
+|---|---|
+| `manzara.py` (altı manzara, tam ve güvenli görüntü, resim gelmezse) | 19/19 |
+| `sise.py`, `tur.py`, `denetim.py` | 31/31, 31/31, 38/38 |
+| `goruntu.py`, `kalite.py`, `uzun_oturum.py` | 20/20, 18/18, 5/5 |
+| `yeni_oyuncu.py`, `magaza.py`, `ekonomi.py`, `hikaye_dokunma.py` | 23/23, 21/21, 19/19, 10/10 |
+| `duello.py`, `duello_sunucu.js` | 16/16, 29/29 |
+| `duzen.js`, `gecme.js`, `kartlar.js`, `akis.py`, `el_akis.py` | hata yok |
+| Sahnesi değişen 8 bölüm otomatik oyuncuyla (5, 17, 48, 77, 97, 130, 175, 232) | hepsi kazanıldı |
+| Kare süresi, manzaralı / manzarasız (ms) | 495/508, 423/408, 514/511, 456/432: en çok %6 artış |
+
+300 bölümün tamamı yeniden oynanmadı.

@@ -20,6 +20,8 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | `kurtarma.html` | Kurtarma Operasyonu modu: çizim, dokunma, ses, kayıt |
 | `js/kurtarma-cekirdek.js`, `kurtarma-bolum.js` | Kurtarma fiziği ve kuralları, 50 bölüm |
 | `assets/k/` | Kurtarma karakterleri, ortamları ve eşyaları (hazır resim) |
+| `js/manzara.js`, `assets/m/` | Bölümlerin ve Şişe Atışı'nın hazır çizilmiş uzak manzaraları (altı sahne) |
+| `tools/manzara/` | Bu manzaraları üreten araç (`manzara.py`; clang gerekir); oyun sırasında kullanılmaz |
 | `tools/kurtarma/` | Bu resimleri üreten araçlar (`ortam.py` sahneler, `ciz.py` karakterler ve eşyalar; clang gerekir); oyun sırasında kullanılmaz |
 | `css/ui.css`, `css/yeni.css` | Arayüz ve ana ekran stilleri |
 | `css/yazi.woff` | Roboto Condensed yazı tipi (SIL OFL), Türkçe harflerle küçültülmüş |
@@ -42,6 +44,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
     node test/kurtarma_coz.js     # kurtarma: 50 bölümün çözümü ve en az kart sayısı
     python3 test/tarayici/kalite.py 8590          # isabet/ıska ayrımı, altın köprüsü, ekran davranışı
     python3 test/tarayici/uzun_oturum.py 8580     # 60 bölümlük oturumda bellek ve kare hesabı
+    python3 test/tarayici/manzara.py 8820         # uzak manzaralar, tam ve güvenli görüntü
     node test/duzen.js            # 300 düzenek kendiliğinden bozuluyor mu, tekrar var mı
     node test/kartlar.js          # yetenekli 60 kartın fizik etkisi
     node test/kartlar-ozel.js     # hareketli zemin, mıknatıs, kalkan gibi özel düzenek isteyen kartlar
