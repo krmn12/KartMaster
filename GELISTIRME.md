@@ -141,3 +141,11 @@ Denetim: `denetim.py` (madde numarasıyla tek tek de çalışır), `tur.py` (her
 - Kartların gücü, eldiven ve bileklik düelloyu etkilemez; herkes eşit atar.
 - Kopan oyuncu toplam 20 saniye içinde dönebilir. Sonuç, oyuncu aldığını bildirene kadar sunucuda saklanır.
 - Yapılamayan: çizim verisini taklit eden bir bot tamamen engellenemez; insan elinin yapamayacağı isabet işaretlenip ayrı eşleştirilir. Oyundaki altın telefonda saklandığı için kayıt dosyasını değiştiren biri altınını değiştirebilir; derece sunucudadır.
+
+## Güvenli görüntü (30 Aralık 2026)
+
+Gerçek iPhone'da bölümler beyaz, düello bozuk çizildi: el ve kart doğru, 4. aşamada büyüyen sahne programının (`SH.worldF`) çizdiği her şey eksik ya da bozuk. Yazılım çizicide üretilemedi; kesin neden bilinmiyor.
+- `js/shaders-guvenli.js` `SH.worldF0`: 4b176ca sürümündeki sahne programı. iPhone ve iPad'de `R3D.guvenli` açık başlar; yeni malzemeler ve bölüm ışığı kapalıdır.
+- Diğer cihazlarda her sahnenin üçüncü karesi okunur (`sinav`); çizilmemişse güvenli programa geçilir ve kaydedilir (`km.guvenli`).
+- Ayarlar > Görüntü testi: G güvenli, Y yeni, M yeni program eski malzeme, K yeni program eski ışık. Değerler boş %/geçersiz %/WebGL hatası.
+Denetim: `test/tarayici/goruntu.py`.

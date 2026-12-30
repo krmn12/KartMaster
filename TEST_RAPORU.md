@@ -235,3 +235,5 @@ Bütün testler otomatiktir. Gerçek iPhone/Safari, gerçek oyuncu ve internete 
 | Arenaya altı giriş çıkış | model sayısı artmıyor |
 
 `g300.py` ve `hikaye.py` denetim düzeltmelerinden sonra, düello modülünden önce koştu.
+
+**Gerçek iPhone sonucu (kullanıcı, 30 Aralık):** bölümlerde sahne çizilmedi, düelloda bozuk çizildi. Güvenli görüntü eklendi; `goruntu.py` 20/20 (iPhone kimliği taklit edildi, gerçek Safari değil). Düzeltmenin gerçek iPhone sonucu bekleniyor.
